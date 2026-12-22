@@ -1,0 +1,422 @@
+{
+  "inputs": {
+    "mainPath": "F:\\TestMesh\\evaluation\\requirement-review-checklist-single-v2-dynamic-schema.json",
+    "specialistPath": "F:\\TestMesh\\evaluation\\language-testability-review-facts-only-v2.json"
+  },
+  "evaluation": {
+    "expectedCount": 13,
+    "reportedCount": 31,
+    "detectedIds": [
+      "SS-EXPLICIT-SESSION-EXPIRY",
+      "SS-EXPLICIT-ERROR-CODE",
+      "SS-REVIEW-STRICT-PRICE",
+      "SS-REVIEW-LIGHT-SYNONYMS",
+      "SS-REVIEW-CLARIFICATION-UPDATE",
+      "SS-CONDITIONAL-LATE-RESPONSE",
+      "SS-REVIEW-MORE-RESULTS",
+      "SS-REVIEW-INVALID-CANDIDATES",
+      "SS-REVIEW-RESPONSE-CONSISTENCY",
+      "SS-EXPLICIT-COLOR-CATALOG",
+      "SS-EXPLICIT-CARD-INTERACTION",
+      "SS-EXPLICIT-PRICE-UI",
+      "SS-EXPLICIT-PERFORMANCE-SLA"
+    ],
+    "missedIds": [],
+    "knownFalsePositiveIds": [],
+    "unjudgedFindingIds": [
+      "MAIN-001",
+      "MAIN-003",
+      "MAIN-007",
+      "MAIN-010",
+      "MAIN-014",
+      "MAIN-016",
+      "MAIN-018",
+      "MAIN-019",
+      "MAIN-020",
+      "MAIN-021",
+      "LANG-002",
+      "LANG-003",
+      "LANG-004",
+      "LANG-006",
+      "LANG-007",
+      "LANG-008",
+      "LANG-009",
+      "LANG-010"
+    ],
+    "unjudgedCount": 18,
+    "recall": 1,
+    "classificationAccuracy": 0.8461538461538461,
+    "evidenceValidity": 1,
+    "knownFalsePositiveRate": 0
+  },
+  "cost": {
+    "totalTokens": 32583,
+    "sequentialLatencyMs": 42789
+  },
+  "evidenceWarnings": [],
+  "findings": [
+    {
+      "id": "MAIN-001",
+      "classification": "explicit_open_issue",
+      "issue_type": "missing",
+      "description": "V1.1为评审稿，新增的参数组更新、排序并列、响应数据异常、取消后重新推荐等细化处理在评审完成前不得视为已批准上线规则；需确认评审结论及生效范围。",
+      "origin": "explicit",
+      "source_refs": [
+        "SRC-001",
+        "SRC-031"
+      ],
+      "confidence": 0.99
+    },
+    {
+      "id": "MAIN-002",
+      "classification": "explicit_open_issue",
+      "issue_type": "missing",
+      "description": "同一有效会话的具体过期时间和过期后的上下文处理策略未定义。",
+      "origin": "explicit",
+      "source_refs": [
+        "SRC-032"
+      ],
+      "confidence": 0.99
+    },
+    {
+      "id": "MAIN-003",
+      "classification": "explicit_open_issue",
+      "issue_type": "missing",
+      "description": "规范颜色目录由商品主数据统一提供，还是由导购服务维护同步副本，尚未确定。",
+      "origin": "explicit",
+      "source_refs": [
+        "SRC-032"
+      ],
+      "confidence": 0.99
+    },
+    {
+      "id": "MAIN-004",
+      "classification": "explicit_open_issue",
+      "issue_type": "missing",
+      "description": "商品服务错误码到“可重试”“参数错误”“鉴权失败”“业务拒绝”等类别的映射尚未确定。",
+      "origin": "explicit",
+      "source_refs": [
+        "SRC-032"
+      ],
+      "confidence": 0.99
+    },
+    {
+      "id": "MAIN-005",
+      "classification": "explicit_open_issue",
+      "issue_type": "missing",
+      "description": "商品卡片点击目的地及库存件数是否展示尚未由交互稿确定。",
+      "origin": "explicit",
+      "source_refs": [
+        "SRC-032"
+      ],
+      "confidence": 0.99
+    },
+    {
+      "id": "MAIN-006",
+      "classification": "explicit_open_issue",
+      "issue_type": "missing",
+      "description": "价格小数输入的前端录入方式和解释文案尚未统一，尽管业务计算已规定统一到分。",
+      "origin": "explicit",
+      "source_refs": [
+        "SRC-032"
+      ],
+      "confidence": 0.99
+    },
+    {
+      "id": "MAIN-007",
+      "classification": "explicit_open_issue",
+      "issue_type": "ambiguity",
+      "description": "“推荐理由简要”“增加简短说明”等文案长度和展示边界未定义，可能导致不同实现对“简短”的解释不一致。",
+      "origin": "explicit",
+      "source_refs": [
+        "SRC-012",
+        "SRC-015"
+      ],
+      "confidence": 0.92
+    },
+    {
+      "id": "MAIN-008",
+      "classification": "conditional_risk",
+      "issue_type": "ambiguity",
+      "description": "触发：用户使用未列入受控表达的品类别名、意图说法或继续推荐指代；未定义/歧义：等价商品名称、自然语言推荐意图和上下文指代的可识别边界及统一兜底未完全规定；影响：相同输入可能被误识别、误发查询或错误澄清；需确认：受支持表达范围及无法可靠识别时的统一处理。",
+      "origin": "inferred",
+      "source_refs": [
+        "SRC-004",
+        "SRC-017"
+      ],
+      "confidence": 0.86
+    },
+    {
+      "id": "MAIN-009",
+      "classification": "explicit_open_issue",
+      "issue_type": "missing",
+      "description": "触发：上线验收涉及响应时长、吞吐量或并发能力；未定义/歧义：本期明确暂不制定正式 SLA，性能目标另行评审；影响：无法据此判断性能是否达标，也无法闭合相关验收边界；需确认：是否纳入本期及具体门槛或明确排除范围。",
+      "origin": "explicit",
+      "source_refs": [
+        "SRC-030"
+      ],
+      "confidence": 1
+    },
+    {
+      "id": "MAIN-010",
+      "classification": "conditional_risk",
+      "issue_type": "ambiguity",
+      "description": "触发：SEARCHING 状态收到取消、重置、条件修改或新的推荐消息；未定义/歧义：当前请求是否取消、并发输入如何排队或拒绝、状态与上下文如何转换未规定；影响：可能出现重复查询、错误加载态或新旧请求互相覆盖；需确认：查询中各类用户操作的优先级和状态迁移。",
+      "origin": "inferred",
+      "source_refs": [
+        "SRC-015",
+        "SRC-029"
+      ],
+      "confidence": 0.97
+    },
+    {
+      "id": "MAIN-011",
+      "classification": "conditional_risk",
+      "issue_type": "ambiguity",
+      "description": "触发：取消、重置或新一轮查询后旧工具响应到达；未定义/歧义：请求标识仅要求可定位，未规定迟到响应的失效校验及是否禁止写入状态、上下文和页面；影响：旧结果可能覆盖新条件或在取消后重新出现；需确认：响应与会话版本的绑定及迟到响应处置。",
+      "origin": "inferred",
+      "source_refs": [
+        "SRC-014",
+        "SRC-029",
+        "SRC-031"
+      ],
+      "confidence": 0.99
+    },
+    {
+      "id": "MAIN-012",
+      "classification": "conditional_risk",
+      "issue_type": "ambiguity",
+      "description": "触发：工具返回非空候选但复核后全部被剔除；未定义/歧义：规则明确区分原始空集合与数据异常，却未明确全量复核淘汰应进入 NO_RESULT 还是 FAILED/数据异常；影响：用户提示、上下文状态和监控统计可能不一致；需确认：该场景的唯一终态及提示分类。",
+      "origin": "inferred",
+      "source_refs": [
+        "SRC-011",
+        "SRC-014",
+        "SRC-028"
+      ],
+      "confidence": 0.98
+    },
+    {
+      "id": "MAIN-013",
+      "classification": "conditional_risk",
+      "issue_type": "ambiguity",
+      "description": "触发：响应出现 total 与数组不一致、重复 product_id、超过 limit、排序错误或缺失默认排序字段；未定义/歧义：虽规定正常响应不变量和字段要求，未规定发现不变量失败时剔除、整体失败、重试还是重新排序；影响：可能展示重复/超量/错误顺序商品或错误归类为查询失败；需确认：各响应不变量失败的处置和终态。",
+      "origin": "inferred",
+      "source_refs": [
+        "SRC-010",
+        "SRC-011"
+      ],
+      "confidence": 0.96
+    },
+    {
+      "id": "MAIN-014",
+      "classification": "conditional_risk",
+      "issue_type": "ambiguity",
+      "description": "触发：系统处于 NEED_CLARIFICATION 时用户又修改其他字段、改变意图或连续发送多条消息；未定义/歧义：待确认问题与新输入的合并、覆盖、排队和过期规则未规定；影响：可能把新条件错误套入旧问题或以过期答案覆盖后续输入；需确认：澄清期间输入的处理顺序和生效边界。",
+      "origin": "inferred",
+      "source_refs": [
+        "SRC-005",
+        "SRC-006"
+      ],
+      "confidence": 0.95
+    },
+    {
+      "id": "MAIN-015",
+      "classification": "conditional_risk",
+      "issue_type": "missing",
+      "description": "触发：用户在已有推荐后说“还有吗”或要求继续获取；未定义/歧义：未规定是否排除已展示商品、跨轮去重范围、分页/游标机制及没有更多商品时的终态；影响：可能重复推荐、无法稳定取得下一批或把重复结果误报为新增推荐；需确认：继续推荐与重新查询的语义及无更多结果处理。",
+      "origin": "inferred",
+      "source_refs": [
+        "SRC-017",
+        "SRC-020"
+      ],
+      "confidence": 0.97
+    },
+    {
+      "id": "MAIN-016",
+      "classification": "explicit_open_issue",
+      "issue_type": "missing",
+      "description": "触发：会话长期未交互后再次输入；未定义/歧义：有效会话的过期时间及过期后的上下文处理策略尚未确定；影响：可能错误继承或错误清空历史条件；需确认：过期时长、过期状态和用户可见提示。",
+      "origin": "explicit",
+      "source_refs": [
+        "SRC-032"
+      ],
+      "confidence": 1
+    },
+    {
+      "id": "MAIN-017",
+      "classification": "explicit_open_issue",
+      "issue_type": "missing",
+      "description": "触发：颜色规范值需要解析、校验或同步；未定义/歧义：规范颜色目录的权威来源和同步责任尚未确定；影响：同一颜色输入可能产生不同匹配结果或出现目录过期；需确认：单一权威源、同步机制和版本生效规则。",
+      "origin": "explicit",
+      "source_refs": [
+        "SRC-032"
+      ],
+      "confidence": 1
+    },
+    {
+      "id": "MAIN-018",
+      "classification": "explicit_open_issue",
+      "issue_type": "missing",
+      "description": "触发：商品服务返回非零错误码；未定义/歧义：错误码到可重试、参数错误、鉴权失败和业务拒绝的映射尚未确定；影响：可能多重试不可重试错误或漏掉应有重试；需确认：错误码分类及与一次重试规则的对应关系。",
+      "origin": "explicit",
+      "source_refs": [
+        "SRC-032",
+        "SRC-026"
+      ],
+      "confidence": 1
+    },
+    {
+      "id": "MAIN-019",
+      "classification": "explicit_open_issue",
+      "issue_type": "missing",
+      "description": "触发：实现商品卡片点击或库存件数展示；未定义/歧义：点击目的地和是否展示库存件数尚未由交互稿确定；影响：卡片交互无法形成完整可验收契约；需确认：点击行为、目标页面及库存展示规则。",
+      "origin": "explicit",
+      "source_refs": [
+        "SRC-032",
+        "SRC-013"
+      ],
+      "confidence": 1
+    },
+    {
+      "id": "MAIN-020",
+      "classification": "explicit_open_issue",
+      "issue_type": "missing",
+      "description": "触发：用户输入带小数的价格；未定义/歧义：前端录入方式及解释文案尚未统一，虽服务端计算精度已确定；影响：输入校验、四舍五入展示和用户理解可能不一致；需确认：允许格式、舍入时机及前端提示。",
+      "origin": "explicit",
+      "source_refs": [
+        "SRC-021",
+        "SRC-032"
+      ],
+      "confidence": 0.99
+    },
+    {
+      "id": "MAIN-021",
+      "classification": "explicit_open_issue",
+      "issue_type": "missing",
+      "description": "触发：V1.1新增细化规则进入实施或验收；未定义/歧义：评审稿新增条款的批准结论及生效范围尚未确定；影响：研发可能依据尚未批准的状态、排序、异常和上下文规则实现；需确认：评审结论、版本基线及生效时间。",
+      "origin": "explicit",
+      "source_refs": [
+        "SRC-001",
+        "SRC-031"
+      ],
+      "confidence": 1
+    },
+    {
+      "id": "LANG-001",
+      "classification": "review_question",
+      "issue_type": "ambiguity",
+      "description": "价格规则明确了“以内/不超过/最多”对应上限（含边界）、“以上”对应下限（含边界）及闭区间，但未定义“低于/少于/小于”“高于/超过/大于”“不低于”等严格不等式表达。用户使用这些表达时，是否应分别解释为开边界（如 <300、>300）或转为含边界条件，尚无法验收，需确认价格严格不等式及其近义表达的统一语义。",
+      "origin": "inferred",
+      "source_refs": [
+        "SRC-021",
+        "SRC-025"
+      ],
+      "confidence": 0.98
+    },
+    {
+      "id": "LANG-002",
+      "classification": "review_question",
+      "issue_type": "ambiguity",
+      "description": "数量规则给出了有效整数集合1至5及超出5、零、负数、非整数的处理，但未定义“至少/不低于/超过/少于”等数量比较表达，尤其未说明“超过5”与“至少5”在边界值5上的处理。用户以比较句表达数量时可能产生不同有效性结果，需确认数量的严格与非严格比较语义及受控表达。",
+      "origin": "inferred",
+      "source_refs": [
+        "SRC-020",
+        "SRC-014"
+      ],
+      "confidence": 0.96
+    },
+    {
+      "id": "LANG-003",
+      "classification": "review_question",
+      "issue_type": "ambiguity",
+      "description": "重量规则定义了“以内”及“到”作为闭边界，并规定了相对表达“轻一点/再轻一点”的特定处理，但未定义“低于/少于/小于”“不超过”“高于/超过”“至少/不低于”等重量表达的边界含义。相同数值在严格开边界与闭边界下会改变商品是否合格，需确认重量比较表达的逐项语义。",
+      "origin": "inferred",
+      "source_refs": [
+        "SRC-022",
+        "SRC-007"
+      ],
+      "confidence": 0.98
+    },
+    {
+      "id": "LANG-004",
+      "classification": "review_question",
+      "issue_type": "ambiguity",
+      "description": "价格示例短语仅覆盖“300元以内”“不超过300”“最多300元”“300元以上”“300～500元”等受控表达；未说明“低于300”“不低于300”“预算控制在300以下”等字面不同或程度变化表达是否纳入词表、如何澄清或拒绝。若将示例自动扩展为完整同义词集合，会导致未批准的价格边界转换，需确认受控表达范围及未知表达的澄清策略。",
+      "origin": "inferred",
+      "source_refs": [
+        "SRC-021"
+      ],
+      "confidence": 0.96
+    },
+    {
+      "id": "LANG-005",
+      "classification": "review_question",
+      "issue_type": "ambiguity",
+      "description": "重量示例短语覆盖“85g以内”“80到85克”“要轻一点”“再轻一点”等有限表达，但未定义其他近义或程度变化表达（如“轻量”“偏轻”“尽量轻”“不太重”）是否具有结构化语义。若未纳入受控词表，系统应如何澄清仍未明确，可能导致不同实现产生不同重量上限或排序行为。",
+      "origin": "inferred",
+      "source_refs": [
+        "SRC-022"
+      ],
+      "confidence": 0.95
+    },
+    {
+      "id": "LANG-006",
+      "classification": "review_question",
+      "issue_type": "ambiguity",
+      "description": "数量规则仅明确了“推荐几款”、明确整数、以及“全部/尽可能多”的处理，未定义“几款左右”“大概3款”“多推荐一些”等近义或程度表达是否可转换为数量，或必须要求用户给出1至5的明确整数。该差异会影响limit及验收结果，需确认受控表达和澄清策略。",
+      "origin": "inferred",
+      "source_refs": [
+        "SRC-020",
+        "SRC-010"
+      ],
+      "confidence": 0.94
+    },
+    {
+      "id": "LANG-007",
+      "classification": "explicit_open_issue",
+      "issue_type": "ambiguity",
+      "description": "推荐理由和界面文案使用“简要推荐理由”“简短说明”“简短”等定性词，但未给出字符数、句数、字段范围或展示截断规则。不同实现可能输出不同长度和内容，当前无法形成一致验收标准，需在本期补充量化口径或明确不纳入本期验收。",
+      "origin": "explicit",
+      "source_refs": [
+        "SRC-012",
+        "SRC-015",
+        "SRC-007"
+      ],
+      "confidence": 0.99
+    },
+    {
+      "id": "LANG-008",
+      "classification": "explicit_open_issue",
+      "issue_type": "missing",
+      "description": "文档明确提及正式响应时长SLA，但声明本期未制定、性能目标另行评审。因此响应时长仍缺少本期可验收门槛，需确认后续评审结论及其生效范围，或明确本期不进行响应时长验收。",
+      "origin": "explicit",
+      "source_refs": [
+        "SRC-030"
+      ],
+      "confidence": 1
+    },
+    {
+      "id": "LANG-009",
+      "classification": "explicit_open_issue",
+      "issue_type": "missing",
+      "description": "文档明确提及吞吐量SLA，但声明本期未制定、性能目标另行评审。因此吞吐量仍缺少本期可验收门槛，需确认后续评审结论及其生效范围，或明确本期不进行吞吐量验收。",
+      "origin": "explicit",
+      "source_refs": [
+        "SRC-030"
+      ],
+      "confidence": 1
+    },
+    {
+      "id": "LANG-010",
+      "classification": "explicit_open_issue",
+      "issue_type": "missing",
+      "description": "文档明确提及并发SLA，但声明本期未制定、性能目标另行评审。因此并发能力仍缺少本期可验收门槛，需确认后续评审结论及其生效范围，或明确本期不进行并发验收。",
+      "origin": "explicit",
+      "source_refs": [
+        "SRC-030"
+      ],
+      "confidence": 1
+    }
+  ],
+  "evidenceClass": "development-combined-diagnostic"
+}

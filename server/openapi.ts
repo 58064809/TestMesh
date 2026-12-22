@@ -18,7 +18,7 @@ export interface ParsedOpenApi {
   operations: Array<{ operationId: string; method: string; path: string; summary: string }>;
 }
 
-export function parseOpenApi(content: string): ParsedOpenApi {
+export function parseOpenApiDocument(content: string): UnknownRecord {
   let raw: unknown;
   try {
     raw = parseYaml(content);
@@ -32,6 +32,11 @@ export function parseOpenApi(content: string): ParsedOpenApi {
   if (!version.startsWith("3.")) {
     throw new Error("P02 只接受 OpenAPI 3.x 文档");
   }
+  return document;
+}
+
+export function parseOpenApi(content: string): ParsedOpenApi {
+  const document = parseOpenApiDocument(content);
   const info = record(document.info, "OpenAPI.info");
   const name = typeof info.title === "string" && info.title.trim() ? info.title.trim() : "未命名 API";
   const apiVersion = typeof info.version === "string" ? info.version : "";

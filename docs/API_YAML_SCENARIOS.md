@@ -1,8 +1,16 @@
-# 传统 API YAML 场景
+# 统一 API / AI 应用 YAML 场景
 
 ## 定位
 
-`testmesh-api/v1` 是 TestMesh 的确定性传统接口自动化执行协议，由 FastAPI/Pydantic 负责输入校验，httpx 负责 HTTP 请求。它不承担需求分析、用例设计或 LLM 评估；Agent 只能根据 Approved TestCase 和真实 OpenAPI/RAG 契约生成候选 YAML，候选物必须经过校验与人工审核。
+`testmesh-api/v1` 是 TestMesh 唯一的确定性业务场景执行协议。传统 API 与通过 HTTP 暴露能力的 AI 应用共用同一份 YAML、FastAPI/Pydantic 校验、`httpx.AsyncClient` 请求执行、数据驱动、变量上下文、断言、审批和 TestRun。AI 应用仅增加可选的 `ai_application` 证据与评测契约，不建立第二套执行器。
+
+协议不承担需求分析、测试设计或 LLM 语义评分；Agent 只能根据 Approved TestCase 和真实 OpenAPI/RAG/Agent 契约生成候选 YAML，候选物必须经过校验与人工审核。
+
+| 使用场景 | YAML 差异 | 执行与结果 |
+| --- | --- | --- |
+| 传统 API | `steps`，无需 `ai_application` | httpx 执行，确定性断言进入统一 TestRun |
+| AI 应用 | 相同 `steps`，增加 `ai_application` | 同一执行器；会话/Trace 证据进入 TestRun，语义评估交给 Phoenix |
+| OpenAPI 自动探索 | 不使用业务场景 YAML | Schemathesis 独立生成样本，用于发现契约问题，不替代已批准业务场景 |
 
 项目配置与场景分层：Base URL、公共 Header、环境变量、PG/MySQL 数据源、只读查询模板和 SkyWalking 查询端点属于项目配置；YAML 只引用配置 ID，不允许写完整连接串、明文密码或自由 SQL。
 
@@ -68,6 +76,7 @@ ai_application:
 - `multi_turn` 和 `agent` 必须声明会话变量，避免不同数据行共享上下文。
 - `require_trace: true` 时，场景必须从目标应用响应中提取真实的 32 位 OpenTelemetry Trace ID；缺失或格式错误会让 TestRun 失败。
 - `evaluator_names` 是质量计划要求，不是本地伪造的评测结果。Dataset、Experiment、Evaluator 结果与版本比较仍由 Phoenix 保存，TestMesh 只回链外部 ID。
+- 正式 AI 场景使用 `${dataset_input...}` 读取 Phoenix Dataset 样本；场景页面负责校验、版本和批准，Experiment 按样本调用同一执行器。不得同时声明内联 `data_driven` 来替代正式 Dataset。
 - 确定性断言继续由 YAML 执行器完成；回复准确性、Groundedness、多轮一致性等语义判定交给 Phoenix Evaluator。
 
 ## 明确不支持

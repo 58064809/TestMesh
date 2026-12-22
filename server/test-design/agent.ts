@@ -9,7 +9,6 @@ import { CompositeBackend, createDeepAgent, FilesystemBackend, registerHarnessPr
 import { MiddlewareError, providerStrategy } from "langchain";
 import { MAX_OUTPUT_TOKENS, MODEL } from "../requirement-analysis/config.js";
 import { currentPhoenixTraceReference, type PhoenixTraceReference } from "../observability/phoenix.js";
-import { TEST_CASE_INSTRUCTIONS } from "./prompt.js";
 import { PROMPT_VERSIONS } from "./asset-contracts.js";
 import { normalizeChineseGherkin, validateChineseGherkin } from "./gherkin.js";
 import {
@@ -21,8 +20,13 @@ import {
   type TestModelDocument,
 } from "./schema.js";
 import { selectTestDesignSkills, type TestDesignSkillDecision } from "./skill-selection.js";
-import { validateTestDesign, validateTestModel } from "./validation.js";
+import { requiredBaselineCoverageIds, validateTestDesign, validateTestModel } from "./validation.js";
 import type { KnowledgeSearchHit } from "../knowledge/qdrant.js";
+import {
+  buildPromptPackage,
+  promptPackageMetadata,
+  type PromptPackageSnapshot,
+} from "../prompt-engineering/registry.js";
 
 const SKILL_ROOT = fileURLToPath(new URL("./skills/", import.meta.url));
 const TEST_DESIGN_MAX_OUTPUT_TOKENS = 60_000;
@@ -39,6 +43,7 @@ export interface TestDesignAgentResult {
   result: TestDesign;
   usage: { inputTokens: number; outputTokens: number; totalTokens: number };
   skillActivations: TestDesignSkillDecision[];
+  promptPackage: PromptPackageSnapshot;
   observability?: PhoenixTraceReference;
 }
 
@@ -67,10 +72,9 @@ async function runTestDesignAgentImpl(input: {
 }): Promise<TestDesignAgentResult> {
   const taskId = input.taskId ?? randomUUID();
   const observability = currentPhoenixTraceReference();
-  const requiredCoverage = input.baseline.accepted
-    .filter((entry) => ["requirements", "business_rules", "flows", "states", "constraints", "exceptions", "open_questions"].includes(entry.section))
-    .map((entry) => entry.item.id);
+  const requiredCoverage = requiredBaselineCoverageIds(input.baseline);
   const skillActivations = selectTestDesignSkills(input.baseline);
+  const promptPackage = buildPromptPackage({ stage: "test_case", skillRoot: SKILL_ROOT, skillActivations });
   const skills = skillActivations.filter((item) => item.applicable).map((item) => `/skills/${item.skill_id}/`);
   validateTestModel(input.approvedModel, input.baseline);
   const plan = input.approvedModel.test_analysis;
@@ -96,7 +100,7 @@ async function runTestDesignAgentImpl(input: {
       { operations: ["read" as const, "write" as const], paths: ["/**"], mode: "deny" as const },
     ],
     tools: [],
-    systemPrompt: TEST_CASE_INSTRUCTIONS,
+    systemPrompt: promptPackage.systemPrompt,
   };
   const allowedKnowledgeRefs = new Set(retrievedKnowledge.keys());
 
@@ -129,7 +133,7 @@ async function runTestDesignAgentImpl(input: {
     for (let attempt = 1; attempt <= TEST_CASE_BATCH_MAX_ATTEMPTS; attempt += 1) {
       const batchResponse = await invokeAgent(batchAgent, {
         messages: [new HumanMessage({ content: `${batchPrompt}${correction}` })],
-      }, taskId, `cases-${Math.floor(offset / 12) + 1}-attempt-${attempt}`, input.requestedBy);
+      }, taskId, `cases-${Math.floor(offset / 12) + 1}-attempt-${attempt}`, promptPackage.snapshot, input.requestedBy);
       responses.push(batchResponse);
       try {
         const parsedBatch = batchSchema.parse(batchResponse.structuredResponse);
@@ -182,7 +186,7 @@ async function runTestDesignAgentImpl(input: {
       totalTokens: total.totalTokens + (message.usage_metadata.total_tokens ?? 0),
     };
   }, { inputTokens: 0, outputTokens: 0, totalTokens: 0 });
-  return { taskId, result, usage, skillActivations, observability };
+  return { taskId, result, usage, skillActivations, promptPackage: promptPackage.snapshot, observability };
 }
 
 async function invokeAgent(
@@ -190,11 +194,16 @@ async function invokeAgent(
   input: { messages: HumanMessage[] },
   taskId: string,
   stage: string,
+  promptPackage: PromptPackageSnapshot,
   requestedBy?: string,
 ) {
   return agent.invoke(input, {
     configurable: { thread_id: `${taskId}:test-design:${stage}` },
-    metadata: { requested_by: requestedBy ?? "local-user", "testmesh.stage": stage, "testmesh.prompt.version": PROMPT_VERSIONS.testCase },
+    metadata: {
+      requested_by: requestedBy ?? "local-user",
+      "testmesh.stage": stage,
+      ...promptPackageMetadata(promptPackage),
+    },
   }).then((response: { messages: BaseMessage[]; structuredResponse?: unknown }) => ({
     messages: response.messages,
     structuredResponse: (response as typeof response & { structuredResponse?: unknown }).structuredResponse,
@@ -219,6 +228,7 @@ export const runTestDesignAgent = traceAgent(runTestDesignAgentImpl, {
     "testmesh.risk.count": output.result.risks.length,
     "testmesh.test_point.count": output.result.test_points.length,
     "testmesh.test_case.count": output.result.test_cases.length,
+    "testmesh.prompt.package_sha256": output.promptPackage.packageSha256,
     "llm.token_count.total": output.usage.totalTokens,
   }),
 });

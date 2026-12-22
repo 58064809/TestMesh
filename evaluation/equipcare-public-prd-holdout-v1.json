@@ -1,0 +1,170 @@
+{
+  "name": "EquipCare 公开 PRD 跨业务留出审查集",
+  "version": "1.0.0-candidate-frozen-2026-11-23",
+  "status": "pending-human-approval",
+  "limitations": [
+    "原文来自公开仓库 Leterhong/EquipCare，固定提交 cba58fd0022d80a3f43436bbecb39b543c739984，SHA-256 为 72d0860a3d229914b4288ddf5f06e12d7253358887bc05b27c9396af25bc1b7a。",
+    "候选金标在任何 TestMesh 或直喂模型运行前由工程侧独立审阅并冻结，但尚未经设备运维领域产品、研发和测试共同批准。",
+    "本次只提供 PRD；文档引用但未提供的状态机、接口和架构文档可能回答部分问题，因此相关项应视为待核对，而不是确认缺陷。",
+    "公开 PRD 可能由 AI 辅助生成，本留出集只能证明跨业务迁移表现，不能替代企业真实项目盲测。"
+  ],
+  "findings": [
+    {
+      "id": "EC-CONFLICT-NUMBER-RANGE",
+      "classification": "review_question",
+      "acceptableClassifications": ["review_question", "conditional_risk"],
+      "issueType": "conflict",
+      "terms": ["NUMBER", "范围", "越界", "提交"],
+      "minimumTermMatches": 3,
+      "summary": "NUMBER 项既要求必须在范围内才能提交，又要求越界值提交后自动判异常，输入与异常上报路径冲突。"
+    },
+    {
+      "id": "EC-STATE-OVERDUE-EXIT",
+      "classification": "review_question",
+      "acceptableClassifications": ["review_question", "conditional_risk"],
+      "issueType": "missing",
+      "acceptableIssueTypes": ["missing", "ambiguity"],
+      "terms": ["OVERDUE", "逾期", "状态", "继续执行", "转移"],
+      "minimumTermMatches": 3,
+      "summary": "巡检任务进入 OVERDUE 后仍可继续执行，但后续提交、完成及状态退出路径未定义。"
+    },
+    {
+      "id": "EC-STATE-CANCEL-SOURCES",
+      "classification": "review_question",
+      "acceptableClassifications": ["review_question", "conditional_risk"],
+      "issueType": "missing",
+      "acceptableIssueTypes": ["missing", "ambiguity"],
+      "terms": ["巡检任务", "CANCELLED", "取消", "状态"],
+      "minimumTermMatches": 3,
+      "summary": "管理员可取消巡检任务，但允许从哪些源状态取消以及取消后草稿和异常如何处理未定义。"
+    },
+    {
+      "id": "EC-RULE-MEDIUM-ANOMALY",
+      "classification": "review_question",
+      "acceptableClassifications": ["review_question", "conditional_risk"],
+      "issueType": "missing",
+      "terms": ["MEDIUM", "auto_work_order", "转单", "异常池"],
+      "minimumTermMatches": 3,
+      "summary": "MEDIUM 且 auto_work_order=0 的异常既不满足直接转单，也不属于 LOW 不转单规则，处理结果未穷尽。"
+    },
+    {
+      "id": "EC-RULE-MERGE-TARGET",
+      "classification": "conditional_risk",
+      "acceptableClassifications": ["review_question", "conditional_risk"],
+      "issueType": "missing",
+      "acceptableIssueTypes": ["missing", "ambiguity"],
+      "terms": ["多个", "未完结工单", "fault_type", "合并", "目标"],
+      "termAlternatives": [["多张工单", "合并"], ["多个工单", "选择"]],
+      "minimumTermMatches": 3,
+      "summary": "同设备同故障类型存在多张未完结工单时，新异常应合并到哪一张及并发合并规则未定义。"
+    },
+    {
+      "id": "EC-RULE-CANCEL-EQUIPMENT-STATE",
+      "classification": "conditional_risk",
+      "acceptableClassifications": ["review_question", "conditional_risk"],
+      "issueType": "conflict",
+      "acceptableIssueTypes": ["conflict", "ambiguity", "missing"],
+      "terms": ["取消工单", "设备状态", "其他", "未完结工单", "释放"],
+      "termAlternatives": [["CANCELLED", "REPAIRING", "工单"]],
+      "minimumTermMatches": 3,
+      "summary": "取消一张工单即释放设备状态，与同设备可能仍存在其他未完结工单的场景缺少协调规则。"
+    },
+    {
+      "id": "EC-DATA-REJECT-COUNT",
+      "classification": "conditional_risk",
+      "acceptableClassifications": ["review_question", "conditional_risk"],
+      "issueType": "ambiguity",
+      "terms": ["reject_count", "拒接", "验收驳回", "升级"],
+      "minimumTermMatches": 3,
+      "summary": "派单拒接和验收驳回均增加 reject_count，未说明是否为同一字段，可能错误触发三次拒接升级。"
+    },
+    {
+      "id": "EC-SLA-WARN-PERCENT",
+      "classification": "review_question",
+      "acceptableClassifications": ["review_question", "conditional_risk"],
+      "issueType": "ambiguity",
+      "terms": ["warn_percent", "剩余时间", "80%", "预警"],
+      "minimumTermMatches": 3,
+      "summary": "剩余时间不超过 80% 即预警的公式语义不清，可能在仅消耗 20% 时过早预警。"
+    },
+    {
+      "id": "EC-SLA-ZERO-DENOMINATOR",
+      "classification": "review_question",
+      "acceptableClassifications": ["review_question", "conditional_risk"],
+      "issueType": "missing",
+      "terms": ["SLA 达成率", "已完结工单", "零", "分母", "空数据"],
+      "termAlternatives": [["没有完结工单", "达成率"]],
+      "minimumTermMatches": 3,
+      "summary": "已完结工单数为零时 SLA 达成率的显示和接口值未定义。"
+    },
+    {
+      "id": "EC-HEALTH-WINDOW-SCOPE",
+      "classification": "review_question",
+      "acceptableClassifications": ["review_question", "conditional_risk"],
+      "issueType": "ambiguity",
+      "acceptableIssueTypes": ["ambiguity", "missing"],
+      "terms": ["健康分", "90 天", "工单", "取消", "异常", "统计"],
+      "minimumTermMatches": 3,
+      "summary": "健康分近 90 天统计未定义工单、异常和任务应包含哪些状态以及窗口边界。"
+    },
+    {
+      "id": "EC-PERMISSION-EQUIP-ADMIN-SCOPE",
+      "classification": "review_question",
+      "acceptableClassifications": ["review_question", "conditional_risk"],
+      "issueType": "ambiguity",
+      "acceptableIssueTypes": ["ambiguity", "conflict"],
+      "terms": ["EQUIP_ADMIN", "全量", "本部门", "数据范围", "可配置"],
+      "minimumTermMatches": 3,
+      "summary": "EQUIP_ADMIN 在角色定义中可限制为部门，但数据范围矩阵又写全量，配置优先级与生效范围不清。"
+    },
+    {
+      "id": "EC-NFR-MEASUREMENT",
+      "classification": "review_question",
+      "acceptableClassifications": ["review_question", "conditional_risk"],
+      "issueType": "missing",
+      "terms": ["P95", "500ms", "50 并发", "测量", "负载", "环境"],
+      "minimumTermMatches": 3,
+      "summary": "性能和并发指标缺少事务模型、采样窗口、成功率、数据分布和测试环境等验收口径。"
+    },
+    {
+      "id": "EC-FP-NOTIFICATION-RECOVERY",
+      "classification": "false_positive",
+      "issueType": "missing",
+      "terms": ["通知失败", "回滚", "FAILED", "补偿", "重试"],
+      "minimumTermMatches": 3,
+      "summary": "不得笼统报告转单通知失败处理完全未定义；PRD 已规定不回滚、记录 FAILED 并补偿重试。"
+    },
+    {
+      "id": "EC-FP-ACCEPT-CONCURRENCY",
+      "classification": "false_positive",
+      "issueType": "missing",
+      "terms": ["并发接单", "条件更新", "只有一次", "状态已变更"],
+      "minimumTermMatches": 2,
+      "summary": "不得报告并发接单保护完全缺失；PRD 已定义条件更新。"
+    },
+    {
+      "id": "EC-FP-INFLIGHT-SLA-POLICY",
+      "classification": "false_positive",
+      "issueType": "missing",
+      "terms": ["SLA 政策", "在途工单", "修改", "影响"],
+      "minimumTermMatches": 3,
+      "summary": "不得报告 SLA 政策修改是否影响在途工单未定义；PRD 已明确不影响。"
+    },
+    {
+      "id": "EC-FP-SELF-VERIFY",
+      "classification": "false_positive",
+      "issueType": "missing",
+      "terms": ["自验收", "验收人", "维修人", "403"],
+      "minimumTermMatches": 3,
+      "summary": "不得报告自验收限制缺失；角色规则和验收规则均已定义。"
+    },
+    {
+      "id": "EC-FP-STOCK-NEGATIVE",
+      "classification": "false_positive",
+      "issueType": "missing",
+      "terms": ["库存", "负数", "原子", "CHECK", "并发"],
+      "minimumTermMatches": 3,
+      "summary": "不得报告防止库存扣成负数的并发规则完全缺失；PRD 已定义数据库约束与原子扣减。"
+    }
+  ]
+}

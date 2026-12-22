@@ -1,0 +1,119 @@
+{
+  "review": {
+    "findings": [
+      {
+        "id": "F-001",
+        "classification": "review_question",
+        "issue_type": "ambiguity",
+        "description": "触发：工具调用成功，但返回的 `data.total` 与 `products` 数组长度不一致，或数组长度超过请求 `limit`。缺口：需求只定义 `total` 为截取前匹配总数，未规定会话服务应将该响应视为可用、按数组继续复核，还是作为响应数据异常失败。影响：同一响应可能同时支持“总数为 N”和实际仅能展示 M 个商品，导致数量不足、无结果/失败分类及用户说明不一致。需确认总数、数组长度与 limit 不一致时的校验和最终状态策略。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-011",
+          "SRC-014"
+        ],
+        "confidence": 0.97
+      },
+      {
+        "id": "F-002",
+        "classification": "review_question",
+        "issue_type": "ambiguity",
+        "description": "触发：工具报告成功，但返回候选全部因硬约束复核失败（例如价格、重量、品牌、颜色、在售状态或库存不符）而被剔除，且字段本身可解析。缺口：需求规定剔除违规商品并在复核后合格商品不足时展示合格数量，但未明确“全部被硬约束剔除”应进入正常 `NO_RESULT`、查询数据异常 `FAILED`，以及对应用户提示。影响：技术成功、正常业务无结果和服务过滤失效可能被不同实现混同。需确认全量硬约束复核淘汰时的状态、错误分类和提示文案。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-011",
+          "SRC-014"
+        ],
+        "confidence": 0.95
+      },
+      {
+        "id": "F-003",
+        "classification": "review_question",
+        "issue_type": "ambiguity",
+        "description": "触发：成功响应包含重复 `product_id`，或同一商品在复核、排序和卡片生成阶段出现重复记录。缺口：需求要求商品 ID 唯一且同轮不得重复展示，但未规定发现重复 ID 后是去重保留首条、判定整次响应异常，还是重新查询；也未定义 `total` 和请求数量如何重新计算。影响：去重策略会改变最终候选数量、排序位置和“数量不足”说明，并可能掩盖商品服务数据质量问题。需确认重复 ID 的处理、计数和失败策略。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-011",
+          "SRC-013"
+        ],
+        "confidence": 0.96
+      },
+      {
+        "id": "F-004",
+        "classification": "review_question",
+        "issue_type": "ambiguity",
+        "description": "触发：工具成功返回的数组顺序不符合请求排序，或排序字段/排序值缺失、非法、方向不匹配。缺口：需求要求数组遵守请求排序、默认排序字段必填，并规定并列时按 ID 排序，但未明确会话服务是否必须重排、仅剔除无法排序的商品，还是将响应判为数据异常；也未明确重排后是否可继续展示。影响：卡片顺序可能违反用户的轻量化或默认推荐排序，且异常响应可能被错误当作正常结果。需确认排序不变量失败时的重排、剔除、重试或失败策略。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-011",
+          "SRC-014"
+        ],
+        "confidence": 0.94
+      },
+      {
+        "id": "F-005",
+        "classification": "review_question",
+        "issue_type": "missing",
+        "description": "触发：用户在 `SEARCHING` 期间取消、重新开始、修改条件或发起新的推荐，而旧请求随后返回；也包括用户连续快速修改条件产生多个并发查询。缺口：状态流转定义了取消和重新开始，但未定义请求版本/消息轮次的失效机制、迟到响应是否丢弃，以及旧响应能否覆盖新上下文或更新页面状态。影响：可能展示已取消或过期条件下的商品、污染有效上下文，或将旧结果错误写入新一轮会话。需确认事件优先级、请求取消/失效机制及迟到响应处理。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-006",
+          "SRC-015",
+          "SRC-031"
+        ],
+        "confidence": 0.98
+      },
+      {
+        "id": "F-006",
+        "classification": "review_question",
+        "issue_type": "missing",
+        "description": "触发：同一用户消息因客户端重试、网络重放或服务端重复消费而被提交多次，尤其是在查询已成功但最终响应未确认时。缺口：需求要求记录请求标识，但未规定请求标识的幂等语义、重复查询是否去重、重复响应如何合并，以及重复请求对加载态和最终状态的影响。影响：可能产生重复工具调用、重复日志和重复卡片，或让同一轮出现多个相互竞争的结果。需确认消息轮次/请求标识的幂等键范围及重复请求处理策略。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-010",
+          "SRC-014"
+        ],
+        "confidence": 0.93
+      },
+      {
+        "id": "F-007",
+        "classification": "review_question",
+        "issue_type": "missing",
+        "description": "触发：用户在已有结果后发送“还有吗”“继续”“再推荐几款”等后续请求。缺口：需求仅要求上下文足以判断时才执行继续推荐，未定义后续请求使用何种去重集合、是否排除本会话已展示商品、是否重新查询第一页，及商品服务接口没有分页游标/offset 的情况下如何取得下一批结果。影响：系统可能重复推荐同一商品、无法真正提供“还有吗”的新结果，或把“继续”错误解释为保留条件的重新推荐。需确认后续推荐的语义、去重范围、分页游标和无更多数据时的状态与提示。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-011",
+          "SRC-006"
+        ],
+        "confidence": 0.97
+      },
+      {
+        "id": "F-008",
+        "classification": "review_question",
+        "issue_type": "ambiguity",
+        "description": "触发：工具返回部分候选，复核阶段剔除若干商品后仍有合格商品，但合格数量少于请求数量。缺口：需求规定展示当前合格数量，却未明确数量判断应基于工具 `total`、返回数组长度还是复核后的去重合格集合，也未规定是否需要补拉后续候选以满足 limit。影响：实现可能错误显示数量不足、遗漏本可推荐的候选，或违反“不通过其他商品替代”的规则。需确认复核、去重后的候选计数及是否允许补充查询。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-011",
+          "SRC-014",
+          "SRC-020"
+        ],
+        "confidence": 0.92
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 16169,
+    "outputTokens": 1638,
+    "totalTokens": 17807
+  },
+  "evidenceWarnings": [
+    {
+      "findingId": "F-007",
+      "invalidSourceRefs": [
+        "SRC-039"
+      ]
+    }
+  ],
+  "latencyMs": 20076,
+  "evidenceClass": "development-experiment"
+}

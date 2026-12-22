@@ -18,10 +18,10 @@ describe("review evidence previews", () => {
     expect(pdfPageRange("第4-2页流程图")).toBeUndefined();
   });
 
-  it("renders independent images directly and PDF image references as page previews", () => {
+  it("renders independent images directly and PDF image/page references as page previews", () => {
     expect(visualEvidence(source, "application/pdf")).toEqual({ kind: "pdf", pages: { start: 5, end: 5 } });
     expect(visualEvidence({ ...source, source_file_name: "截图.png", locator_type: "image", locator: "整张图片" }, "image/png")).toEqual({ kind: "image" });
-    expect(visualEvidence({ ...source, locator_type: "page" }, "application/pdf")).toBeUndefined();
+    expect(visualEvidence({ ...source, locator_type: "page" }, "application/pdf")).toEqual({ kind: "pdf", pages: { start: 5, end: 5 } });
     expect(visualEvidence({ ...source, locator: "未给页码" }, "application/pdf")).toBeUndefined();
     expect(visualEvidence(source, "application/vnd.openxmlformats-officedocument.wordprocessingml.document")).toBeUndefined();
   });

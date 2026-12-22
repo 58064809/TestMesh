@@ -8,6 +8,8 @@ import type { TestDesignPostgresStore } from "./postgres-store.js";
 import { BaselineSnapshotSchema } from "./schema.js";
 import type { TestModelPostgresStore } from "./test-model-store.js";
 import type { TestConditionPostgresStore } from "./test-condition-store.js";
+import type { PromptPackagePostgresStore } from "../prompt-engineering/postgres-store.js";
+import { readSourceMarkdown } from "../document-parsing/read-source.js";
 
 export class TestDesignService {
   constructor(
@@ -16,6 +18,7 @@ export class TestDesignService {
     private readonly documentParser: DocumentParser,
     private readonly testModelStore: TestModelPostgresStore,
     private readonly testConditionStore: TestConditionPostgresStore,
+    private readonly promptPackageStore: PromptPackagePostgresStore,
   ) {}
 
   async generate(input: { baselineId: string; approvedTestModelVersionId: string; approvedTestConditionVersionId: string; apiKey: string; requestedBy?: string; regenerate?: boolean }) {
@@ -29,16 +32,17 @@ export class TestDesignService {
     if (approvedConditions.record.baselineId !== input.baselineId || approvedConditions.record.approvedTestModelVersionId !== input.approvedTestModelVersionId) {
       throw new Error("Approved TestCondition 与所选需求基线或测试模型不一致");
     }
-    const parsedPrd = await this.documentParser.parse({
+    const prdMarkdown = await readSourceMarkdown({
       filename: baselineRecord.prdFilename,
       mimeType: mimeTypeFor(baselineRecord.prdFilename),
       bytes: file,
+      parser: this.documentParser,
     });
-    if (!parsedPrd.markdown.trim()) throw new Error("Docling 未返回获批 PRD 正文，测试设计已停止");
+    if (!prdMarkdown.trim()) throw new Error("获批 PRD 正文为空，测试设计已停止");
     const candidate = await runTestDesignAgent({
       baselineId: input.baselineId,
       baseline,
-      prdMarkdown: parsedPrd.markdown,
+      prdMarkdown,
       model: createOpenAITestDesignModel(input.apiKey),
       approvedModel: approvedModel.snapshot,
       requestedBy: input.requestedBy,
@@ -64,6 +68,12 @@ export class TestDesignService {
         document: candidate.result,
         trace: candidate.observability,
       });
+    await this.promptPackageStore.save({
+      taskId: candidate.taskId,
+      artifactType: "test_case_set",
+      artifactId: record.id,
+      snapshot: candidate.promptPackage,
+    });
     return {
       record,
       reused: false,
@@ -71,6 +81,7 @@ export class TestDesignService {
       createdNewVersion: existing?.status === "approved",
       usage: candidate.usage,
       skillActivations: candidate.skillActivations,
+      promptPackage: candidate.promptPackage,
       traceUrl: candidate.observability ? await resolvePhoenixTraceUrl(candidate.observability) : "",
     };
   }

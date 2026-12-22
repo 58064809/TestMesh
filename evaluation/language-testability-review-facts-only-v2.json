@@ -1,0 +1,130 @@
+{
+  "review": {
+    "findings": [
+      {
+        "id": "F-001",
+        "classification": "review_question",
+        "issue_type": "ambiguity",
+        "description": "价格规则明确了“以内/不超过/最多”对应上限（含边界）、“以上”对应下限（含边界）及闭区间，但未定义“低于/少于/小于”“高于/超过/大于”“不低于”等严格不等式表达。用户使用这些表达时，是否应分别解释为开边界（如 <300、>300）或转为含边界条件，尚无法验收，需确认价格严格不等式及其近义表达的统一语义。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-021",
+          "SRC-025"
+        ],
+        "confidence": 0.98
+      },
+      {
+        "id": "F-002",
+        "classification": "review_question",
+        "issue_type": "ambiguity",
+        "description": "数量规则给出了有效整数集合1至5及超出5、零、负数、非整数的处理，但未定义“至少/不低于/超过/少于”等数量比较表达，尤其未说明“超过5”与“至少5”在边界值5上的处理。用户以比较句表达数量时可能产生不同有效性结果，需确认数量的严格与非严格比较语义及受控表达。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-020",
+          "SRC-014"
+        ],
+        "confidence": 0.96
+      },
+      {
+        "id": "F-003",
+        "classification": "review_question",
+        "issue_type": "ambiguity",
+        "description": "重量规则定义了“以内”及“到”作为闭边界，并规定了相对表达“轻一点/再轻一点”的特定处理，但未定义“低于/少于/小于”“不超过”“高于/超过”“至少/不低于”等重量表达的边界含义。相同数值在严格开边界与闭边界下会改变商品是否合格，需确认重量比较表达的逐项语义。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-022",
+          "SRC-007"
+        ],
+        "confidence": 0.98
+      },
+      {
+        "id": "F-004",
+        "classification": "review_question",
+        "issue_type": "ambiguity",
+        "description": "价格示例短语仅覆盖“300元以内”“不超过300”“最多300元”“300元以上”“300～500元”等受控表达；未说明“低于300”“不低于300”“预算控制在300以下”等字面不同或程度变化表达是否纳入词表、如何澄清或拒绝。若将示例自动扩展为完整同义词集合，会导致未批准的价格边界转换，需确认受控表达范围及未知表达的澄清策略。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-021"
+        ],
+        "confidence": 0.96
+      },
+      {
+        "id": "F-005",
+        "classification": "review_question",
+        "issue_type": "ambiguity",
+        "description": "重量示例短语覆盖“85g以内”“80到85克”“要轻一点”“再轻一点”等有限表达，但未定义其他近义或程度变化表达（如“轻量”“偏轻”“尽量轻”“不太重”）是否具有结构化语义。若未纳入受控词表，系统应如何澄清仍未明确，可能导致不同实现产生不同重量上限或排序行为。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-022"
+        ],
+        "confidence": 0.95
+      },
+      {
+        "id": "F-006",
+        "classification": "review_question",
+        "issue_type": "ambiguity",
+        "description": "数量规则仅明确了“推荐几款”、明确整数、以及“全部/尽可能多”的处理，未定义“几款左右”“大概3款”“多推荐一些”等近义或程度表达是否可转换为数量，或必须要求用户给出1至5的明确整数。该差异会影响limit及验收结果，需确认受控表达和澄清策略。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-020",
+          "SRC-010"
+        ],
+        "confidence": 0.94
+      },
+      {
+        "id": "F-007",
+        "classification": "explicit_open_issue",
+        "issue_type": "ambiguity",
+        "description": "推荐理由和界面文案使用“简要推荐理由”“简短说明”“简短”等定性词，但未给出字符数、句数、字段范围或展示截断规则。不同实现可能输出不同长度和内容，当前无法形成一致验收标准，需在本期补充量化口径或明确不纳入本期验收。",
+        "origin": "explicit",
+        "source_refs": [
+          "SRC-012",
+          "SRC-015",
+          "SRC-007"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "F-008",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "description": "文档明确提及正式响应时长SLA，但声明本期未制定、性能目标另行评审。因此响应时长仍缺少本期可验收门槛，需确认后续评审结论及其生效范围，或明确本期不进行响应时长验收。",
+        "origin": "explicit",
+        "source_refs": [
+          "SRC-030"
+        ],
+        "confidence": 1
+      },
+      {
+        "id": "F-009",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "description": "文档明确提及吞吐量SLA，但声明本期未制定、性能目标另行评审。因此吞吐量仍缺少本期可验收门槛，需确认后续评审结论及其生效范围，或明确本期不进行吞吐量验收。",
+        "origin": "explicit",
+        "source_refs": [
+          "SRC-030"
+        ],
+        "confidence": 1
+      },
+      {
+        "id": "F-010",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "description": "文档明确提及并发SLA，但声明本期未制定、性能目标另行评审。因此并发能力仍缺少本期可验收门槛，需确认后续评审结论及其生效范围，或明确本期不进行并发验收。",
+        "origin": "explicit",
+        "source_refs": [
+          "SRC-030"
+        ],
+        "confidence": 1
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 7965,
+    "outputTokens": 1762,
+    "totalTokens": 9727
+  },
+  "evidenceWarnings": [],
+  "latencyMs": 18208,
+  "evidenceClass": "development-experiment"
+}

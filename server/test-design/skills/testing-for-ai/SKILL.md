@@ -1,6 +1,9 @@
 ---
 name: testing-for-ai
 description: 为 AI/Agent 功能规划意图识别、参数提取、多轮上下文、约束保持、回答正确性、幻觉、工具调用、安全拒答与鲁棒性测试，并映射到 Phoenix Dataset/Experiment/Evaluator。
+metadata:
+  version: "1.0.0"
+  author: TestMesh
 ---
 
 # Testing for AI 测试设计

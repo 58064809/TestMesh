@@ -17,6 +17,7 @@ function candidate() {
       source_refs: ["SRC-1"],
       confidence: 1,
     },
+    features: [],
     requirements: [],
     actors: [],
     business_rules: [],

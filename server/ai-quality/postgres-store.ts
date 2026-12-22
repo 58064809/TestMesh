@@ -451,10 +451,10 @@ export class AiQualityPostgresStore {
        DO UPDATE SET phoenix_experiment_id = EXCLUDED.phoenix_experiment_id
        RETURNING *`,
       [input.id, input.evaluatorName, input.evaluatorVersion, input.evaluatorKind,
-        input.targetDimensions, input.evaluationSubjects, input.evaluationLayers,
+        JSON.stringify(input.targetDimensions), JSON.stringify(input.evaluationSubjects), JSON.stringify(input.evaluationLayers),
         input.phoenixDatasetId, input.phoenixDatasetVersionId,
-        input.phoenixExperimentId, input.contentSha256, input.sampleCount, input.metrics,
-        input.thresholds, input.passed, input.calibratedBy, input.calibrationNote],
+        input.phoenixExperimentId, input.contentSha256, input.sampleCount, JSON.stringify(input.metrics),
+        JSON.stringify(input.thresholds), input.passed, input.calibratedBy, input.calibrationNote],
     );
     return this.parseEvaluatorCalibration(result.rows[0]);
   }

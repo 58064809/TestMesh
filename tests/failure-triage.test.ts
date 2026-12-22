@@ -1,7 +1,21 @@
 import { describe, expect, it } from "vitest";
 import type { DomainStore } from "../server/store.js";
-import { buildApiYamlFailureEvidence, buildFailureEvidence, listFailureRuns, resolveFailureContext } from "../server/failure-triage/evidence.js";
-import { FailureTriageSchema, type FailureDiagnosisContext, type FailureEvidence } from "../server/failure-triage/schema.js";
+import {
+  buildApiV2ContractFailureEvidence,
+  buildApiV2ScenarioFailureEvidence,
+  buildApiYamlFailureEvidence,
+  buildFailureEvidence,
+  listFailureRuns,
+  resolveFailureContext,
+} from "../server/failure-triage/evidence.js";
+import {
+  FailureDiagnosisRequestSchema,
+  FailureRunKindSchema,
+  FailureTriageSchema,
+  type FailureDiagnosisContext,
+  type FailureEvidence,
+} from "../server/failure-triage/schema.js";
+import { FailureTriageService } from "../server/failure-triage/service.js";
 import { validateFailureTriage } from "../server/failure-triage/validation.js";
 
 const context: FailureDiagnosisContext = {
@@ -91,5 +105,203 @@ describe("FT01 failure evidence and completion gate", () => {
     });
     expect(evidence.map((item) => item.id)).toEqual(["EVD-RUN-SUMMARY", "EVD-FASTAPI-YAML-1"]);
     expect(evidence[1]).toMatchObject({ category: "assertion", direct: true });
+  });
+
+  it("accepts api_v2_scenario and api_v2_contract kinds, lists failed V2 runs, and redacts sensitive headers in evidence", async () => {
+    expect(FailureRunKindSchema.safeParse("api_v2_scenario").success).toBe(true);
+    expect(FailureRunKindSchema.safeParse("api_v2_contract").success).toBe(true);
+    expect(FailureDiagnosisRequestSchema.safeParse({ runKind: "api_v2_scenario", runId: "v2-run-1" }).success).toBe(true);
+    expect(FailureDiagnosisRequestSchema.safeParse({ runKind: "api_v2_contract", runId: "v2-contract-1" }).success).toBe(true);
+
+    const v2Run = {
+      id: "v2-run-1",
+      projectId: "project-1",
+      scenarioId: "scn-1",
+      lineageId: "lin-1",
+      scenarioVersion: 2,
+      scenarioName: "创建退款单流程",
+      suiteRunId: null,
+      environmentId: "env-1",
+      approvedSuiteId: "v2-suite-1",
+      runMode: "regression" as const,
+      targetBaseUrl: "http://127.0.0.1:4000",
+      status: "failed" as const,
+      passedCases: 0,
+      failedCases: 1,
+      passedSteps: 1,
+      failedSteps: 1,
+      totalHttpRequests: 2,
+      durationMs: 320,
+      items: [
+        {
+          stepName: "登录获取会话",
+          kind: "request" as const,
+          method: "POST",
+          resolvedUrl: "http://127.0.0.1:4000/auth/login",
+          requestHeaders: { Authorization: "Bearer super-secret-jwt-123" },
+          statusCode: 200,
+          durationMs: 100,
+          status: "passed" as const,
+          captures: {},
+          assertions: [{ type: "status", expected: 200, actual: 200, passed: true }],
+        },
+        {
+          stepName: "提交退款申请",
+          kind: "request" as const,
+          dataCaseName: "超额退款",
+          method: "POST",
+          resolvedUrl: "http://127.0.0.1:4000/refunds",
+          requestHeaders: {
+            Authorization: "Bearer super-secret-jwt-123",
+            "X-Api-Key": "raw-api-key-xyz",
+            Cookie: "session=secret-cookie-999",
+            "Content-Type": "application/json",
+          },
+          requestBody: { orderId: "ORD-1", apiKey: "nested-secret-key" },
+          statusCode: 500,
+          responseHeaders: { "Set-Cookie": "sid=leak-cookie", "content-type": "application/json" },
+          responseBodyPreview: "{\"error\":\"internal server error\"}",
+          durationMs: 220,
+          status: "failed" as const,
+          error: "期望状态码 200，实际 500",
+          captures: {},
+          assertions: [{ type: "status", expected: 200, actual: 500, passed: false, message: "状态码不匹配" }],
+        },
+      ],
+      dataCases: [{ name: "超额退款", status: "failed" as const, durationMs: 320, passedSteps: 1, failedSteps: 1, variablesSnapshot: { token: "var-secret-token" } }],
+      finalVariables: {},
+      error: "",
+      triggeredBy: "tester",
+      startedAt: "2026-12-18T03:00:00.000Z",
+      finishedAt: "2026-12-18T03:00:01.000Z",
+      createdAt: "2026-12-18T03:00:01.000Z",
+    };
+
+    const v2ContractRun = {
+      id: "v2-contract-1",
+      projectId: "project-1",
+      specId: "spec-1",
+      specName: "退款 OpenAPI",
+      specRevision: 1,
+      approvedSuiteId: "v2-suite-1",
+      environmentId: "env-1",
+      runMode: "regression" as const,
+      targetBaseUrl: "http://127.0.0.1:4000",
+      status: "failed" as const,
+      passedChecks: 3,
+      failedChecks: 1,
+      durationMs: 410,
+      items: [
+        {
+          testCaseId: "TC-002",
+          operation: "POST /refunds",
+          method: "POST",
+          path: "/refunds",
+          status: "failed" as const,
+          durationMs: 120,
+          failureType: "server_error",
+          checks: ["not_a_server_error"],
+          request: "POST /refunds\nAuthorization: Bearer contract-secret-456\nX-Api-Key: contract-key-789",
+          response: "HTTP/1.1 500 Internal Server Error",
+          reproduction: "curl -X POST -H 'Authorization: Bearer contract-secret-456' http://127.0.0.1:4000/refunds",
+          detail: "500 Internal Server Error",
+        },
+      ],
+      summary: { runnerOutput: "FAILED POST /refunds Authorization: Bearer contract-secret-456" },
+      error: "",
+      triggeredBy: "tester",
+      startedAt: "2026-12-18T03:05:00.000Z",
+      finishedAt: "2026-12-18T03:05:01.000Z",
+      createdAt: "2026-12-18T03:05:01.000Z",
+    };
+
+    const scenarioEvidence = buildApiV2ScenarioFailureEvidence(v2Run);
+    expect(scenarioEvidence.map((item) => item.id)).toEqual(["EVD-RUN-SUMMARY", "EVD-API-V2-STEP-1"]);
+    const scenarioJoined = scenarioEvidence.map((item) => item.content).join("\n");
+    expect(scenarioJoined).toContain("***REDACTED***");
+    expect(scenarioJoined).toContain("curl");
+    expect(scenarioJoined).not.toContain("super-secret-jwt-123");
+    expect(scenarioJoined).not.toContain("raw-api-key-xyz");
+    expect(scenarioJoined).not.toContain("secret-cookie-999");
+    expect(scenarioJoined).not.toContain("nested-secret-key");
+    expect(scenarioJoined).not.toContain("leak-cookie");
+    expect(scenarioJoined).not.toContain("var-secret-token");
+
+    const contractEvidence = buildApiV2ContractFailureEvidence(v2ContractRun);
+    expect(contractEvidence.map((item) => item.id)).toEqual([
+      "EVD-RUN-SUMMARY",
+      "EVD-API-V2-CONTRACT-1",
+      "EVD-RUNNER",
+    ]);
+    const contractJoined = contractEvidence.map((item) => item.content).join("\n");
+    expect(contractJoined).toContain("***REDACTED***");
+    expect(contractJoined).not.toContain("contract-secret-456");
+    expect(contractJoined).not.toContain("contract-key-789");
+
+    const listRunsCalls: unknown[][] = [];
+    const listContractRunsCalls: unknown[][] = [];
+    const service = new FailureTriageService(
+      { listTestRuns: () => [], listApiScenarioRuns: () => [], listUiTestRuns: () => [] } as unknown as DomainStore,
+      { listApiYamlFailureRuns: async () => [] } as never,
+      {} as never,
+      {} as never,
+      {
+        listRuns: async (...args: unknown[]) => {
+          listRunsCalls.push(args);
+          return [v2Run, { ...v2Run, id: "v2-run-passed", status: "passed" as const, failedCases: 0, failedSteps: 0 }];
+        },
+        listContractRuns: async (...args: unknown[]) => {
+          listContractRunsCalls.push(args);
+          return [v2ContractRun];
+        },
+      } as never,
+    );
+
+    const options = await service.listFailureRuns();
+    expect(listRunsCalls).toEqual([[undefined, { statuses: ["failed", "error"], limit: 100 }]]);
+    expect(listContractRunsCalls).toEqual([[undefined, { statuses: ["failed", "error"], limit: 100 }]]);
+    expect(options.map((item) => ({ kind: item.kind, id: item.id }))).toEqual([
+      { kind: "api_v2_contract", id: "v2-contract-1" },
+      { kind: "api_v2_scenario", id: "v2-run-1" },
+    ]);
+
+    // Defense-in-depth redaction: --header, --auth/-u/--user, arbitrary sensitive headers, and sensitive URL query params
+    const extendedV2Run = {
+      ...v2Run,
+      items: [
+        {
+          ...v2Run.items[1],
+          resolvedUrl: "http://127.0.0.1:4000/refunds?api_key=secret-123&orderId=ORD-1&access_token=tok-999",
+          error: "curl --header 'X-Custom-Token: secret-hdr-val' --auth user:pass -u alice:pw2 http://127.0.0.1:4000/refunds?api_key=secret-123",
+        },
+      ],
+    };
+    const extendedScenarioEvidence = buildApiV2ScenarioFailureEvidence(extendedV2Run);
+    const extendedScenarioJoined = extendedScenarioEvidence.map((item) => item.content).join("\n");
+    expect(extendedScenarioJoined).toContain("***REDACTED***");
+    expect(extendedScenarioJoined).toContain("orderId=ORD-1");
+    expect(extendedScenarioJoined).not.toContain("secret-123");
+    expect(extendedScenarioJoined).not.toContain("tok-999");
+    expect(extendedScenarioJoined).not.toContain("secret-hdr-val");
+    expect(extendedScenarioJoined).not.toContain("user:pass");
+    expect(extendedScenarioJoined).not.toContain("alice:pw2");
+
+    const extendedContractRun = {
+      ...v2ContractRun,
+      items: [
+        {
+          ...v2ContractRun.items[0],
+          request: "POST /refunds?api_key=secret-123 HTTP/1.1\nX-Custom-Token: secret-hdr-val\nContent-Type: application/json",
+          reproduction: "curl -X POST --header 'X-Custom-Token: secret-hdr-val' --auth user:pass 'http://127.0.0.1:4000/refunds?api_key=secret-123'",
+        },
+      ],
+      summary: { runnerOutput: "schemathesis run --header 'X-Custom-Token: secret-hdr-val' --auth user:pass http://127.0.0.1:4000/refunds?api_key=secret-123" },
+    };
+    const extendedContractJoined = buildApiV2ContractFailureEvidence(extendedContractRun).map((item) => item.content).join("\n");
+    expect(extendedContractJoined).toContain("***REDACTED***");
+    expect(extendedContractJoined).toContain("Content-Type: application/json");
+    expect(extendedContractJoined).not.toContain("secret-hdr-val");
+    expect(extendedContractJoined).not.toContain("user:pass");
+    expect(extendedContractJoined).not.toContain("secret-123");
   });
 });

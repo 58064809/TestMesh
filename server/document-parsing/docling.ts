@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { z } from "zod";
 
 const DoclingResponseSchema = z.object({
@@ -34,16 +35,29 @@ export interface DoclingElement {
   pageNumbers: number[];
 }
 
+export interface DoclingPageImage {
+  pageNumber: number;
+  dataUri: string;
+  mimeType: string;
+  sha256: string;
+}
+
 export interface DoclingParseResult {
   parser: "docling";
   markdown: string;
   schemaVersion: string;
   processingTimeSeconds: number;
   elements: DoclingElement[];
+  pageImages?: DoclingPageImage[];
+}
+
+export interface DoclingParseOptions {
+  includePageImages?: boolean;
+  imagesScale?: number;
 }
 
 export interface DocumentParser {
-  parse(input: { filename: string; mimeType: string; bytes: Buffer }): Promise<DoclingParseResult>;
+  parse(input: { filename: string; mimeType: string; bytes: Buffer }, options?: DoclingParseOptions): Promise<DoclingParseResult>;
 }
 
 export interface DoclingChunk {
@@ -185,7 +199,29 @@ function extractElements(documentValue: unknown): { schemaVersion: string; eleme
   return { schemaVersion: stringValue(document.version) || "unknown", elements };
 }
 
-export function parseDoclingResponse(value: unknown): DoclingParseResult {
+function extractPicturePageImages(documentValue: unknown, elements: DoclingElement[]): DoclingPageImage[] {
+  const document = object(documentValue);
+  const pages = object(document?.pages);
+  if (!pages) return [];
+  const picturePages = [...new Set(
+    elements.filter((element) => element.kind === "picture").flatMap((element) => element.pageNumbers),
+  )].sort((left, right) => left - right);
+  return picturePages.map((pageNumber) => {
+    const page = object(pages[String(pageNumber)]);
+    const image = object(page?.image);
+    const dataUri = stringValue(image?.uri);
+    if (!dataUri) throw new Error(`Docling 未返回第 ${pageNumber} 页的含图页面图像`);
+    const mimeType = stringValue(image?.mimetype) || "image/png";
+    return {
+      pageNumber,
+      dataUri,
+      mimeType,
+      sha256: createHash("sha256").update(dataUri).digest("hex"),
+    };
+  });
+}
+
+export function parseDoclingResponse(value: unknown, options: DoclingParseOptions = {}): DoclingParseResult {
   const parsed = DoclingResponseSchema.safeParse(value);
   if (!parsed.success) throw new Error(`Docling 响应不符合 v1 契约：${parsed.error.message}`);
   if (parsed.data.status !== "success") {
@@ -196,12 +232,16 @@ export function parseDoclingResponse(value: unknown): DoclingParseResult {
     : parsed.data.document.json_content;
   const extracted = extractElements(rawDocument);
   if (extracted.elements.length === 0) throw new Error("Docling 没有返回可用的正文、表格或图片元素");
+  const pageImages = options.includePageImages ? extractPicturePageImages(rawDocument, extracted.elements) : undefined;
+  const markdown = parsed.data.document.md_content
+    ?? extracted.elements.map((element) => element.text).filter(Boolean).join("\n\n");
   return {
     parser: "docling",
-    markdown: parsed.data.document.md_content ?? "",
+    markdown,
     schemaVersion: extracted.schemaVersion,
     processingTimeSeconds: parsed.data.processing_time ?? 0,
     elements: extracted.elements,
+    ...(pageImages?.length ? { pageImages } : {}),
   };
 }
 
@@ -227,12 +267,20 @@ export class DoclingServeClient implements DocumentParser {
   private readonly ocrLanguages: string[];
   private readonly fetchImpl: FetchLike;
 
-  async parse(input: { filename: string; mimeType: string; bytes: Buffer }): Promise<DoclingParseResult> {
+  async parse(input: { filename: string; mimeType: string; bytes: Buffer }, options: DoclingParseOptions = {}): Promise<DoclingParseResult> {
     const form = new FormData();
     form.append("files", new Blob([new Uint8Array(input.bytes)], { type: input.mimeType }), input.filename);
-    form.append("to_formats", "md");
-    form.append("to_formats", "json");
-    form.append("image_export_mode", "placeholder");
+    if (options.includePageImages) {
+      form.append("to_formats", "json");
+      form.append("include_images", "false");
+      form.append("include_page_images", "true");
+      form.append("images_scale", String(options.imagesScale ?? 1.5));
+      form.append("image_export_mode", "embedded");
+    } else {
+      form.append("to_formats", "md");
+      form.append("to_formats", "json");
+      form.append("image_export_mode", "placeholder");
+    }
     form.append("do_ocr", "true");
     form.append("force_ocr", "false");
     form.append("table_mode", "accurate");
@@ -259,7 +307,7 @@ export class DoclingServeClient implements DocumentParser {
       const detail = (await response.text()).slice(0, 1_000);
       throw new Error(`Docling 解析失败（HTTP ${response.status}）：${detail || response.statusText}`);
     }
-    return parseDoclingResponse(await response.json());
+    return parseDoclingResponse(await response.json(), options);
   }
 
   async chunk(input: { filename: string; mimeType: string; bytes: Buffer }): Promise<DoclingChunk[]> {
@@ -274,6 +322,12 @@ export class DoclingServeClient implements DocumentParser {
     form.append("chunking_use_markdown_tables", "true");
     form.append("chunking_include_raw_text", "true");
     form.append("chunking_merge_peers", "true");
+    // HybridChunker may repeat headings and table headers beyond this target.
+    const budget = process.env.DOCLING_CHUNKING_MAX_TOKENS?.trim() || "1024";
+    if (!/^[1-9]\d*$/.test(budget) || Number(budget) > 8191) {
+      throw new Error("DOCLING_CHUNKING_MAX_TOKENS 必须为 1 到 8191 的整数");
+    }
+    form.append("chunking_max_tokens", budget);
     for (const language of this.ocrLanguages) form.append("convert_ocr_lang", language);
     const headers: Record<string, string> = { accept: "application/json" };
     if (this.apiKey) headers.authorization = `Bearer ${this.apiKey}`;

@@ -1,3 +1,7 @@
-export const MODEL = "gpt-5.6-luna";
+export const MODEL = "gpt-6.2-sol";
+export const REQUIREMENT_STAGE1_REASONING_EFFORT = "high" as const;
+export const REQUIREMENT_STAGE2_REASONING_EFFORT = "low" as const;
+export const REQUIREMENT_REASONING_EFFORT = REQUIREMENT_STAGE1_REASONING_EFFORT;
+export const REQUIREMENT_MODEL_TIMEOUT_MS = 420_000;
 export const MAX_OUTPUT_TOKENS = 40_000;
 export const MODEL_CONTEXT_TOKENS = 1_050_000;

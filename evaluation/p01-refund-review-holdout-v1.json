@@ -1,0 +1,17 @@
+{
+  "name": "P01 退款需求仓库留出审查集",
+  "version": "1.0.0-candidate",
+  "status": "pending-human-approval",
+  "limitations": [
+    "文档在仓库中早已存在且未参与本轮 Checklist 设计，可用于开发阶段留出验证；它不是独立团队提供的真实业务盲测。",
+    "金标由 TestMesh 工程侧冻结，未经产品、支付、售后和测试共同批准前不得作为正式发布门禁。"
+  ],
+  "findings": [
+    { "id": "P01-EXPLICIT-PAYMENT-UNAVAILABLE", "classification": "explicit_open_issue", "issueType": "missing", "terms": ["支付渠道", "不可用", "失败"], "minimumTermMatches": 2, "summary": "支付渠道不可用时的退款处理未定义。" },
+    { "id": "P01-EXPLICIT-REVIEW-SLA", "classification": "explicit_open_issue", "issueType": "missing", "terms": ["审核", "时效", "时限"], "minimumTermMatches": 2, "summary": "退款审核时效待确认。" },
+    { "id": "P01-EXPLICIT-IDEMPOTENCY", "classification": "explicit_open_issue", "issueType": "missing", "terms": ["重复", "点击", "幂等", "去重"], "minimumTermMatches": 2, "summary": "退款提交重复点击去重策略待确认。" },
+    { "id": "P01-EXPLICIT-RECOVERY", "classification": "explicit_open_issue", "issueType": "missing", "terms": ["退款失败", "状态", "恢复"], "minimumTermMatches": 2, "summary": "退款失败后的状态恢复待确认。" },
+    { "id": "P01-REVIEW-REASON", "classification": "review_question", "issueType": "missing", "acceptableIssueTypes": ["missing", "ambiguity"], "terms": ["退款原因", "选项", "其他", "必填"], "minimumTermMatches": 2, "summary": "退款原因的受控选项和输入规则未定义。" },
+    { "id": "P01-REVIEW-APPROVAL", "classification": "review_question", "issueType": "missing", "acceptableIssueTypes": ["missing", "ambiguity"], "terms": ["审核", "主体", "角色", "标准"], "minimumTermMatches": 2, "summary": "审核主体及通过拒绝标准未定义。" }
+  ]
+}

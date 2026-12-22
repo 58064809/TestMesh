@@ -1,0 +1,44 @@
+{
+  "evidenceClass": "candidate-human-adjudication",
+  "formallyDecidable": false,
+  "expectedCount": 13,
+  "reportedCount": 17,
+  "matchedGoldIds": [
+    "SS-EXPLICIT-SESSION-EXPIRY",
+    "SS-EXPLICIT-COLOR-CATALOG",
+    "SS-EXPLICIT-ERROR-CODE",
+    "SS-EXPLICIT-CARD-INTERACTION",
+    "SS-EXPLICIT-PRICE-UI",
+    "SS-REVIEW-STRICT-PRICE",
+    "SS-REVIEW-LIGHT-SYNONYMS",
+    "SS-EXPLICIT-PERFORMANCE-SLA",
+    "SS-CONDITIONAL-LATE-RESPONSE",
+    "SS-REVIEW-INVALID-CANDIDATES",
+    "SS-REVIEW-RESPONSE-CONSISTENCY",
+    "SS-REVIEW-CLARIFICATION-UPDATE",
+    "SS-REVIEW-MORE-RESULTS"
+  ],
+  "missedGoldIds": [],
+  "novelValidCandidateIds": [
+    "REVIEW-001",
+    "REVIEW-007",
+    "REVIEW-011"
+  ],
+  "invalidCandidateIds": [],
+  "duplicateCandidateIds": [
+    "REVIEW-015"
+  ],
+  "unadjudicatedCandidateIds": [],
+  "recall": 1,
+  "precision": 0.9411764705882353,
+  "classificationAccuracy": 1,
+  "evidenceValidity": 1,
+  "duplicateRate": 0.058823529411764705,
+  "usage": {
+    "inputTokens": 19757,
+    "outputTokens": 2659,
+    "totalTokens": 22416
+  },
+  "latencyMs": 21891,
+  "evidenceWarnings": []
+}

@@ -31,6 +31,8 @@ if ([string]::IsNullOrWhiteSpace($apiKey)) {
 $env:HTTPS_PROXY = $proxyEndpoint
 $env:HTTP_PROXY = $proxyEndpoint
 $env:NODE_USE_ENV_PROXY = "1"
+$env:NO_PROXY = "127.0.0.1,localhost"
+$env:no_proxy = $env:NO_PROXY
 $env:OPENAI_API_KEY = $apiKey
 $env:NODE_ENV = "production"
 if (-not $env:PHOENIX_ENABLED) {
@@ -42,7 +44,7 @@ if (-not $env:PHOENIX_ENDPOINT) {
 
 # Codex or an existing terminal may predate database installation. Read saved
 # local connection settings without printing credentials or replacing overrides.
-foreach ($name in @("PGHOST", "PGPORT", "PGUSER", "PGDATABASE", "PG_LOCAL_PASSWORD", "TESTMESH_CHECKPOINT_SCHEMA", "TESTMESH_BUSINESS_SCHEMA")) {
+foreach ($name in @("GEMINI_API_KEY", "GOOGLE_API_KEY", "GEMINI_OPENAI_BASE_URL", "OPENAI_BASE_URL", "PGHOST", "PGPORT", "PGUSER", "PGDATABASE", "PG_LOCAL_PASSWORD", "TESTMESH_CHECKPOINT_SCHEMA", "TESTMESH_BUSINESS_SCHEMA", "TESTMESH_SESSION_SECRET")) {
   if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name, "Process"))) {
     $value = [Environment]::GetEnvironmentVariable($name, "User")
     if ([string]::IsNullOrWhiteSpace($value)) {

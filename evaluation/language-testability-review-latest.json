@@ -1,0 +1,88 @@
+{
+  "review": {
+    "findings": [
+      {
+        "id": "F-001",
+        "classification": "review_question",
+        "issue_type": "ambiguity",
+        "description": "首轮规则允许“羽毛球拍”或“等价的明确商品名称”触发品类识别，但未定义“等价商品名称”的受控范围、词表或判定标准。不同实现可能对简称、俗称或近义表达产生不同识别结果，需确认允许的等价表达集合及未命中时的处理方式。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-004",
+          "SRC-007"
+        ],
+        "confidence": 0.96
+      },
+      {
+        "id": "F-002",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "description": "涉及仅调整价格区间一个边界、保留另一边界的跨轮表达时，文档虽规定了处理方向，但明确说明该“价格边界部分更新”细节尚待评审批准。在评审结论和生效范围确定前，无法形成已批准且可验收的价格更新口径，需确认该规则是否按当前定义上线及其生效版本。",
+        "origin": "explicit",
+        "source_refs": [
+          "SRC-006",
+          "SRC-021",
+          "SRC-031"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "F-003",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "description": "涉及仅调整重量区间一个边界、保留另一边界的表达时，文档明确要求评审后才能执行该新增细化规则。在评审结论和生效范围确定前，边界更新及反向区间处理无法作为稳定验收依据，需确认正式规则和生效版本。",
+        "origin": "explicit",
+        "source_refs": [
+          "SRC-022",
+          "SRC-031"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "F-004",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "description": "排序主字段相同时，文档给出了按商品 ID 字典序升序的稳定排序规则，但该新增细化条款仍标注为评审完成后执行。在评审通过前，无法确认并列排序是否属于本期正式验收要求，需明确批准状态和验收适用范围。",
+        "origin": "explicit",
+        "source_refs": [
+          "SRC-011",
+          "SRC-031"
+        ],
+        "confidence": 0.98
+      },
+      {
+        "id": "F-005",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "description": "工具成功但响应结构不可解析或候选缺少关键字段时，文档要求按查询数据异常或查询失败处理，但具体错误码及数据修复流程由接口文档承接，且该响应数据异常细节尚待评审批准。当前无法据此完整验收异常分类、用户提示和状态落点，需确认接口文档及本期正式处理门槛。",
+        "origin": "explicit",
+        "source_refs": [
+          "SRC-011",
+          "SRC-014",
+          "SRC-031"
+        ],
+        "confidence": 0.97
+      },
+      {
+        "id": "F-006",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "description": "“推荐理由简要”和“增加简短说明”未规定字数、句数或展示长度门槛，可能导致不同实现对“简短”的理解不一致，影响文案验收和页面一致性。需确认可验证的长度口径，或明确该文案长度另行评审、不纳入本期验收。",
+        "origin": "explicit",
+        "source_refs": [
+          "SRC-012",
+          "SRC-015"
+        ],
+        "confidence": 0.99
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 16188,
+    "outputTokens": 1017,
+    "totalTokens": 17205
+  },
+  "evidenceWarnings": [],
+  "latencyMs": 12517,
+  "evidenceClass": "development-experiment"
+}

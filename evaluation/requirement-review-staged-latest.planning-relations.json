@@ -1,0 +1,364 @@
+{
+  "relations": [
+    {
+      "id": "REL-001",
+      "relation_type": "depends_on",
+      "from_asset_ids": [
+        "REQ-001"
+      ],
+      "to_asset_ids": [
+        "ACT-002",
+        "BR-005",
+        "FLOW-002"
+      ],
+      "rationale": "自然语言推荐及商品类别、品牌和颜色识别依赖会话服务的意图解析，以及羽毛球拍品类、品牌编码和规范颜色规则。",
+      "source_refs": [
+        "SRC-004",
+        "SRC-017",
+        "SRC-023",
+        "SRC-024"
+      ],
+      "confidence": 0.98
+    },
+    {
+      "id": "REL-002",
+      "relation_type": "depends_on",
+      "from_asset_ids": [
+        "REQ-002"
+      ],
+      "to_asset_ids": [
+        "ACT-002",
+        "BR-006",
+        "FLOW-003"
+      ],
+      "rationale": "多轮条件保留、修改、清除和重置依赖会话服务维护最后一份已确认有效上下文及待澄清内容。",
+      "source_refs": [
+        "SRC-005",
+        "SRC-006",
+        "SRC-017"
+      ],
+      "confidence": 0.99
+    },
+    {
+      "id": "REL-003",
+      "relation_type": "validated_by",
+      "from_asset_ids": [
+        "REQ-003"
+      ],
+      "to_asset_ids": [
+        "BR-001",
+        "BR-002",
+        "BR-004",
+        "BR-005",
+        "EXC-001",
+        "EXC-002",
+        "EXC-003",
+        "EXC-004"
+      ],
+      "rationale": "数量、价格、重量、品牌和颜色条件的范围、格式、规范值及冲突校验由对应业务规则和异常处理定义。",
+      "source_refs": [
+        "SRC-007",
+        "SRC-008",
+        "SRC-009",
+        "SRC-014",
+        "SRC-020",
+        "SRC-021",
+        "SRC-022",
+        "SRC-023",
+        "SRC-024"
+      ],
+      "confidence": 0.99
+    },
+    {
+      "id": "REL-004",
+      "relation_type": "depends_on",
+      "from_asset_ids": [
+        "REQ-004"
+      ],
+      "to_asset_ids": [
+        "ACT-003",
+        "CON-003",
+        "BR-006",
+        "BR-007",
+        "BR-008"
+      ],
+      "rationale": "有效条件下的商品查询依赖商品查询服务、完整接口结构、当前有效上下文合并、全部硬约束和在售有库存过滤排序规则。",
+      "source_refs": [
+        "SRC-005",
+        "SRC-006",
+        "SRC-010",
+        "SRC-011"
+      ],
+      "confidence": 0.99
+    },
+    {
+      "id": "REL-005",
+      "relation_type": "contract_affects",
+      "from_asset_ids": [
+        "CON-003"
+      ],
+      "to_asset_ids": [
+        "ACT-003",
+        "REQ-004"
+      ],
+      "rationale": "商品查询接口必须包含category、limit、filters和sort，且必须传递status、in_stock及全部已确认用户约束，直接约束查询服务调用契约。",
+      "source_refs": [
+        "SRC-010"
+      ],
+      "confidence": 0.99
+    },
+    {
+      "id": "REL-006",
+      "relation_type": "feeds",
+      "from_asset_ids": [
+        "ACT-004"
+      ],
+      "to_asset_ids": [
+        "ACT-003",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "rationale": "商品目录提供当前价格、在售状态、库存、重量、品牌、颜色和推荐分，这些数据作为查询过滤排序、结果复核及卡片展示的输入。",
+      "source_refs": [
+        "SRC-019"
+      ],
+      "confidence": 0.98
+    },
+    {
+      "id": "REL-007",
+      "relation_type": "validated_by",
+      "from_asset_ids": [
+        "REQ-005"
+      ],
+      "to_asset_ids": [
+        "BR-007",
+        "BR-008",
+        "BR-010",
+        "CON-004",
+        "EXC-006",
+        "EXC-007"
+      ],
+      "rationale": "结果展示前必须复核硬约束和必要字段，按排序规则处理，并仅使用本次工具结果生成可核对推荐理由；违规或异常数据需剔除或进入失败处理。",
+      "source_refs": [
+        "SRC-011",
+        "SRC-012",
+        "SRC-014"
+      ],
+      "confidence": 0.99
+    },
+    {
+      "id": "REL-008",
+      "relation_type": "contract_affects",
+      "from_asset_ids": [
+        "REQ-006"
+      ],
+      "to_asset_ids": [
+        "ACT-005",
+        "CON-004"
+      ],
+      "rationale": "商品卡片字段、商品ID唯一性及同轮不重复展示直接约束客户端展示契约，并要求字段以本次响应为准、不可补造。",
+      "source_refs": [
+        "SRC-011",
+        "SRC-012",
+        "SRC-013"
+      ],
+      "confidence": 0.99
+    },
+    {
+      "id": "REL-009",
+      "relation_type": "mutually_exclusive",
+      "from_asset_ids": [
+        "STATE-006",
+        "STATE-008"
+      ],
+      "to_asset_ids": [
+        "REQ-007"
+      ],
+      "rationale": "正常查询无匹配对应NO_RESULT，工具失败或响应不可可靠解析对应FAILED；两类结果必须区分，不能将数据异常表述为无结果。",
+      "source_refs": [
+        "SRC-014",
+        "SRC-028",
+        "SRC-029"
+      ],
+      "confidence": 0.99
+    },
+    {
+      "id": "REL-010",
+      "relation_type": "state_affects",
+      "from_asset_ids": [
+        "FLOW-001"
+      ],
+      "to_asset_ids": [
+        "STATE-002",
+        "STATE-003",
+        "STATE-004",
+        "STATE-005",
+        "STATE-006",
+        "STATE-007",
+        "STATE-008"
+      ],
+      "rationale": "主流程依次覆盖解析校验、澄清、条件就绪、查询及成功、无结果或失败等状态迁移。",
+      "source_refs": [
+        "SRC-005",
+        "SRC-028",
+        "SRC-029"
+      ],
+      "confidence": 0.98
+    },
+    {
+      "id": "REL-011",
+      "relation_type": "state_affects",
+      "from_asset_ids": [
+        "FLOW-004",
+        "EXC-005"
+      ],
+      "to_asset_ids": [
+        "STATE-003",
+        "STATE-002"
+      ],
+      "rationale": "同轮或多轮硬条件冲突时进入澄清状态并保持原有效上下文；用户补充后重新进入校验，而不是直接查询。",
+      "source_refs": [
+        "SRC-005",
+        "SRC-006",
+        "SRC-027",
+        "SRC-029"
+      ],
+      "confidence": 0.99
+    },
+    {
+      "id": "REL-012",
+      "relation_type": "state_affects",
+      "from_asset_ids": [
+        "FLOW-005",
+        "BR-009",
+        "EXC-006",
+        "EXC-007",
+        "EXC-008"
+      ],
+      "to_asset_ids": [
+        "STATE-005",
+        "STATE-006",
+        "STATE-008"
+      ],
+      "rationale": "查询阶段允许按错误类型执行最多一次同参数重试；正常空集合进入NO_RESULT，重试失败或响应异常进入FAILED。",
+      "source_refs": [
+        "SRC-011",
+        "SRC-014",
+        "SRC-026",
+        "SRC-029"
+      ],
+      "confidence": 0.99
+    },
+    {
+      "id": "REL-013",
+      "relation_type": "state_affects",
+      "from_asset_ids": [
+        "FLOW-006"
+      ],
+      "to_asset_ids": [
+        "STATE-009",
+        "STATE-001"
+      ],
+      "rationale": "明确结束进入CANCELLED，重新开始清除上下文并回到IDLE；取消后新的推荐不得自动恢复已取消条件。",
+      "source_refs": [
+        "SRC-006",
+        "SRC-029"
+      ],
+      "confidence": 0.99
+    },
+    {
+      "id": "REL-014",
+      "relation_type": "contract_affects",
+      "from_asset_ids": [
+        "REQ-009"
+      ],
+      "to_asset_ids": [
+        "ACT-005",
+        "STATE-005",
+        "STATE-003"
+      ],
+      "rationale": "客户端必须按时间顺序展示消息，在澄清和条件更新时明确反馈，并在SEARCHING状态展示加载状态。",
+      "source_refs": [
+        "SRC-015",
+        "SRC-028"
+      ],
+      "confidence": 0.97
+    },
+    {
+      "id": "REL-015",
+      "relation_type": "contract_affects",
+      "from_asset_ids": [
+        "REQ-010"
+      ],
+      "to_asset_ids": [
+        "ACT-002",
+        "ACT-003",
+        "CON-006"
+      ],
+      "rationale": "会话ID、消息轮次和请求标识用于定位条件处理、查询请求和最终响应，同时服务端日志和用户可见信息不得泄露内部推理或敏感调用信息。",
+      "source_refs": [
+        "SRC-014",
+        "SRC-026",
+        "SRC-030"
+      ],
+      "confidence": 0.96
+    },
+    {
+      "id": "REL-016",
+      "relation_type": "overrides",
+      "from_asset_ids": [
+        "OQ-001"
+      ],
+      "to_asset_ids": [
+        "BR-003",
+        "BR-004",
+        "BR-008",
+        "BR-009",
+        "FLOW-003",
+        "FLOW-005",
+        "FLOW-006"
+      ],
+      "rationale": "评审稿明确规定新增的边界部分更新、排序并列、响应异常及取消后重新推荐等细化规则在评审完成前不得作为已批准上线依据，因此其生效状态受评审结论覆盖。",
+      "source_refs": [
+        "SRC-001",
+        "SRC-031"
+      ],
+      "confidence": 0.99
+    },
+    {
+      "id": "REL-017",
+      "relation_type": "depends_on",
+      "from_asset_ids": [
+        "BR-005",
+        "REQ-003"
+      ],
+      "to_asset_ids": [
+        "OQ-003"
+      ],
+      "rationale": "规范颜色精确匹配依赖颜色目录的维护来源和同步方式；该来源未确定，影响颜色规则的实施契约。",
+      "source_refs": [
+        "SRC-023",
+        "SRC-024",
+        "SRC-032"
+      ],
+      "confidence": 0.91
+    },
+    {
+      "id": "REL-018",
+      "relation_type": "depends_on",
+      "from_asset_ids": [
+        "BR-009",
+        "EXC-008"
+      ],
+      "to_asset_ids": [
+        "OQ-004"
+      ],
+      "rationale": "可重试、参数错误、鉴权失败和业务拒绝的处理依赖商品服务错误码到错误类别的映射，而该映射尚未确定。",
+      "source_refs": [
+        "SRC-026",
+        "SRC-032"
+      ],
+      "confidence": 0.98
+    }
+  ]
+}

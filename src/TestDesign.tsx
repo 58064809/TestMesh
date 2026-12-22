@@ -4,6 +4,7 @@ import type { UploadFile } from "antd";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { DesignedTestCase, KnowledgeDocumentRecord, RequirementBaselineRecord, TestCaseReviewRecord, TestDesignRecord, TestTechnique } from "./types";
 import TestModeling from "./TestModeling";
+import { useSessionUser } from "./auth-context";
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -64,6 +65,8 @@ export default function TestDesign({ fixedBaselineId, fixedApprovedTestModelVers
   onChanged?: () => void;
 } = {}) {
   const { message } = AntdApp.useApp();
+  const sessionUser = useSessionUser();
+  const canApprove = sessionUser?.role === "admin" || sessionUser?.role === "approver";
   const [baselines, setBaselines] = useState<RequirementBaselineRecord[]>([]);
   const [designs, setDesigns] = useState<TestDesignRecord[]>([]);
   const [baselineId, setBaselineId] = useState<string>();
@@ -83,7 +86,6 @@ export default function TestDesign({ fixedBaselineId, fixedApprovedTestModelVers
   const [reviewReason, setReviewReason] = useState("");
   const [savingReview, setSavingReview] = useState(false);
   const [approving, setApproving] = useState(false);
-  const [approvedBy, setApprovedBy] = useState("");
   const [knowledge, setKnowledge] = useState<KnowledgeDocumentRecord[]>([]);
   const [knowledgeFile, setKnowledgeFile] = useState<UploadFile[]>([]);
   const [indexingKnowledge, setIndexingKnowledge] = useState(false);
@@ -264,13 +266,13 @@ export default function TestDesign({ fixedBaselineId, fixedApprovedTestModelVers
   }
 
   async function approve() {
-    if (!current || !approvedBy.trim()) return;
+    if (!current) return;
     setApproving(true);
     try {
       await readJson(await fetch(`/api/test-designs/${encodeURIComponent(current.id)}/approve`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ approvedBy }),
+        body: JSON.stringify({}),
       }));
       await openDesign(current.id);
       await refresh();
@@ -377,7 +379,7 @@ export default function TestDesign({ fixedBaselineId, fixedApprovedTestModelVers
           { label: `风险 ${current.document.risks.length}`, value: "risks" },
           { label: "成熟工具", value: "tools" },
         ]} />
-        {current.status === "draft" && <Space><Input placeholder="确认人（全部审核后必填）" value={approvedBy} onChange={(event) => setApprovedBy(event.target.value)} /><Button type="primary" icon={<CheckCircleOutlined />} loading={approving} disabled={!approvedBy.trim() || (reviewSummary?.pending ?? 1) > 0} onClick={() => void approve()}>{simplified ? "确认验收用例" : "批准 TestCase 版本"}</Button></Space>}
+        {current.status === "draft" && (canApprove ? <Button type="primary" icon={<CheckCircleOutlined />} loading={approving} disabled={(reviewSummary?.pending ?? 1) > 0} onClick={() => void approve()}>{simplified ? "确认验收用例" : "批准 TestCase 版本"}</Button> : <Tag>需要 approver 权限</Tag>)}
       </Flex>
 
       {view === "cases" && <Collapse items={current.document.test_cases.map((testCase) => {

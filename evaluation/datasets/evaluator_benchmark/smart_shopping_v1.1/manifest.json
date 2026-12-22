@@ -1,0 +1,14 @@
+{
+  "dataset_id": "RA-EVALUATOR-CALIBRATION-SMART-SHOPPING-V1.1",
+  "dataset_version": "1.0.0-candidate",
+  "source_document_sha256": "d84c781012e17f48da659af2087a4a0f8b10e38d6a381e57a30bee8c878d17b7",
+  "sample_count": 60,
+  "code_samples": 30,
+  "llm_judge_samples": 30,
+  "expected_distribution": {
+    "PASS": 20,
+    "FAIL": 40
+  },
+  "annotation_status": "mixed_controlled_and_pending_human_review",
+  "leakage_rule": "执行 Evaluator 时只传 input；expected 与 mutation 只用于事后计分。"
+}

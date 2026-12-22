@@ -1,5 +1,25 @@
 # TestMesh Roadmap
 
+## 2026-12-06 RA04 需求分析质量基准
+
+本轮冻结了可复核的对照版本，按顺序验收运行恢复、原子提取、需求模型、Finding 审查、人工评审与基线、跨领域对照与消融。12 月 5 日已有的恢复能力作为恢复验收输入。当前执行最新版本的同材料验证，正向参考与负样本待独立人工复核，各项实施与验收状态见阶段记录。[RA04 阶段记录](PHASES/RA04.md)
+
+## 2026-11-23 RA03 功能清单与冻结问题清单
+
+用户批准继续优化需求分析，并明确增加从原文提取的功能清单，以及在审核完成、建立需求基线后输出问题清单汇总。`RequirementAnalysis` 升级为 v3 契约，新增可追溯 `features[]`、独立 Feature Inventory Skill、功能边界 Rule 和确定性引用/重复校验；基线快照新增完整 `problemList`，页面支持查看和导出。当前代码与自动检查正在收口，尚未执行新的真实模型请求，不能宣称功能召回质量已经验收。详见 `docs/PHASES/RA03.md`。
+
+## 2026-11-21 RA02 需求事实后的独立审查对照实验
+
+用户要求以实际结果证明 TestMesh 需求分析不低于直接原文分析。已核实生产报告没有独立交叉审查节点，且固定“问题数不超过 3 个”的 Evaluator 仅属于离线实验、不是本次漏检的直接原因。RA02 已建立 A（直接原文）/B（既有报告）/C（事实加独立审查）隔离比较与候选金标，但三次真实 A/C 运行均在 A 首个模型请求被外层网关超时，C 未执行；生产路径未切换，阶段状态为阻塞。详见 `docs/PHASES/RA02.md`。
+
+## 2026-11-17 QF01 八部分质量能力收口
+
+用户批准继续此前未完成任务，并将质量目标、被测系统、TestMesh、RAG、Prompt、Evaluator、接口发现、数据工厂、证据质量和 CI/CD 门禁按依赖统一排期。QF01 以生成可靠性与证据门禁为第一波次，随后建设接口发现 Registry 和数据工厂，再完成全量 AI Experiment、RAG 标注评测、三层质量准入及缺陷回流。当前 82 条 AI TestCase 已有冻结样本，但只有一条三轮受控 YAML 实际执行，必须保持 `deny`，不得以 Dataset 结构覆盖冒充执行覆盖。详见 `docs/PHASES/QF01.md`。
+
+## 2026-11-17 PE01 Prompt、Skills 与 Rules 工程化
+
+需求分析、测试模型、测试条件、测试用例和失败诊断统一装配版本化 Prompt Package，包含 Prompt、输出 Schema、适用 Skills、平台 Rules 及各自 SHA-256，并写入 Phoenix Trace metadata 和 PostgreSQL 不可变资产快照。采用 Agent Skills 开放规范和现有 Deep Agents 渐进加载，不动态安装未经审核的市场 Skill；新增 RAG 测试、Evaluator 设计、Agent 安全和证据化失败诊断 Skills。审批、Dataset 导出、Runner 执行与 OPA 门禁明确不加载 Prompt。12 条 Skill 路由正反样本已同步 Phoenix，下一步运行 baseline/candidate Outcome Experiment。详见 `docs/PHASES/PE01.md`。
+
 ## 2026-11-17 KR02 项目知识混合检索
 
 用户批准继续复用成熟框架补齐 TestMesh RAG。现有 Docling、PostgreSQL、OpenAI Embedding、Qdrant、Deep Agents 和 Phoenix 架构保持不变；Qdrant 升级到 1.20.1，并以 multilingual BM25 + Dense + 原生 RRF 作为唯一检索路径。模型生成只检索当前项目显式绑定的已索引文档。LlamaIndex/Haystack/Ragas 因会形成平行工作流或评测面而不引入。真实本机升级、索引与混合查询已通过；下一步先建立检索标注 Dataset，再以 Recall@K/MRR/nDCG 决定是否需要重排。详见 `docs/PHASES/KR02.md`。

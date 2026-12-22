@@ -272,6 +272,16 @@ TestMesh 不使用一个万能 Prompt 贯穿全部阶段，而是按资产边界
 
 Prompt 可以提高模型遵循度，但不能保证正确性。因此平台把约束下沉到代码：Zod Schema 保证结构，领域 Gate 检查追溯和覆盖，人工审批确定业务含义，Experiment 验证新 Prompt 是否回归。
 
+### 7.3 Prompt Package 与 Rules/Skills 治理
+
+当前每个语义生成阶段都会确定性装配一个 Prompt Package，包含 Prompt Version、Output Schema、适用 Skills、平台 Rules、各资产 SHA-256 和最终 Package SHA-256。Package 哈希进入 Phoenix Trace，便于把输出变化追溯到具体 Prompt、Skill 或 Rule 版本。
+
+- Rules 是证据约束、阶段边界、项目隔离、最小权限等短小且始终适用的平台不变量；
+- Skills 是判定表、状态迁移、RAG 测试、Evaluator 设计、Agent 安全等按任务渐进加载的方法；
+- Business Rules 来自 Approved Baseline 或受治理知识，不能混入全局规则；
+- Schema 与代码 Gate 才负责硬性执行，不能因为 Rule 文本写得很强就省略校验；
+- 审批、Dataset 导出、Runner 执行和 OPA 门禁属于确定性阶段，不加载 Prompt。
+
 ## 8. RAG 设计
 
 ### 8.1 使用场景

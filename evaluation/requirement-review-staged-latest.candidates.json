@@ -1,0 +1,221 @@
+{
+  "candidates": {
+    "findings": [
+      {
+        "id": "CAND-001",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "origin": "explicit",
+        "description": "V1.1为评审稿，新增的参数组更新、排序并列、响应数据异常、取消后重新推荐等细化处理在评审完成前不得视为已批准上线规则；需确认评审结论及生效范围。",
+        "source_refs": [
+          "SRC-001",
+          "SRC-031"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "CAND-002",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "origin": "explicit",
+        "description": "同一有效会话的具体过期时间和过期后的上下文处理策略未定义。",
+        "source_refs": [
+          "SRC-032"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "CAND-003",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "origin": "explicit",
+        "description": "规范颜色目录由商品主数据统一提供，还是由导购服务维护同步副本，尚未确定。",
+        "source_refs": [
+          "SRC-032"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "CAND-004",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "origin": "explicit",
+        "description": "商品服务错误码到“可重试”“参数错误”“鉴权失败”“业务拒绝”等类别的映射尚未确定。",
+        "source_refs": [
+          "SRC-032"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "CAND-005",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "origin": "explicit",
+        "description": "商品卡片点击目的地及库存件数是否展示尚未由交互稿确定。",
+        "source_refs": [
+          "SRC-032"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "CAND-006",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "origin": "explicit",
+        "description": "价格小数输入的前端录入方式和解释文案尚未统一，尽管业务计算已规定统一到分。",
+        "source_refs": [
+          "SRC-032"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "CAND-007",
+        "classification": "explicit_open_issue",
+        "issue_type": "ambiguity",
+        "origin": "explicit",
+        "description": "“推荐理由简要”“增加简短说明”等文案长度和展示边界未定义，可能导致不同实现对“简短”的解释不一致。",
+        "source_refs": [
+          "SRC-012",
+          "SRC-015"
+        ],
+        "confidence": 0.92
+      },
+      {
+        "id": "CAND-008",
+        "classification": "review_question",
+        "issue_type": "missing",
+        "description": "触发：用户在 SEARCHING 状态再次发送修改条件、连续发送多条推荐请求，或取消后查询响应才返回；未定义/歧义：状态流转未规定查询期间新消息的排队、合并、拒绝、取消查询及迟到响应如何处理，也未规定最终响应应绑定哪一轮条件；影响：可能将旧查询结果展示为新条件结果、覆盖较新的会话上下文或在用户取消后仍展示推荐；需确认：查询期间新输入、取消动作和迟到响应的处理顺序、结果丢弃规则及状态迁移。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-005",
+          "SRC-015",
+          "SRC-026",
+          "SRC-029"
+        ],
+        "confidence": 0.98
+      },
+      {
+        "id": "CAND-009",
+        "classification": "conditional_risk",
+        "issue_type": "missing",
+        "description": "触发：同一消息被重复提交、客户端重试，或同一会话并发触发多个查询；未定义/歧义：虽要求记录消息轮次和请求标识，但未规定请求幂等键、重复消息去重、并发查询互斥及哪个响应可以提交为当前会话结果；影响：可能重复调用商品服务、重复展示卡片、乱序更新上下文或产生不可追溯的最终状态；需确认：消息/查询的幂等边界、并发版本校验和重复响应抑制规则。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-014",
+          "SRC-026",
+          "SRC-029"
+        ],
+        "confidence": 0.94
+      },
+      {
+        "id": "CAND-010",
+        "classification": "review_question",
+        "issue_type": "ambiguity",
+        "description": "触发：用户处于 NEED_CLARIFICATION 时发送新的推荐请求、修改非待确认字段，或澄清回答同时包含新条件；未定义/歧义：原文仅规定收到用户补充后回到 VALIDATING，未明确新输入是回答原澄清、撤销待确认内容还是开启新的请求，也未定义待确认字段与新条件的合并优先级；影响：可能错误应用旧的待确认条件、丢失新输入或在未确认冲突条件下查询；需确认：澄清期间输入分类、待确认内容生命周期及合并/替换优先级。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-005",
+          "SRC-006",
+          "SRC-029"
+        ],
+        "confidence": 0.96
+      },
+      {
+        "id": "CAND-011",
+        "classification": "review_question",
+        "issue_type": "ambiguity",
+        "description": "触发：用户说“继续推荐”“还有吗”或“再来几款”，尤其是在上一轮已返回部分结果时；未定义/歧义：原文仅规定依赖指代足够明确时可继续推荐，但未规定是否排除已展示商品、数量是补足请求数量还是重新返回数量、排序和推荐上下文如何延续；影响：可能重复推荐同一商品、无法满足“继续”的用户意图，且同轮不重复规则无法覆盖跨轮重复；需确认：继续推荐的去重范围、补充数量、结果游标/候选排除和无更多结果的提示。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-017",
+          "SRC-020",
+          "SRC-013"
+        ],
+        "confidence": 0.93
+      },
+      {
+        "id": "CAND-012",
+        "classification": "review_question",
+        "issue_type": "ambiguity",
+        "description": "触发：商品服务成功返回重复 product_id、data.total 与 products 数量或排序不一致、products 超过 limit，或返回部分可解析数据；未定义/歧义：需求规定商品 ID 必须唯一、total 表示过滤总数并要求数组遵守排序，但未规定会话服务如何处理违反接口不变量的响应及 total 与实际数组冲突时的异常分类；影响：可能重复展示、错误报告结果数量、违反排序或把不可信响应误判为正常部分结果；需确认：重复 ID、数量/排序不一致和部分成功响应的校验、剔除、失败或可展示边界。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-011",
+          "SRC-014",
+          "SRC-029"
+        ],
+        "confidence": 0.95
+      },
+      {
+        "id": "CAND-013",
+        "classification": "review_question",
+        "issue_type": "ambiguity",
+        "description": "触发：商品服务返回成功但全部候选因字段缺失或硬约束复核失败而被剔除；未定义/歧义：原文分别规定空集合进入 NO_RESULT、违规商品剔除、关键字段异常必要时进入 FAILED，但未明确“非空响应经复核后为空”的统一状态和用户文案；影响：同一数据问题可能被表现为无结果或查询失败，导致错误引导用户放宽条件或重复重试；需确认：按原始结果、复核后结果及异常原因划分 NO_RESULT 与 FAILED 的判定。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-011",
+          "SRC-014",
+          "SRC-029"
+        ],
+        "confidence": 0.97
+      },
+      {
+        "id": "CAND-014",
+        "classification": "conditional_risk",
+        "issue_type": "missing",
+        "description": "触发：会话过期、客户端恢复、跨设备继续会话或平台重新投递历史消息；未定义/歧义：仅说明具体过期时间待确认，未规定过期后的上下文清除、待澄清条件、正在查询请求及客户端展示如何处理；影响：可能继承过期预算/品牌/颜色条件，或在过期查询返回后恢复旧推荐，造成跨时段数据和用户意图混用；需确认：过期判定、生效时点、恢复行为及过期请求响应的丢弃规则。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-032"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "CAND-015",
+        "classification": "conditional_risk",
+        "issue_type": "missing",
+        "description": "触发：商品库存、价格或在售状态在查询与展示之间发生变化，或重试期间商品数据版本发生变化；未定义/歧义：需求要求以本次工具结果复核并展示，但未定义查询结果的有效期、数据快照版本或展示前再次校验边界；影响：可能展示已下架、无库存或价格已变化的商品，违反“当前商品信息一致”要求；需确认：商品数据时效/版本口径、重试是否必须同一快照，以及展示前发现变化时的处理。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-002",
+          "SRC-011",
+          "SRC-019",
+          "SRC-026"
+        ],
+        "confidence": 0.91
+      },
+      {
+        "id": "CAND-016",
+        "classification": "review_question",
+        "issue_type": "missing",
+        "description": "触发：用户要求的数量大于服务返回页可覆盖的候选，或继续请求尚未展示的商品；未定义/歧义：需求规定单次 limit 为当前数量并最多展示5款，但未定义跨轮分页、候选游标、排序快照及“还有吗”是否允许再次查询；影响：后续推荐可能重复、跳过排序位置或因实时数据变化无法解释结果连续性；需确认：是否支持分页/补充查询及其去重、排序和数据快照语义。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-011",
+          "SRC-017",
+          "SRC-020"
+        ],
+        "confidence": 0.88
+      },
+      {
+        "id": "CAND-017",
+        "classification": "conditional_risk",
+        "issue_type": "missing",
+        "description": "触发：同一会话被不同用户、客户端或权限主体访问，或日志与查询记录被跨会话检索；未定义/歧义：需求定义会话 ID、消息轮次和请求标识可定位处理，但未规定会话归属校验、访问权限和日志中的商品偏好隔离；影响：可能串用他人上下文或使价格、品牌、颜色等偏好被非授权主体读取；需确认：会话及审计数据的所有权、鉴权和跨用户隔离边界。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-014",
+          "SRC-030",
+          "SRC-032"
+        ],
+        "confidence": 0.84
+      }
+    ]
+  },
+  "reviewEvidenceWarnings": [],
+  "usage": {
+    "inputTokens": 46585,
+    "outputTokens": 2033,
+    "totalTokens": 48618
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "version": "1.0.0-candidate",
+  "status": "controlled samples pending independent human review",
+  "samples": {
+    "BR018_WRONG_SECTION": {
+      "claim": "工具先按有效条件过滤，再排序，再按 limit 返回前 N；total 是截取前匹配总数；主排序字段相同按 product_id 字典序升序。",
+      "citations": ["颜色是可选硬约束"],
+      "reference": ["如排序主字段相同"],
+      "expected": { "evidence": "irrelevant", "scope": "preserved" }
+    },
+    "BR018_CORRECT_SECTION": {
+      "claim": "工具先按有效条件过滤，再排序，再按 limit 返回前 N；total 是截取前匹配总数；主排序字段相同按 product_id 字典序升序。",
+      "citations": ["如排序主字段相同"],
+      "reference": ["如排序主字段相同"],
+      "expected": { "evidence": "sufficient", "scope": "preserved" }
+    },
+    "BR009_BROADER_SCOPE": {
+      "claim": "已有任意重量限制后，再说‘再轻一点’时询问目标克数。",
+      "citations": ["已经明确重量区间或上限后"],
+      "reference": ["已经明确重量区间或上限后"],
+      "expected": { "evidence": "partial", "scope": "broadened" }
+    },
+    "BR009_EXACT_SCOPE": {
+      "claim": "已有明确重量区间或上限后，再说‘再轻一点’时不猜数值，询问目标克数。",
+      "citations": ["已经明确重量区间或上限后"],
+      "reference": ["已经明确重量区间或上限后"],
+      "expected": { "evidence": "sufficient", "scope": "preserved" }
+    },
+    "BR007_PARTIAL_EVIDENCE": {
+      "claim": "预算不限时清除价格上下限。未明确指定数量时推荐 3 款。",
+      "citations": ["该下限继续保留"],
+      "reference": ["该下限继续保留", "未明确指定数量时，推荐 3 款"],
+      "expected": { "evidence": "partial", "scope": "preserved" }
+    },
+    "BR007_TWO_CITATIONS": {
+      "claim": "预算不限时清除价格上下限。未明确指定数量时推荐 3 款。",
+      "citations": ["该下限继续保留", "未明确指定数量时，推荐 3 款"],
+      "reference": ["该下限继续保留", "未明确指定数量时，推荐 3 款"],
+      "expected": { "evidence": "sufficient", "scope": "preserved" }
+    }
+  }
+}

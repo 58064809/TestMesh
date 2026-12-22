@@ -2,6 +2,7 @@ import { ApartmentOutlined, CheckCircleOutlined, EditOutlined, ExperimentOutline
 import { Alert, App as AntdApp, Button, Card, Col, Collapse, Descriptions, Flex, Input, Modal, Row, Select, Space, Statistic, Tag, Typography } from "antd";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ApprovedTestModelVersion, TestModelDocument, TestModelRecord } from "./types";
+import { useSessionUser } from "./auth-context";
 
 const { Text, Paragraph } = Typography;
 
@@ -20,14 +21,14 @@ export default function TestModeling({ baselineId, projectId, value, onChange, s
   simulationReference?: boolean;
 }) {
   const { message } = AntdApp.useApp();
+  const sessionUser = useSessionUser();
+  const canApprove = sessionUser?.role === "admin" || sessionUser?.role === "approver";
   const [models, setModels] = useState<TestModelRecord[]>([]);
   const [approved, setApproved] = useState<ApprovedTestModelVersion[]>([]);
   const [selectedId, setSelectedId] = useState<string>();
   const [building, setBuilding] = useState(false);
   const [approving, setApproving] = useState(false);
-  const [approvedBy, setApprovedBy] = useState("");
   const [editOpen, setEditOpen] = useState(false);
-  const [editor, setEditor] = useState("");
   const [reason, setReason] = useState("");
   const [json, setJson] = useState("");
   const [saving, setSaving] = useState(false);
@@ -99,10 +100,9 @@ export default function TestModeling({ baselineId, projectId, value, onChange, s
     setApproving(true);
     try {
       await readJson(await fetch(`/api/test-models/${encodeURIComponent(current.id)}/approve`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ approvedBy }),
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ expectedContentSha256: current.contentSha256 }),
       }));
       message.success(simplified ? "测试模型已批准，现在可以建立测试条件" : "Approved Test Model 已冻结，现在可以生成测试用例");
-      setApprovedBy("");
       await refresh();
     } catch (error) {
       message.error(error instanceof Error ? error.message : "测试模型批准失败");
@@ -111,7 +111,7 @@ export default function TestModeling({ baselineId, projectId, value, onChange, s
 
   function openEditor() {
     if (!current) return;
-    setJson(JSON.stringify(current.document, null, 2)); setEditor(""); setReason(""); setEditOpen(true);
+    setJson(JSON.stringify(current.document, null, 2)); setReason(""); setEditOpen(true);
   }
 
   async function saveModel() {
@@ -121,7 +121,7 @@ export default function TestModeling({ baselineId, projectId, value, onChange, s
     setSaving(true);
     try {
       await readJson(await fetch(`/api/test-models/${encodeURIComponent(current.id)}`, {
-        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ document, editor, reason }),
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ document, reason, expectedContentSha256: current.contentSha256 }),
       }));
       message.success("测试模型修正已保存并通过确定性校验"); setEditOpen(false); await refresh();
     } catch (error) {
@@ -159,7 +159,7 @@ export default function TestModeling({ baselineId, projectId, value, onChange, s
       {!current ? <Alert type="warning" showIcon message={simplified ? "尚未建立测试模型" : "尚未建模"} description={simplified ? "点击“建立测试模型”，系统将读取当前冻结需求基线并按固定 Schema 生成候选。" : "请先基于获批需求基线建立测试模型。"} /> : <>
         <Flex justify="space-between" align="center" wrap gap={8}>
           <Space><Tag color={current.status === "approved" ? "green" : "gold"}>{current.status === "approved" ? (simplified ? "已批准" : "已冻结") : (simplified ? "待批准" : "候选模型")}</Tag>{current.model === "simulation-reference/v1" && <Tag color="orange">simulated · 参考资产</Tag>}<Text>{simplified ? "测试模型" : "Test Model"} v{current.version}</Text></Space>
-          {current.status === "draft" && <Space><Button icon={<EditOutlined />} onClick={openEditor}>{simplified ? "编辑模型" : "人工修正模型"}</Button><Input style={{ width: 180 }} placeholder="批准人 *" value={approvedBy} onChange={(event) => setApprovedBy(event.target.value)} /><Button type="primary" icon={<CheckCircleOutlined />} disabled={!approvedBy.trim()} loading={approving} onClick={() => void approve()}>{simplified ? "批准测试模型" : "批准并冻结模型"}</Button></Space>}
+          {current.status === "draft" && <Space><Button icon={<EditOutlined />} onClick={openEditor}>{simplified ? "编辑模型" : "人工修正模型"}</Button>{canApprove ? <Button type="primary" icon={<CheckCircleOutlined />} loading={approving} onClick={() => void approve()}>{simplified ? "批准测试模型" : "批准并冻结模型"}</Button> : <Tag>需要 approver 权限</Tag>}</Space>}
         </Flex>
         <Row gutter={12}>
           <Col span={6}><Statistic title="行为模型视图" value={behaviorModels ? 4 : 0} suffix="/ 4" /></Col>
@@ -200,7 +200,7 @@ export default function TestModeling({ baselineId, projectId, value, onChange, s
     <Modal title={simplified ? "编辑测试模型" : "人工修正测试模型"} open={editOpen} width={1000} okText="保存修正" confirmLoading={saving} onOk={() => void saveModel()} onCancel={() => setEditOpen(false)}>
       <Space direction="vertical" size={8} style={{ width: "100%" }}>
         <Alert type="warning" showIcon message="保存时会重新执行来源、覆盖、风险、AI双对象和四层证据校验；已批准模型不能修改。" />
-        <Text>修正人 *</Text><Input value={editor} onChange={(event) => setEditor(event.target.value)} />
+        <Text type="secondary">修正人将使用当前登录账号记录。</Text>
         <Text>修正理由 *</Text><Input.TextArea rows={2} value={reason} onChange={(event) => setReason(event.target.value)} />
         <Text>模型内容</Text><Input.TextArea className="testcase-gherkin-editor" rows={24} value={json} onChange={(event) => setJson(event.target.value)} />
       </Space>

@@ -1,6 +1,9 @@
 ---
 name: test-analysis-planning
 description: 从完整 PRD 与批准需求基线建立业务模型、识别测试条件并规划可审计覆盖。所有测试设计任务必须先使用本 Skill，再调用具体测试技法 Skill。
+metadata:
+  version: "1.0.0"
+  author: TestMesh
 ---
 
 # 专业测试分析与规划

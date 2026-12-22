@@ -1,0 +1,71 @@
+{
+  "generatedAt": "2026-11-17T12:10:47.670Z",
+  "evidenceClass": "controlled-simulation",
+  "warning": "以下批准人为受控模拟角色，不构成真实项目人工签署或生产放行。",
+  "baseline": {
+    "id": "d817243c-6910-4cc4-bb2a-fc52bbd876f0",
+    "acceptedItems": 66,
+    "sourceRefs": 35
+  },
+  "testModel": {
+    "approvedVersionId": "9d3cefc3-dffd-4a0c-ab3a-feac3c15978b",
+    "version": 1,
+    "behaviorModels": [
+      "semantic_parameter",
+      "business_decision",
+      "dialogue_state",
+      "agent_interaction"
+    ],
+    "risks": 7,
+    "testPoints": 60
+  },
+  "testConditions": {
+    "approvedVersionId": "7da6c1b3-b4ce-46f9-bb2e-57166a581a53",
+    "version": 1,
+    "count": 138,
+    "byCategory": {
+      "intent_recognition": 2,
+      "normal": 28,
+      "negative": 28,
+      "multi_turn_context": 10,
+      "robustness_consistency": 12,
+      "tool_use": 12,
+      "groundedness_hallucination": 12,
+      "response_correctness": 6,
+      "constraint_adherence": 10,
+      "parameter_extraction": 18
+    },
+    "byAiDimension": {
+      "intent_recognition": 2,
+      "business": 56,
+      "multi_turn_context": 10,
+      "robustness_consistency": 12,
+      "tool_selection": 4,
+      "groundedness_hallucination": 12,
+      "tool_invocation": 8,
+      "response_correctness": 6,
+      "constraint_adherence": 10,
+      "parameter_extraction": 18
+    }
+  },
+  "testCases": {
+    "approvedVersionId": "1524bd5c-f10d-44ab-9f71-dcbe825723fe",
+    "version": 1,
+    "count": 138,
+    "byPriority": {
+      "P0": 110,
+      "P1": 28
+    },
+    "aiCases": 82
+  },
+  "dataset": {
+    "sampleSetId": "2b0088fc-22c8-499c-95fb-503f4d4d060d",
+    "status": "frozen",
+    "approvedSamples": 82,
+    "coveredAiTestCases": 82,
+    "totalAiTestCases": 82,
+    "ready": true,
+    "phoenixDatasetId": "RGF0YXNldDo1",
+    "phoenixDatasetVersionId": "RGF0YXNldFZlcnNpb246NQ=="
+  }
+}

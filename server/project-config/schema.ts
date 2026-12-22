@@ -56,14 +56,62 @@ export const ProjectAutomationConfigInputSchema = z.object({
   uiRepositoryPath: z.string().trim().max(1_000).default(""),
 }).strict();
 
+export const KnowledgeBindingRoleSchema = z.enum(["openapi", "agent_contract", "business_rules", "test_data", "historical_requirement", "historical_defect", "glossary", "policy"]);
+
 export const ProjectKnowledgeBindingInputSchema = z.object({
   documentId: z.string().trim().min(1),
-  role: z.enum(["openapi", "agent_contract", "business_rules", "test_data"]),
+  role: KnowledgeBindingRoleSchema,
   boundBy: z.string().trim().min(1).max(100),
+  alwaysIncludeFullText: z.boolean().default(false),
 }).strict();
+
+export const ProjectKnowledgeBindingUpdateSchema = z.object({
+  role: KnowledgeBindingRoleSchema.optional(),
+  alwaysIncludeFullText: z.boolean().optional(),
+}).strict().refine((value) => value.role !== undefined || value.alwaysIncludeFullText !== undefined, "请提供要修改的用途或常驻全文设置");
+
+export const ProjectKnowledgeAuthorityInputSchema = z.object({
+  documentKey: z.string().trim().min(1).max(120), revision: z.string().trim().min(1).max(80),
+  effectiveFrom: z.iso.date(), effectiveUntil: z.iso.date().nullable(), scope: z.string().trim().min(1).max(500),
+}).strict().refine((value) => !value.effectiveUntil || value.effectiveUntil > value.effectiveFrom, "失效日期必须晚于生效日期");
+
+export type ProjectKnowledgeAuthority = z.infer<typeof ProjectKnowledgeAuthorityInputSchema> & { approvedBy: string; approvedAt: string };
+
+export function knowledgeAuthorityStatus(authority: ProjectKnowledgeAuthority | null, date: string) {
+  if (!authority) return "reference" as const;
+  if (date < authority.effectiveFrom) return "scheduled" as const;
+  if (authority.effectiveUntil && date >= authority.effectiveUntil) return "expired" as const;
+  return "active" as const;
+}
+
+export function projectKnowledgeDate() {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}
+
+export const ProjectKnowledgeSyncConfigSchema = z.object({
+  system: z.string().trim().min(1).max(80),
+  sourceUrl: z.string().trim().url().max(2000).refine((value) => {
+    try {
+      const url = new URL(value);
+      return ["https:", "http:"].includes(url.protocol) && !url.username && !url.password && !url.search && !url.hash;
+    } catch { return false; }
+  }, "请输入不含账号、密码、查询参数或片段的 HTTP(S) 文档地址"),
+  scope: z.string().trim().max(500).default(""),
+}).strict().nullable();
+
+export const ProjectModelOverrideSchema = z.object({
+  enabled: z.boolean().default(false),
+  defaultModel: z.string().trim().min(1, "请填写项目覆盖模型名称").max(120).optional(),
+  stage1ReasoningEffort: z.enum(["low", "medium", "high"]).optional(),
+  stage2ReasoningEffort: z.enum(["low", "medium", "high"]).optional(),
+}).strict().nullable();
+
+export type ProjectModelOverride = z.infer<typeof ProjectModelOverrideSchema>;
+export type ProjectKnowledgeSyncConfig = z.infer<typeof ProjectKnowledgeSyncConfigSchema>;
 
 export type ProjectInput = z.infer<typeof ProjectInputSchema>;
 export type ProjectEnvironmentInput = z.infer<typeof ProjectEnvironmentInputSchema>;
 export type ProjectAutomationConfigInput = z.infer<typeof ProjectAutomationConfigInputSchema>;
 export type ProjectKnowledgeBindingInput = z.infer<typeof ProjectKnowledgeBindingInputSchema>;
+export type ProjectKnowledgeBindingUpdate = z.infer<typeof ProjectKnowledgeBindingUpdateSchema>;
 

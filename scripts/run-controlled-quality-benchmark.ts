@@ -141,15 +141,15 @@ const experiment = await runExperiment({
       },
     }),
     asEvaluator({
-      name: "controlled-overreporting",
+      name: "controlled-review-volume",
       kind: "CODE",
       evaluate: ({ output }) => {
         if (!output) return { score: 0, label: "fail", explanation: "Agent 未返回结果。" };
         const count = (output as BenchmarkOutput).analysis.open_questions.length;
         return {
-          score: count <= 3 ? 1 : 0,
-          label: count <= 3 ? "pass" : "review",
-          explanation: `单缺陷样本共报告 ${count} 个问题；超过 3 个需人工检查是否过度报告。`,
+          score: 1,
+          label: "informational",
+          explanation: `单缺陷样本共报告 ${count} 个问题；未提供完整问题金标，因此只记录数量，不据固定阈值判定过度报告。`,
         };
       },
     }),

@@ -1,6 +1,9 @@
 ---
 name: state-transition
 description: 对明确状态、事件与迁移应用状态迁移测试。
+metadata:
+  version: "1.0.0"
+  author: TestMesh
 ---
 
 # 状态迁移

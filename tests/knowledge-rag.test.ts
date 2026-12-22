@@ -22,7 +22,16 @@ describe("project knowledge hybrid retrieval", () => {
     } as unknown as QdrantClient;
     const index = new QdrantKnowledgeIndex("http://unused", client);
 
-    const hits = await index.search("REQ-001 已支付订单", [0.1, 0.2], 5, ["doc-1"]);
+    const hits = await index.search("REQ-001 已支付订单", [0.1, 0.2], 5, [
+      { documentId: "doc-1", indexVersion: null },
+      { documentId: "doc-2", indexVersion: "published-version" },
+    ]);
+    const filter = {
+      should: [
+        { must: [{ key: "document_id", match: { value: "doc-1" } }, { is_empty: { key: "index_version" } }] },
+        { must: [{ key: "document_id", match: { value: "doc-2" } }, { key: "index_version", match: { value: "published-version" } }] },
+      ],
+    };
 
     expect(createPayloadIndex).toHaveBeenCalledWith(KNOWLEDGE_COLLECTION, expect.objectContaining({
       field_name: "text",
@@ -30,8 +39,8 @@ describe("project knowledge hybrid retrieval", () => {
     }));
     expect(query).toHaveBeenCalledWith(KNOWLEDGE_COLLECTION, expect.objectContaining({
       prefetch: [
-        expect.objectContaining({ query: [0.1, 0.2], filter: { must: [{ key: "document_id", match: { any: ["doc-1"] } }] } }),
-        expect.objectContaining({ query: { text: "REQ-001 已支付订单" }, using: "text" }),
+        expect.objectContaining({ query: [0.1, 0.2], filter }),
+        expect.objectContaining({ query: { text: "REQ-001 已支付订单" }, using: "text", filter }),
       ],
       query: { rrf: {} },
       limit: 5,

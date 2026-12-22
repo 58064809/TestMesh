@@ -18,3 +18,5 @@ test-results/
 playwright-report/
 *.log
 .DS_Store
+.idea/
+evaluation/results/

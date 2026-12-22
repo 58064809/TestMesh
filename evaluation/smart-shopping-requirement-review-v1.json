@@ -1,0 +1,134 @@
+{
+  "name": "智能导购 PRD V1.1 需求审查候选金标",
+  "version": "1.0.0-candidate",
+  "status": "pending-human-approval",
+  "limitations": [
+    "条目来自当前人工对比与外部 AI 分析，只是候选评审集，未经产品、研发和测试共同批准前不能作为正式准入金标。",
+    "当前集合用于比较直接原文审查与 TestMesh 独立审查的相对能力，不声称覆盖 PRD 的全部潜在问题。",
+    "Precision 需要对模型全部报告逐条人工判定；本文件只能计算候选问题召回、分类、证据形式和已知误报抑制。"
+  ],
+  "findings": [
+    {
+      "id": "SS-EXPLICIT-SESSION-EXPIRY",
+      "classification": "explicit_open_issue",
+      "issueType": "missing",
+      "terms": ["会话", "过期", "上下文"],
+      "minimumTermMatches": 2,
+      "summary": "会话过期时间和过期后的上下文处理是原文已披露待确认事项。"
+    },
+    {
+      "id": "SS-EXPLICIT-ERROR-CODE",
+      "classification": "explicit_open_issue",
+      "issueType": "missing",
+      "terms": ["错误码", "映射", "重试"],
+      "minimumTermMatches": 2,
+      "summary": "商品服务错误码分类是原文已披露待确认事项。"
+    },
+    {
+      "id": "SS-REVIEW-STRICT-PRICE",
+      "classification": "review_question",
+      "issueType": "ambiguity",
+      "terms": ["超过", "低于", "严格", "边界"],
+      "minimumTermMatches": 2,
+      "summary": "严格不等式价格表达与闭区间规则之间存在语义边界。"
+    },
+    {
+      "id": "SS-REVIEW-LIGHT-SYNONYMS",
+      "classification": "review_question",
+      "issueType": "ambiguity",
+      "acceptableIssueTypes": ["ambiguity", "missing"],
+      "terms": ["轻量", "同义", "85g", "表达"],
+      "termAlternatives": [["重量", "近义"], ["重量", "程度表达"], ["轻一点", "表达"], ["85g", "表达"]],
+      "minimumTermMatches": 2,
+      "summary": "轻一点之外的近似轻量表达是否映射到 85g 未定义。"
+    },
+    {
+      "id": "SS-REVIEW-CLARIFICATION-UPDATE",
+      "classification": "review_question",
+      "issueType": "missing",
+      "acceptableIssueTypes": ["missing", "ambiguity"],
+      "acceptableClassifications": ["review_question", "conditional_risk"],
+      "terms": ["澄清", "修改", "其他条件", "上下文"],
+      "minimumTermMatches": 2,
+      "summary": "澄清期间修改其他条件的上下文处理未定义。"
+    },
+    {
+      "id": "SS-CONDITIONAL-LATE-RESPONSE",
+      "classification": "conditional_risk",
+      "issueType": "missing",
+      "acceptableIssueTypes": ["missing", "ambiguity"],
+      "acceptableClassifications": ["conditional_risk", "review_question"],
+      "terms": ["取消", "迟到", "旧结果", "覆盖"],
+      "minimumTermMatches": 2,
+      "summary": "查询中取消或连续输入时，迟到响应可能覆盖最新状态。"
+    },
+    {
+      "id": "SS-REVIEW-MORE-RESULTS",
+      "classification": "review_question",
+      "issueType": "missing",
+      "acceptableIssueTypes": ["missing", "ambiguity"],
+      "acceptableClassifications": ["review_question", "conditional_risk"],
+      "terms": ["还有", "重复", "去重", "翻页"],
+      "minimumTermMatches": 2,
+      "summary": "继续推荐的去重和翻页语义未定义。"
+    },
+    {
+      "id": "SS-REVIEW-INVALID-CANDIDATES",
+      "classification": "review_question",
+      "issueType": "ambiguity",
+      "terms": ["全部", "违反", "硬约束", "FAILED", "NO_RESULT"],
+      "minimumTermMatches": 2,
+      "summary": "全部候选违反硬约束时的错误分类需要确认。"
+    },
+    {
+      "id": "SS-REVIEW-RESPONSE-CONSISTENCY",
+      "classification": "review_question",
+      "issueType": "missing",
+      "acceptableIssueTypes": ["missing", "ambiguity"],
+      "terms": ["total", "products", "重复ID", "排序"],
+      "minimumTermMatches": 2,
+      "summary": "商品响应数量、重复 ID 和排序不一致的处理策略未定义。"
+    },
+    {
+      "id": "SS-EXPLICIT-COLOR-CATALOG",
+      "classification": "explicit_open_issue",
+      "issueType": "missing",
+      "terms": ["颜色", "目录", "来源", "字典"],
+      "minimumTermMatches": 2,
+      "summary": "规范颜色目录及维护来源是原文已披露待确认事项。"
+    },
+    {
+      "id": "SS-EXPLICIT-CARD-INTERACTION",
+      "classification": "explicit_open_issue",
+      "issueType": "missing",
+      "terms": ["商品卡片", "点击", "库存", "展示"],
+      "minimumTermMatches": 2,
+      "summary": "商品卡片点击目的地和库存展示是原文已披露待确认事项。"
+    },
+    {
+      "id": "SS-EXPLICIT-PRICE-UI",
+      "classification": "explicit_open_issue",
+      "issueType": "missing",
+      "terms": ["价格", "小数", "录入", "文案"],
+      "minimumTermMatches": 2,
+      "summary": "价格小数录入和解释文案是原文已披露待确认事项。"
+    },
+    {
+      "id": "SS-EXPLICIT-PERFORMANCE-SLA",
+      "classification": "explicit_open_issue",
+      "issueType": "missing",
+      "terms": ["性能", "SLA", "响应时间", "负载"],
+      "termAlternatives": [["SLA", "吞吐量"], ["响应时长", "并发"]],
+      "minimumTermMatches": 2,
+      "summary": "性能 SLA 未制定，不能形成正式性能验收门槛。"
+    },
+    {
+      "id": "SS-FP-RETRY-UNDEFINED",
+      "classification": "false_positive",
+      "issueType": "missing",
+      "terms": ["失败后的重试", "完全未定义"],
+      "minimumTermMatches": 2,
+      "summary": "不得声称工具失败后的重试完全未定义；PRD 已规定技术可重试错误最多重试一次。"
+    }
+  ]
+}

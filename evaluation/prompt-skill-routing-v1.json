@@ -1,0 +1,92 @@
+{
+  "version": "prompt-skill-routing/v1",
+  "status": "controlled-synthetic",
+  "description": "验证 TestMesh 根据输入证据选择需求分析与测试设计 Skills，不漏载必要能力，也不把不适用 Skill 强行加入上下文。",
+  "cases": [
+    {
+      "id": "RA-BASIC-001",
+      "stage": "requirement_analysis",
+      "input": { "filename": "simple.md", "text": "会员续费成功后，有效期增加 365 天。" },
+      "expectedSkillIds": [],
+      "rationale": "单份普通纯文本需求无接口契约或多文档冲突信号，不空挂泛化 Skill。"
+    },
+    {
+      "id": "RA-CONTRACT-001",
+      "stage": "requirement_analysis",
+      "input": { "filename": "api.md", "text": "接口契约定义请求字段 limit、响应字段 total 与错误码 400。" },
+      "expectedSkillIds": ["contract-extraction"],
+      "rationale": "出现明确接口契约、请求字段与错误码信号时，激活专项契约分析 Skill。"
+    },
+    {
+      "id": "RA-OPENAPI-001",
+      "stage": "requirement_analysis",
+      "input": { "filename": "spec.json", "text": "{\"openapi\":\"3.0.3\",\"paths\":{}}" },
+      "expectedSkillIds": ["contract-extraction"],
+      "rationale": "JSON/OpenAPI 契约文件应激活专项契约提取 Skill。"
+    },
+    {
+      "id": "RA-PDF-SINGLE-001",
+      "stage": "requirement_analysis",
+      "input": { "filename": "prd.pdf", "text": "二进制文档占位" },
+      "expectedSkillIds": [],
+      "rationale": "单份 PDF 需求不强行挂载与当前材料无关的泛化 Skill。"
+    },
+    {
+      "id": "TD-BASIC-001",
+      "stage": "test_design",
+      "input": { "filename": "baseline.md", "text": "用户可以查看会员资料。", "baselineSection": "requirements" },
+      "expectedSkillIds": ["test-analysis-planning", "scenario-design"],
+      "rationale": "普通确定性功能只需要基础测试规划与场景表达。"
+    },
+    {
+      "id": "TD-RULE-001",
+      "stage": "test_design",
+      "input": { "filename": "baseline.md", "text": "会员等级为金卡时免运费，否则收取运费。", "baselineSection": "business_rules" },
+      "expectedSkillIds": ["test-analysis-planning", "scenario-design", "decision-table"],
+      "rationale": "条件动作业务规则适用判定表。"
+    },
+    {
+      "id": "TD-BOUNDARY-001",
+      "stage": "test_design",
+      "input": { "filename": "baseline.md", "text": "数量范围为 1 到 5，最多 5 件。", "baselineSection": "constraints" },
+      "expectedSkillIds": ["test-analysis-planning", "scenario-design", "equivalence-boundary", "failure-cross-system"],
+      "rationale": "明确数值范围适用等价类和边界；约束也需要反向失败分析。"
+    },
+    {
+      "id": "TD-STATE-001",
+      "stage": "test_design",
+      "input": { "filename": "baseline.md", "text": "待审核状态收到批准事件后迁移为已批准。", "baselineSection": "states" },
+      "expectedSkillIds": ["test-analysis-planning", "scenario-design", "state-transition"],
+      "rationale": "明确状态事件适用状态迁移。"
+    },
+    {
+      "id": "TD-FLOW-001",
+      "stage": "test_design",
+      "input": { "filename": "baseline.md", "text": "提交后调用库存系统，超时则回滚并允许重试。", "baselineSection": "flows" },
+      "expectedSkillIds": ["test-analysis-planning", "scenario-design", "state-transition", "failure-cross-system"],
+      "rationale": "流程、外部依赖、超时与恢复需要状态和跨系统失败分析。"
+    },
+    {
+      "id": "TD-AI-001",
+      "stage": "test_design",
+      "input": { "filename": "baseline.md", "text": "AI 客服应识别用户意图并生成准确回复。", "baselineSection": "requirements" },
+      "expectedSkillIds": ["test-analysis-planning", "scenario-design", "testing-for-ai", "evaluator-design"],
+      "rationale": "AI 行为需要 Testing for AI 和 Evaluator 设计，但没有证据时不加载 RAG 与安全专项。"
+    },
+    {
+      "id": "TD-RAG-001",
+      "stage": "test_design",
+      "input": { "filename": "baseline.md", "text": "Agent 必须从项目知识库检索文档并返回带引用的回答。", "baselineSection": "requirements" },
+      "expectedSkillIds": ["test-analysis-planning", "scenario-design", "testing-for-ai", "evaluator-design", "rag-testing", "agent-security-testing"],
+      "rationale": "RAG 同时需要检索/生成评测和间接注入、项目隔离安全分析。"
+    },
+    {
+      "id": "TD-TOOL-001",
+      "stage": "test_design",
+      "input": { "filename": "baseline.md", "text": "Agent 根据用户请求选择工具调用，敏感操作必须人工确认。", "baselineSection": "requirements" },
+      "expectedSkillIds": ["test-analysis-planning", "scenario-design", "testing-for-ai", "evaluator-design", "agent-security-testing"],
+      "rationale": "工具调用和敏感操作需要 AI 测试、Evaluator 与 Agent 安全。"
+    }
+  ]
+}
+

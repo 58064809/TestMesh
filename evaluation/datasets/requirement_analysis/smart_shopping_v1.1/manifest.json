@@ -1,0 +1,31 @@
+{
+  "dataset_id": "RA-SMART-SHOPPING-V1.1-CANDIDATE",
+  "dataset_version": "1.0.0-candidate",
+  "source_document": {
+    "name": "智能导购产品需求文档",
+    "version": "V1.1",
+    "status": "under_review",
+    "sha256": "d84c781012e17f48da659af2087a4a0f8b10e38d6a381e57a30bee8c878d17b7"
+  },
+  "annotation_status": "pending_human_review",
+  "evidence_class": "candidate-gold",
+  "contamination_control": "该目录仅供 Evaluator 使用，不得进入需求分析 Agent 的 RAG、Prompt、Skills 或 Tools。",
+  "counts": {
+    "source_catalog": 249,
+    "atomic_requirements": 212,
+    "core_facts": 53,
+    "state_transitions": 14,
+    "interface_contracts": 14,
+    "cross_section_rules": 15,
+    "explicit_open_issues": 5,
+    "inferred_issues": 9,
+    "negative_controls": 15,
+    "evaluator_calibration_samples": 60,
+    "mutations": 20
+  },
+  "limitations": [
+    "V1.1 是评审稿，不是获批实施基线。",
+    "原子条目由确定性拆分生成，核心事实由工程侧依据原文标注，均需产品/研发/测试共同复核。",
+    "推导问题只用于深度评测，人工批准前不作为必检缺陷。"
+  ]
+}

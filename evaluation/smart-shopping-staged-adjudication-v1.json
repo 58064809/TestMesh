@@ -1,0 +1,23 @@
+{
+  "benchmarkVersion": "1.0.0-candidate",
+  "status": "candidate",
+  "adjudicatedBy": "TestMesh engineering draft; pending product/test review",
+  "rows": [
+    { "candidateId": "V1", "goldId": null, "verdict": "novel_valid", "classificationCorrect": true, "evidenceValid": true, "notes": "原文明确评审稿生效边界，属于有效显式待办。" },
+    { "candidateId": "V2", "goldId": "SS-EXPLICIT-SESSION-EXPIRY", "verdict": "confirmed_match", "classificationCorrect": true, "evidenceValid": true, "notes": "会话过期语义一致。" },
+    { "candidateId": "V3", "goldId": "SS-EXPLICIT-COLOR-CATALOG", "verdict": "confirmed_match", "classificationCorrect": true, "evidenceValid": true, "notes": "颜色目录权威来源一致。" },
+    { "candidateId": "V4", "goldId": "SS-EXPLICIT-ERROR-CODE", "verdict": "confirmed_match", "classificationCorrect": true, "evidenceValid": true, "notes": "错误码映射一致。" },
+    { "candidateId": "V5", "goldId": "SS-EXPLICIT-CARD-INTERACTION", "verdict": "confirmed_match", "classificationCorrect": true, "evidenceValid": true, "notes": "卡片点击和库存展示一致。" },
+    { "candidateId": "V6", "goldId": "SS-EXPLICIT-PRICE-UI", "verdict": "confirmed_match", "classificationCorrect": true, "evidenceValid": true, "notes": "价格小数交互一致。" },
+    { "candidateId": "V7", "goldId": null, "verdict": "novel_valid", "classificationCorrect": true, "evidenceValid": true, "notes": "推荐理由长度确有不可验收表述。" },
+    { "candidateId": "V8", "goldId": "SS-CONDITIONAL-LATE-RESPONSE", "verdict": "confirmed_match", "classificationCorrect": true, "evidenceValid": true, "notes": "查询期间新消息、取消和迟到响应覆盖金标风险。" },
+    { "candidateId": "V9", "goldId": null, "verdict": "novel_valid", "classificationCorrect": true, "evidenceValid": true, "notes": "重复提交与幂等是独立于迟到响应的有效条件风险。" },
+    { "candidateId": "V10", "goldId": "SS-REVIEW-CLARIFICATION-UPDATE", "verdict": "confirmed_match", "classificationCorrect": true, "evidenceValid": true, "notes": "澄清期间新输入合并与金标语义相同。" },
+    { "candidateId": "V11", "goldId": "SS-REVIEW-MORE-RESULTS", "verdict": "confirmed_match", "classificationCorrect": true, "evidenceValid": true, "notes": "继续推荐去重和分页语义一致。" },
+    { "candidateId": "V12", "goldId": "SS-REVIEW-RESPONSE-CONSISTENCY", "verdict": "confirmed_match", "classificationCorrect": true, "evidenceValid": true, "notes": "响应数量、重复和排序不变量一致。" },
+    { "candidateId": "V13", "goldId": "SS-REVIEW-INVALID-CANDIDATES", "verdict": "confirmed_match", "classificationCorrect": true, "evidenceValid": true, "notes": "全部复核剔除后的状态语义一致。" },
+    { "candidateId": "V14", "goldId": null, "verdict": "duplicate", "classificationCorrect": true, "evidenceValid": true, "notes": "与 V2 同属会话过期，内容更细但应合并。" },
+    { "candidateId": "V15", "goldId": null, "verdict": "novel_valid", "classificationCorrect": true, "evidenceValid": true, "notes": "商品结果新鲜度是有依据的条件性风险。" },
+    { "candidateId": "V16", "goldId": null, "verdict": "invalid", "classificationCorrect": false, "evidenceValid": false, "notes": "会话主体鉴权在当前 PRD 范围缺少足够业务触发依据，暂按泛化安全问题剔除。" }
+  ]
+}

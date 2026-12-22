@@ -1,0 +1,190 @@
+{
+  "evaluator": "requirement-review-candidate-matcher",
+  "evaluatorVersion": "2.0.0",
+  "evidenceClass": "controlled-synthetic",
+  "generatedAt": "2026-11-23T03:51:33.889Z",
+  "limitations": [
+    "人工构造反例，仅校准匹配、分类、证据和裁决状态，不代表生产分布。"
+  ],
+  "passed": true,
+  "passedCases": 6,
+  "totalCases": 6,
+  "rows": [
+    {
+      "id": "CAL-EXACT",
+      "purpose": "正确检出与证据形式",
+      "passed": true,
+      "mismatches": [],
+      "expected": {
+        "recall": 1,
+        "classificationAccuracy": 1,
+        "evidenceValidity": 1,
+        "knownFalsePositiveRate": 0,
+        "unjudgedCount": 0
+      },
+      "actual": {
+        "expectedCount": 3,
+        "reportedCount": 3,
+        "detectedIds": [
+          "G-MISSING",
+          "G-AMBIGUITY",
+          "G-CONFLICT"
+        ],
+        "missedIds": [],
+        "knownFalsePositiveIds": [],
+        "unjudgedFindingIds": [],
+        "unjudgedCount": 0,
+        "recall": 1,
+        "classificationAccuracy": 1,
+        "evidenceValidity": 1,
+        "knownFalsePositiveRate": 0
+      }
+    },
+    {
+      "id": "CAL-MISS",
+      "purpose": "漏检不得被掩盖",
+      "passed": true,
+      "mismatches": [],
+      "expected": {
+        "recall": 0.3333333333333333,
+        "unjudgedCount": 0
+      },
+      "actual": {
+        "expectedCount": 3,
+        "reportedCount": 1,
+        "detectedIds": [
+          "G-MISSING"
+        ],
+        "missedIds": [
+          "G-AMBIGUITY",
+          "G-CONFLICT"
+        ],
+        "knownFalsePositiveIds": [],
+        "unjudgedFindingIds": [],
+        "unjudgedCount": 0,
+        "recall": 0.3333333333333333,
+        "classificationAccuracy": 1,
+        "evidenceValidity": 0,
+        "knownFalsePositiveRate": 0
+      }
+    },
+    {
+      "id": "CAL-WRONG-TYPE",
+      "purpose": "问题类型错误不得命中",
+      "passed": true,
+      "mismatches": [],
+      "expected": {
+        "recall": 0,
+        "unjudgedCount": 1
+      },
+      "actual": {
+        "expectedCount": 3,
+        "reportedCount": 1,
+        "detectedIds": [],
+        "missedIds": [
+          "G-MISSING",
+          "G-AMBIGUITY",
+          "G-CONFLICT"
+        ],
+        "knownFalsePositiveIds": [],
+        "unjudgedFindingIds": [
+          "F-1"
+        ],
+        "unjudgedCount": 1,
+        "recall": 0,
+        "classificationAccuracy": 1,
+        "evidenceValidity": 1,
+        "knownFalsePositiveRate": 0
+      }
+    },
+    {
+      "id": "CAL-BAD-EVIDENCE",
+      "purpose": "歧义和冲突证据不足必须降分",
+      "passed": true,
+      "mismatches": [],
+      "expected": {
+        "recall": 0.6666666666666666,
+        "evidenceValidity": 0,
+        "unjudgedCount": 0
+      },
+      "actual": {
+        "expectedCount": 3,
+        "reportedCount": 2,
+        "detectedIds": [
+          "G-AMBIGUITY",
+          "G-CONFLICT"
+        ],
+        "missedIds": [
+          "G-MISSING"
+        ],
+        "knownFalsePositiveIds": [],
+        "unjudgedFindingIds": [],
+        "unjudgedCount": 0,
+        "recall": 0.6666666666666666,
+        "classificationAccuracy": 1,
+        "evidenceValidity": 0,
+        "knownFalsePositiveRate": 0
+      }
+    },
+    {
+      "id": "CAL-KNOWN-FP",
+      "purpose": "已知误报必须识别",
+      "passed": true,
+      "mismatches": [],
+      "expected": {
+        "recall": 0,
+        "knownFalsePositiveRate": 1,
+        "unjudgedCount": 0
+      },
+      "actual": {
+        "expectedCount": 3,
+        "reportedCount": 1,
+        "detectedIds": [],
+        "missedIds": [
+          "G-MISSING",
+          "G-AMBIGUITY",
+          "G-CONFLICT"
+        ],
+        "knownFalsePositiveIds": [
+          "G-FP"
+        ],
+        "unjudgedFindingIds": [],
+        "unjudgedCount": 0,
+        "recall": 0,
+        "classificationAccuracy": 1,
+        "evidenceValidity": 1,
+        "knownFalsePositiveRate": 1
+      }
+    },
+    {
+      "id": "CAL-NOVEL",
+      "purpose": "未入金标的新问题必须等待人工裁决",
+      "passed": true,
+      "mismatches": [],
+      "expected": {
+        "recall": 0,
+        "knownFalsePositiveRate": 0,
+        "unjudgedCount": 1
+      },
+      "actual": {
+        "expectedCount": 3,
+        "reportedCount": 1,
+        "detectedIds": [],
+        "missedIds": [
+          "G-MISSING",
+          "G-AMBIGUITY",
+          "G-CONFLICT"
+        ],
+        "knownFalsePositiveIds": [],
+        "unjudgedFindingIds": [
+          "F-1"
+        ],
+        "unjudgedCount": 1,
+        "recall": 0,
+        "classificationAccuracy": 1,
+        "evidenceValidity": 1,
+        "knownFalsePositiveRate": 0
+      }
+    }
+  ]
+}

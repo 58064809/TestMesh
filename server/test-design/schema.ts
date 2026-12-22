@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { RequirementContractAssetSchema } from "../requirement-analysis/contracts.js";
 
 export const TestTechniqueSchema = z.enum([
   "scenario",
@@ -288,7 +289,7 @@ export type TestDesignPlan = z.infer<typeof TestDesignPlanSchema>;
 
 export const BaselineAcceptedItemSchema = z.object({
   section: z.enum([
-    "summary", "requirements", "actors", "business_rules", "flows",
+    "summary", "features", "requirements", "actors", "business_rules", "flows",
     "states", "constraints", "exceptions", "open_questions",
   ]),
   item: z.object({
@@ -302,11 +303,29 @@ export const BaselineAcceptedItemSchema = z.object({
     decision: z.string().default(""),
     decisionBy: z.string().default(""),
     prdRevision: z.string().default(""),
+    decisionRequired: z.boolean().optional(),
+    verificationPlan: z.string().optional(),
   }).passthrough(),
 }).strict();
 
 export const BaselineSnapshotSchema = z.object({
   accepted: z.array(BaselineAcceptedItemSchema),
+  contracts: z.array(RequirementContractAssetSchema).optional(),
+  reportMarkdown: z.string().optional(),
+  knowledgeEvidence: z.array(z.unknown()).optional(),
+  problemList: z.array(z.object({
+    id: z.string().min(1),
+    issueType: z.enum(["missing", "ambiguity", "conflict"]),
+    description: z.string(),
+    disposition: z.enum(["accepted", "rejected", "merged", "clarify"]),
+    mergeInto: z.string(),
+    decision: z.string(),
+    decisionBy: z.string(),
+    prdRevision: z.string(),
+    verificationPlan: z.string().optional(),
+    sourceRefs: z.array(z.string()),
+    knowledgeRefs: z.array(z.string()).optional(),
+  }).strict()).optional(),
   reviews: z.array(z.unknown()),
   sourceRefs: z.array(z.object({
     id: z.string().min(1),
@@ -479,6 +498,7 @@ export interface TestModelRecord {
   createdAt: string;
   approvedBy: string;
   approvedAt: string | null;
+  contentSha256: string;
 }
 
 export interface ApprovedTestModelVersionRecord {

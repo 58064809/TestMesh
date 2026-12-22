@@ -1,0 +1,316 @@
+{
+  "source": {
+    "path": "tests/fixtures/equipcare-public-prd-holdout.md",
+    "sha256": "72d0860a3d229914b4288ddf5f06e12d7253358887bc05b27c9396af25bc1b7a",
+    "paragraphCount": 72
+  },
+  "benchmark": {
+    "name": "EquipCare 公开 PRD 跨业务留出审查集",
+    "version": "1.0.0-candidate-frozen-2026-11-23",
+    "status": "pending-human-approval",
+    "limitations": [
+      "原文来自公开仓库 Leterhong/EquipCare，固定提交 cba58fd0022d80a3f43436bbecb39b543c739984，SHA-256 为 72d0860a3d229914b4288ddf5f06e12d7253358887bc05b27c9396af25bc1b7a。",
+      "候选金标在任何 TestMesh 或直喂模型运行前由工程侧独立审阅并冻结，但尚未经设备运维领域产品、研发和测试共同批准。",
+      "本次只提供 PRD；文档引用但未提供的状态机、接口和架构文档可能回答部分问题，因此相关项应视为待核对，而不是确认缺陷。",
+      "公开 PRD 可能由 AI 辅助生成，本留出集只能证明跨业务迁移表现，不能替代企业真实项目盲测。"
+    ]
+  },
+  "configuration": {
+    "repeatCount": 1,
+    "maxTokens": 6000,
+    "reasoningEffort": "low",
+    "sameModelAndOutputBudget": false,
+    "skipDirect": true,
+    "reviewMode": "focused"
+  },
+  "directRuns": [],
+  "testmeshRuns": [
+    {
+      "run": 1,
+      "evaluation": {
+        "expectedCount": 12,
+        "reportedCount": 7,
+        "detectedIds": [
+          "EC-SLA-ZERO-DENOMINATOR"
+        ],
+        "missedIds": [
+          "EC-CONFLICT-NUMBER-RANGE",
+          "EC-STATE-OVERDUE-EXIT",
+          "EC-STATE-CANCEL-SOURCES",
+          "EC-RULE-MEDIUM-ANOMALY",
+          "EC-RULE-MERGE-TARGET",
+          "EC-RULE-CANCEL-EQUIPMENT-STATE",
+          "EC-DATA-REJECT-COUNT",
+          "EC-SLA-WARN-PERCENT",
+          "EC-HEALTH-WINDOW-SCOPE",
+          "EC-PERMISSION-EQUIP-ADMIN-SCOPE",
+          "EC-NFR-MEASUREMENT"
+        ],
+        "knownFalsePositiveIds": [
+          "EC-FP-NOTIFICATION-RECOVERY"
+        ],
+        "unjudgedFindingIds": [
+          "CONTRACT_QUALITY-001-F-001",
+          "CONTRACT_QUALITY-002-F-002",
+          "CONTRACT_QUALITY-003-F-003",
+          "CONTRACT_QUALITY-005-F-005",
+          "CONTRACT_QUALITY-007-F-007"
+        ],
+        "unjudgedCount": 5,
+        "recall": 0.08333333333333333,
+        "classificationAccuracy": 1,
+        "evidenceValidity": 1,
+        "knownFalsePositiveRate": 0.2
+      },
+      "usage": {
+        "inputTokens": 7581,
+        "outputTokens": 1927,
+        "totalTokens": 9508
+      },
+      "latencyMs": 26659,
+      "evidenceWarnings": [],
+      "loadedRuleIds": [
+        "CHK-LANG-001",
+        "CHK-NFR-001",
+        "CHK-STATE-001",
+        "CHK-CONTRACT-001",
+        "CHK-CONTRACT-002",
+        "CHK-CONTINUE-001",
+        "CHK-ACTOR-001",
+        "CHK-FAILURE-001",
+        "CHK-IDEMPOTENCY-001",
+        "CHK-STATE-EXIT-001",
+        "CHK-AUDIT-001",
+        "CHK-VAGUE-001",
+        "CHK-CONFLICT-001",
+        "CHK-TIMING-001",
+        "CHK-INPUT-001",
+        "CHK-DECISION-COVERAGE-001",
+        "CHK-RELATION-CARDINALITY-001",
+        "CHK-METRIC-FORMULA-001",
+        "CHK-FIELD-REUSE-001",
+        "CHK-DATA-SCOPE-001"
+      ],
+      "focusedGroups": [
+        {
+          "name": "contract_quality",
+          "ruleIds": [
+            "CHK-LANG-001",
+            "CHK-NFR-001",
+            "CHK-CONTRACT-002",
+            "CHK-VAGUE-001",
+            "CHK-TIMING-001",
+            "CHK-INPUT-001",
+            "CHK-METRIC-FORMULA-001"
+          ],
+          "evidenceSourceIds": [
+            "SRC-027",
+            "SRC-026",
+            "SRC-028",
+            "SRC-025",
+            "SRC-024",
+            "SRC-037",
+            "SRC-036",
+            "SRC-038",
+            "SRC-043",
+            "SRC-042",
+            "SRC-044",
+            "SRC-045",
+            "SRC-046",
+            "SRC-060",
+            "SRC-059",
+            "SRC-061",
+            "SRC-033",
+            "SRC-032",
+            "SRC-034",
+            "SRC-011",
+            "SRC-010",
+            "SRC-012",
+            "SRC-041",
+            "SRC-040",
+            "SRC-057",
+            "SRC-056",
+            "SRC-058",
+            "SRC-055"
+          ],
+          "usage": {
+            "inputTokens": 7581,
+            "outputTokens": 1927,
+            "totalTokens": 9508
+          },
+          "evidenceWarnings": [],
+          "findings": [
+            {
+              "id": "F-001",
+              "classification": "review_question",
+              "issue_type": "ambiguity",
+              "description": "触发：NUMBER 巡检项输入达到 min_value/max_value 边界或超过 decimal(12,3) 精度；未定义/歧义：精度不足时如何舍入或拒绝，以及舍入与闭区间校验的先后顺序未定义；影响：边界值可能被判为正常或异常，导致不同实现产生不同异常记录；需确认：输入精度、舍入模式、校验顺序及 min/max 精度规则。",
+              "origin": "inferred",
+              "source_refs": [
+                "SRC-027"
+              ],
+              "confidence": 0.98
+            },
+            {
+              "id": "F-002",
+              "classification": "conditional_risk",
+              "issue_type": "missing",
+              "description": "触发：列表接口返回分页结果或候选集合时；未定义/歧义：total、数组长度、limit、唯一 ID、排序和必填字段的交叉不变量，以及响应不一致时剔除、重排、重试还是失败；影响：分页、重复推荐和前端展示可能出现遗漏、重复或状态误导；需确认：各列表响应契约及不变量失败处理。",
+              "origin": "inferred",
+              "source_refs": [
+                "SRC-060",
+                "SRC-025",
+                "SRC-037",
+                "SRC-043"
+              ],
+              "confidence": 0.9
+            },
+            {
+              "id": "F-003",
+              "classification": "review_question",
+              "issue_type": "ambiguity",
+              "description": "触发：并发出库失败时返回“库存不足，当前可用 X”；未定义/歧义：“友好提示”没有可观察内容标准、错误码或验收判定；影响：不同客户端可能展示不一致信息，用户无法确定可用量和后续操作；需确认：提示必须包含的字段及可测验收标准。",
+              "origin": "inferred",
+              "source_refs": [
+                "SRC-045"
+              ],
+              "confidence": 0.99
+            },
+            {
+              "id": "F-004",
+              "classification": "conditional_risk",
+              "issue_type": "missing",
+              "description": "触发：健康分异步重算、通知失败补偿重试或审计异步写入；未定义/歧义：没有完成时限、超时判定、升级提醒或超时后的状态出口；影响：页面刷新、消息送达和审计完整性无法形成可验收的时序闭环；需确认：各异步阶段分别适用的时限、失败终态和用户可见行为。",
+              "origin": "inferred",
+              "source_refs": [
+                "SRC-033",
+                "SRC-041",
+                "SRC-057"
+              ],
+              "confidence": 0.96
+            },
+            {
+              "id": "F-005",
+              "classification": "review_question",
+              "issue_type": "missing",
+              "description": "触发：创建或发布巡检模板时填写 min_value、max_value、normal_value、enum_options、abnormal_level 和 auto_work_order；未定义/歧义：字段必填性、空值、非法格式及字段间约束未完整规定；影响：同一模板可能在不同实现中被接受、拒绝或产生不同异常判定；需确认：每个配置字段的输入契约和非法输入处理。",
+              "origin": "inferred",
+              "source_refs": [
+                "SRC-027"
+              ],
+              "confidence": 0.95
+            },
+            {
+              "id": "F-006",
+              "classification": "review_question",
+              "issue_type": "missing",
+              "description": "触发：计算巡检漏检率和 SLA 达成率报表；未定义/歧义：分子分母的去重对象、时间窗口、状态过滤、跨周期任务/工单及零分母返回值未定义；影响：同一数据集可能得到不同达成率，报表无法稳定验收；需确认：两项指标的公式、时间归属、过滤条件和空集合语义。",
+              "origin": "inferred",
+              "source_refs": [
+                "SRC-011",
+                "SRC-041"
+              ],
+              "confidence": 0.97
+            },
+            {
+              "id": "F-007",
+              "classification": "review_question",
+              "issue_type": "missing",
+              "description": "触发：每日计算设备健康分并以低于 60 分进入高危清单；未定义/歧义：健康分的组成、权重、数据时间点、迟到数据处理及无历史数据时的分值未定义；影响：同一设备可能被不同实现判定为高危或非高危，预警结果不可复现；需确认：健康分公式、数据归属、零数据和迟到数据规则。",
+              "origin": "inferred",
+              "source_refs": [
+                "SRC-011"
+              ],
+              "confidence": 0.98
+            }
+          ]
+        }
+      ],
+      "findings": [
+        {
+          "id": "CONTRACT_QUALITY-001-F-001",
+          "classification": "review_question",
+          "issue_type": "ambiguity",
+          "description": "触发：NUMBER 巡检项输入达到 min_value/max_value 边界或超过 decimal(12,3) 精度；未定义/歧义：精度不足时如何舍入或拒绝，以及舍入与闭区间校验的先后顺序未定义；影响：边界值可能被判为正常或异常，导致不同实现产生不同异常记录；需确认：输入精度、舍入模式、校验顺序及 min/max 精度规则。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-027"
+          ],
+          "confidence": 0.98
+        },
+        {
+          "id": "CONTRACT_QUALITY-002-F-002",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：列表接口返回分页结果或候选集合时；未定义/歧义：total、数组长度、limit、唯一 ID、排序和必填字段的交叉不变量，以及响应不一致时剔除、重排、重试还是失败；影响：分页、重复推荐和前端展示可能出现遗漏、重复或状态误导；需确认：各列表响应契约及不变量失败处理。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-060",
+            "SRC-025",
+            "SRC-037",
+            "SRC-043"
+          ],
+          "confidence": 0.9
+        },
+        {
+          "id": "CONTRACT_QUALITY-003-F-003",
+          "classification": "review_question",
+          "issue_type": "ambiguity",
+          "description": "触发：并发出库失败时返回“库存不足，当前可用 X”；未定义/歧义：“友好提示”没有可观察内容标准、错误码或验收判定；影响：不同客户端可能展示不一致信息，用户无法确定可用量和后续操作；需确认：提示必须包含的字段及可测验收标准。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-045"
+          ],
+          "confidence": 0.99
+        },
+        {
+          "id": "CONTRACT_QUALITY-004-F-004",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：健康分异步重算、通知失败补偿重试或审计异步写入；未定义/歧义：没有完成时限、超时判定、升级提醒或超时后的状态出口；影响：页面刷新、消息送达和审计完整性无法形成可验收的时序闭环；需确认：各异步阶段分别适用的时限、失败终态和用户可见行为。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-033",
+            "SRC-041",
+            "SRC-057"
+          ],
+          "confidence": 0.96
+        },
+        {
+          "id": "CONTRACT_QUALITY-005-F-005",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：创建或发布巡检模板时填写 min_value、max_value、normal_value、enum_options、abnormal_level 和 auto_work_order；未定义/歧义：字段必填性、空值、非法格式及字段间约束未完整规定；影响：同一模板可能在不同实现中被接受、拒绝或产生不同异常判定；需确认：每个配置字段的输入契约和非法输入处理。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-027"
+          ],
+          "confidence": 0.95
+        },
+        {
+          "id": "CONTRACT_QUALITY-006-F-006",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：计算巡检漏检率和 SLA 达成率报表；未定义/歧义：分子分母的去重对象、时间窗口、状态过滤、跨周期任务/工单及零分母返回值未定义；影响：同一数据集可能得到不同达成率，报表无法稳定验收；需确认：两项指标的公式、时间归属、过滤条件和空集合语义。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-011",
+            "SRC-041"
+          ],
+          "confidence": 0.97
+        },
+        {
+          "id": "CONTRACT_QUALITY-007-F-007",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：每日计算设备健康分并以低于 60 分进入高危清单；未定义/歧义：健康分的组成、权重、数据时间点、迟到数据处理及无历史数据时的分值未定义；影响：同一设备可能被不同实现判定为高危或非高危，预警结果不可复现；需确认：健康分公式、数据归属、零数据和迟到数据规则。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-011"
+          ],
+          "confidence": 0.98
+        }
+      ]
+    }
+  ]
+}

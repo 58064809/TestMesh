@@ -29,7 +29,6 @@ import {
   Typography,
 } from "antd";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import ProjectConfig from "./ProjectConfig";
 import type {
   ApprovedTestCaseVersionOption,
   ApprovedTestModelVersion,
@@ -119,7 +118,7 @@ async function json<T>(response: Response): Promise<T> {
   return body;
 }
 
-export default function QualityManagement() {
+export default function QualityManagement({ onOpenProjectSettings }: { onOpenProjectSettings?: () => void } = {}) {
   const { message } = AntdApp.useApp();
   const [projects, setProjects] = useState<ProjectRecord[]>([]);
   const [projectId, setProjectId] = useState("");
@@ -898,6 +897,11 @@ export default function QualityManagement() {
         icon={<ProjectOutlined />}
         message="项目质量管理"
         description="以质量计划为中心，统一质量目标、风险、需求基线、Approved TestCase、执行证据、发布准入和持续改进；Testing for AI 同样进入该体系。"
+        action={onOpenProjectSettings ? (
+          <Button size="small" onClick={onOpenProjectSettings}>
+            项目与环境设置
+          </Button>
+        ) : undefined}
       />
       {error && (
         <Alert
@@ -910,7 +914,6 @@ export default function QualityManagement() {
       )}
       <Tabs
         items={[
-          { key: "config", label: "项目与环境", children: <ProjectConfig /> },
           { key: "plan", label: "质量计划", children: planTab },
           { key: "metrics", label: "资产与指标", children: metricTab },
           { key: "gate", label: "发布准入", children: gateTab },

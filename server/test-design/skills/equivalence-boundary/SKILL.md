@@ -1,6 +1,9 @@
 ---
 name: equivalence-boundary
 description: 对明确输入域应用等价类和边界值分析，并为 fast-check 保留约束。
+metadata:
+  version: "1.0.0"
+  author: TestMesh
 ---
 
 # 等价类与边界值

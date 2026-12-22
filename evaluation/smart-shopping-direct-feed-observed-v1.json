@@ -1,0 +1,25 @@
+{
+  "name": "用户提供的原文直喂模型观察基线",
+  "version": "1.0.0-observed",
+  "provenance": "C:/Users/Administrator/.codex/attachments/6632965a-53b2-45d4-a6c1-fb8ab1808190/已粘贴的文本.txt",
+  "limitations": [
+    "这是一次已观察输出的结构化转录，不是重复调用模型得到的统计结论。",
+    "条目仍需随候选金标一起完成人工裁决。",
+    "直喂输出没有 TestMesh source_refs，因此不能证明工程化证据追溯质量。"
+  ],
+  "findings": [
+    { "id": "DIRECT-01", "classification": "review_question", "issue_type": "ambiguity", "origin": "inferred", "description": "超过、低于等严格价格边界表达没有定义，可能违反价格硬约束。", "source_refs": [], "confidence": 0.9 },
+    { "id": "DIRECT-02", "classification": "review_question", "issue_type": "ambiguity", "origin": "inferred", "description": "轻量和轻一点等同义表达是否统一映射为 85g 不明确。", "source_refs": [], "confidence": 0.85 },
+    { "id": "DIRECT-03", "classification": "review_question", "issue_type": "missing", "origin": "inferred", "description": "澄清期间修改其他条件时的上下文处理未定义。", "source_refs": [], "confidence": 0.95 },
+    { "id": "DIRECT-04", "classification": "conditional_risk", "issue_type": "missing", "origin": "inferred", "description": "查询中取消或连续输入时，迟到的旧结果可能覆盖最新状态，处理规则缺失。", "source_refs": [], "confidence": 0.95 },
+    { "id": "DIRECT-05", "classification": "review_question", "issue_type": "ambiguity", "origin": "inferred", "description": "全部候选违反硬约束时应进入 FAILED 还是 NO_RESULT 不明确。", "source_refs": [], "confidence": 0.95 },
+    { "id": "DIRECT-06", "classification": "review_question", "issue_type": "missing", "origin": "inferred", "description": "用户追问还有吗时，重复商品去重和翻页规则未定义。", "source_refs": [], "confidence": 0.95 },
+    { "id": "DIRECT-07", "classification": "review_question", "issue_type": "missing", "origin": "inferred", "description": "商品响应 total 与 products 数量、重复ID和排序不一致时的处理策略未定义。", "source_refs": [], "confidence": 0.95 },
+    { "id": "DIRECT-08", "classification": "explicit_open_issue", "issue_type": "missing", "origin": "explicit", "description": "规范颜色目录来源和颜色字典维护方式待确认。", "source_refs": [], "confidence": 0.99 },
+    { "id": "DIRECT-09", "classification": "explicit_open_issue", "issue_type": "missing", "origin": "explicit", "description": "会话过期时间和过期后的上下文恢复行为待确认。", "source_refs": [], "confidence": 0.99 },
+    { "id": "DIRECT-10", "classification": "explicit_open_issue", "issue_type": "missing", "origin": "explicit", "description": "商品服务错误码映射和可重试类型待确认。", "source_refs": [], "confidence": 0.99 },
+    { "id": "DIRECT-11", "classification": "explicit_open_issue", "issue_type": "missing", "origin": "explicit", "description": "商品卡片点击目的地和库存展示方式待确认。", "source_refs": [], "confidence": 0.99 },
+    { "id": "DIRECT-12", "classification": "explicit_open_issue", "issue_type": "missing", "origin": "explicit", "description": "价格小数录入方式和解释文案待确认。", "source_refs": [], "confidence": 0.99 },
+    { "id": "DIRECT-13", "classification": "explicit_open_issue", "issue_type": "missing", "origin": "explicit", "description": "性能 SLA、响应时间和负载目标尚未制定。", "source_refs": [], "confidence": 0.99 }
+  ]
+}

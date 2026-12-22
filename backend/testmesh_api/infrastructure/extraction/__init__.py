@@ -1,1 +1,0 @@
-"""Response extraction adapters."""

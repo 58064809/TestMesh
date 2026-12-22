@@ -54,6 +54,13 @@ export interface AnalysisItem {
   origin: AnalysisOrigin;
   source_refs: string[];
   confidence: number;
+  title?: string;
+  knowledge_refs?: string[];
+  requirement_refs?: string[];
+  transition?: { entity: string; from: string | null; event: string | null; guard: string | null; to: string | null; effect: string | null; kind: "transition" | "forbidden" | "state_only"; domain?: "business" | "client_display" | "session" };
+  rule_details?: { entity: string | null; precondition: string | null; trigger: string | null; effect: string | null; failure: string | null; invariants: string[]; external_dependency: string | null };
+  flow_details?: { entity: string | null; trigger: string | null; preconditions: string[]; steps: string[]; branches: string[]; termination: string | null };
+  runtime_contract?: { kind: "output_field" | "tool_invocation" | "tool_prohibition" | "trusted_context"; name: string; type: string | null; required: boolean | null; allowedValues: string[]; trigger: string | null; preconditions: string[]; inputAuthority: string | null; resultRule: string | null } | null;
 }
 
 export interface AnalysisSource extends AnalysisItem {
@@ -62,14 +69,59 @@ export interface AnalysisSource extends AnalysisItem {
   locator_type: LocatorType;
   locator: string;
   excerpt: string;
+  authority?: ProjectKnowledgeAuthority & { documentId: string };
 }
+
+export type DecisionCategory = "missing" | "ambiguity" | "conflict" | "conditional_risk" | "rag_conflict" | "technical_design";
 
 export interface AnalysisOpenQuestion extends AnalysisItem {
   issue_type: AnalysisIssueType;
+  category?: DecisionCategory;
+  severity?: "P0" | "P1" | "P2";
+  responsibility?: "product" | "business_policy" | "engineering" | "quality" | "unknown";
+  trigger_scenario?: string;
+  problem_detail?: string;
+  business_impact?: string;
+  clarification_question?: string;
+  recommendation?: string;
+  verification_note?: string;
+}
+
+export interface AnalysisFeature extends AnalysisItem {
+  name: string;
+  module: string;
+  actor_refs: string[];
+  requirement_refs: string[];
 }
 
 export interface RequirementAnalysis {
+  schema_version?: "requirement-analysis/v5";
+  report_markdown?: string;
+  executive_summary?: {
+    scope: string;
+    readiness: "ready" | "needs_clarification" | "high_risk";
+    key_takeaways: string[];
+    source_refs: string[];
+  };
+  knowledge_evidence?: Array<{
+    ref?: string;
+    rank?: number;
+    pool?: "regular" | "historical_defect";
+    text?: string;
+    contentHash?: string;
+    pageNumbers?: number[];
+    docItems?: string[];
+    chunkId: string;
+    documentId: string;
+    filename: string;
+    score: number;
+    textPreview: string;
+    headings: string[];
+  }>;
+  contracts?: Array<{ sourceFileId: string; filename: string; sha256: string; format: "openapi" | "tool_registry" | "json_schema" | "prompt_example";
+    entries: Array<{ kind: "operation" | "schema" | "field" | "tool" | "output_example" | "review_signal"; name: string; pointer: string; value: unknown }> }>;
   summary: AnalysisItem | null;
+  features: AnalysisFeature[];
   requirements: Array<AnalysisItem & { acceptance_criteria: string[] }>;
   actors: AnalysisItem[];
   business_rules: AnalysisItem[];
@@ -96,6 +148,7 @@ export interface AnalysisReviewRecord {
   decision: string;
   decisionBy: string;
   prdRevision: string;
+  verificationPlan?: string;
   createdAt: string;
 }
 
@@ -120,6 +173,20 @@ export interface RequirementBaselineRecord {
   prdSha256: string;
   approvedBy: string;
   approvedAt: string;
+}
+
+export interface BaselineProblemListEntry {
+  id: string;
+  issueType: AnalysisIssueType;
+  description: string;
+  disposition: AnalysisReviewStatus;
+  mergeInto: string;
+  decision: string;
+  decisionBy: string;
+  prdRevision: string;
+  verificationPlan?: string;
+  knowledgeRefs?: string[];
+  sourceRefs: string[];
 }
 
 export type TestTechnique = "scenario" | "equivalence_partition" | "boundary_value" | "decision_table" | "state_transition" | "combinatorial" | "property_based" | "ai_evaluation";
@@ -386,6 +453,7 @@ export interface TestModelRecord {
   createdAt: string;
   approvedBy: string;
   approvedAt: string | null;
+  contentSha256: string;
 }
 
 export interface ApprovedTestModelVersion {
@@ -430,13 +498,88 @@ export interface AnalysisResponse {
     scope: "attachment" | "knowledge";
     capability: LocatorType;
     capabilityNote: string;
+    origin?: {
+      provider: "manual_upload" | "feishu_mcp" | "project_knowledge";
+      mode: "live" | "simulated";
+      externalId?: string;
+      revision?: string;
+      sourceUrl?: string;
+      authority?: ProjectKnowledgeAuthority;
+    };
   }>;
+  runtimeEvidence?: RequirementRuntimeEvidence;
   observability?: {
     provider: "phoenix";
     projectName: string;
     traceId: string;
     traceUrl: string;
   };
+}
+
+export interface RequirementRuntimeEvidence {
+  runId?: string;
+  openReviewEnabled?: boolean;
+  openReviewNotes?: string[];
+  reviewProfile?: { domain: string; packVersion: string; repeats: number; mechanisms?: string[] };
+  materialRegistry?: Array<{ materialId: string; name: string; role: string; authority: string; priority: number | null; version: string | null; effectiveStatus: string; sourceChannel: string; includedInPrimaryContext: boolean }>;
+  qualityAudit?: {
+    facts: Array<{ assetId: string; verdict: "entailed" | "contradicted" | "insufficient"; reason: string; contract: boolean; fieldVerdicts?: Record<string, "entailed" | "contradicted" | "insufficient"> }>;
+    coverage: Array<{ statementId: string; filename: string; locator: string; text: string; context?: string; verdict: "covered" | "partially_covered" | "uncovered" | "not_applicable"; reason: string; coveredBy: string[];
+      semanticAssessment?: { verdict: "covered" | "partially_covered" | "uncovered" | "not_applicable"; reason: string; coveredBy: string[] } }>;
+    atomicity?: Array<{ assetId: string; verdict: "atomic" | "compound" | "not_verifiable"; reason: string }>;
+    repairChecks?: Array<{ originalId: string; replacementIds: string[]; verdict: "equivalent" | "changed" | "insufficient"; reason: string }>;
+    consumability?: Array<{ assetId: string; status: "ready" | "blocked"; relatedAssetIds: string[]; reasons: string[] }>;
+    factConflicts?: Array<{ id: string; assetId: string | null; kind: "missing" | "partial" | "incorrect" | "mislinked"; statement: string; evidenceNumbers: number[] }>;
+    gates: Array<{ name: "citation" | "consistency" | "coverage" | "contract" | "atomicity" | "consumability" | "finding_verification"; status: "passed" | "blocked"; refs: string[] }>;
+  };
+  atomicRepairs?: Array<{ original: AnalysisItem; replacementIds: string[]; rejectionReason?: string }>;
+  factCoverage?: { segments: Array<{ number: number; filename: string; locator: string; assetIds: string[]; normative?: boolean }>; gaps: Array<{ statement: string; kind: "missing" | "partial" | "incorrect" | "mislinked"; assetId?: string | null; evidence: Array<{ number: number; filename: string; locator: string; excerpt: string }> }> };
+  analysisNotes?: Array<{ kind: "derived_rule" | "recommendation"; statement: string; rationale: string; status: "linked" | "needs_review"; audit?: { verdict: "entailed" | "contradicted" | "insufficient"; reason: string }; evidence: Array<{ number: number; filename: string; locator: string; excerpt: string }> }>;
+  findingVerificationFailures?: Array<{ candidateId: string; attempts: number; reason: string }>;
+  reviewChecklist?: { version?: string; entries: Array<{ rule_id: string; disposition: "closed" | "finding" | "not_applicable"; finding_ids: string[]; rationale: string; source_refs: string[]; ruleVersion?: string; matchedTerms?: string[] }> };
+  reviewFindings?: Array<{
+    title: string;
+    id?: string;
+    undefined_behavior?: string;
+    potential_impact?: string;
+    clarification_question?: string;
+    verification_status: "verified_candidate" | "explicit_open_issue" | "rejected_answered" | "needs_human_adjudication" | "technical_verification_failed";
+    counterevidence: string[];
+    verification_evidence?: string[];
+    evidence_refs: string[];
+    candidate_finding_ids?: string[];
+    assessment?: { classification: string; responsibility: string; evidence_status: string; existing_answer: string; answer_quote?: string; knowledge_refs: string[] };
+  }>;
+  sourceMode: "manual_upload" | "feishu_mcp_simulated" | "feishu_mcp_live";
+  project?: { id: string; name: string; boundKnowledgeDocuments: number };
+  promptPackageSha256: string;
+  promptVersion: string;
+  outputSchema?: string;
+  responseSchemaSha256?: string;
+  evidenceIndexSha256?: string;
+  workflowSha256?: string;
+  reasoningEffort?: Record<string, string>;
+  filteredAnswered?: Array<{ title: string; reason: string; answerQuote: string; sourceRefs: string[] }>;
+  multimodal?: {
+    attachedImagesCount: number;
+    imageEvidenceNumbers: number[];
+    citedImageEvidence: number[];
+    attachedImages?: Array<{ sourceFileId: string; pageNumber?: number; sha256: string; evidenceNumbers: number[] }>;
+  };
+  stageTimings?: { stage1Ms: number; stage2Ms: number; stage3Ms: number };
+  validationWarnings?: string[];
+  extractionCoverage?: { initialRequirements: number; recoveredIds: string[] };
+  rules: Array<{ id: string; version: string; severity: "hard" | "guidance"; sha256?: string; title?: string; content?: string; source?: string; appliesTo?: string[] }>;
+  selectedSkills: Array<{ id: string; version: string; reason: string; description?: string; sha256?: string; content?: string }>;
+  inputAssets?: Array<{ sourceFileId: string; filename: string; mimeType: string; scope: "attachment" | "knowledge"; byteSize: number; sha256: string; provider: "manual_upload" | "feishu_mcp" | "project_knowledge"; mode: "live" | "simulated"; revision?: string; externalId?: string; materialRole?: string; materialPriority?: number }>;
+  llm?: { model: string; callCount: number; inputTokens: number; outputTokens: number; totalTokens: number; durationMs: number };
+  skillEvidence?: Array<{ skillId: string; mounted: boolean; loaded: boolean; loadCallIds: string[]; modelInput?: { catalogMetadata: boolean; instructionBody: boolean }; applicationEvidence: "recorded" | "not_recorded"; note: string }>;
+  ruleEvaluations?: Array<{ ruleId: string; compiled: boolean; evaluation: "passed" | "blocked" | "not_observed"; evidence: string }>;
+  workflow?: Array<{ node: string; label: string; status: "completed" | "skipped" | "failed" | "waiting_review"; startedAt: string; completedAt?: string; durationMs?: number; detail: string }>;
+  availableTools: string[];
+  toolExecutions: Array<{ name: string; callId: string; status: "success" | "error"; arguments: string; outputPreview: string; durationMs?: number }>;
+  knowledgeEvidence: NonNullable<RequirementAnalysis["knowledge_evidence"]>;
+  rag?: { enabled: boolean; retrievalAttempted: boolean; reason: string; state?: "not_configured" | "configured_not_retrieved" | "retrieved_no_result" | "retrieved_result" | "cited"; queries?: Array<{ query: string; candidateCount: number; returnedChunkIds: string[] }>; returnedToAgentChunkIds?: string[]; citedChunkIds?: string[] };
 }
 
 export interface TraceRequirement {
@@ -503,6 +646,86 @@ export interface ProjectEnvironmentRecord {
   updatedAt: string;
 }
 
+export type ProjectKnowledgeSyncConfig = { system: string; sourceUrl: string; scope: string };
+export type ProjectKnowledgeAuthority = { documentKey: string; revision: string; effectiveFrom: string; effectiveUntil: string | null; scope: string; approvedBy: string; approvedAt: string };
+export type ReasoningEffort = "low" | "medium" | "high";
+export type ProjectModelOverride = {
+  enabled: boolean;
+  defaultModel?: string;
+  stage1ReasoningEffort?: ReasoningEffort;
+  stage2ReasoningEffort?: ReasoningEffort;
+};
+export type UserRole = "admin" | "product_owner" | "tester" | "approver" | "viewer";
+export type UserStatus = "active" | "pending" | "disabled";
+export type ProjectMemberRole = "owner" | "product_owner" | "tester" | "approver" | "viewer";
+
+export interface SystemSettingsRecord {
+  registrationEnabled: boolean;
+  registrationApprovalRequired: boolean;
+  defaultNewUserRole: "product_owner" | "tester" | "approver" | "viewer";
+  defaultModel: string;
+  stage1ReasoningEffort: ReasoningEffort;
+  stage2ReasoningEffort: ReasoningEffort;
+  maxUploadFiles: number;
+  maxUploadFileMb: number;
+  updatedBy: string;
+  updatedAt: string | null;
+}
+
+export interface SystemRuntimeInfo {
+  openaiConfigured: boolean;
+  openaiBaseUrl: string;
+  geminiConfigured?: boolean;
+  geminiBaseUrl?: string;
+  doclingServeUrl: string;
+  qdrantUrl: string;
+  phoenixEnabled: boolean;
+  phoenixEndpoint: string;
+  businessSchema: string;
+  nodeVersion: string;
+}
+
+export interface AccessUserSummary {
+  id: string;
+  username: string;
+  displayName: string;
+  email: string;
+  role: UserRole;
+  status: UserStatus;
+  active: boolean;
+  projectCount: number;
+  createdAt?: string;
+  lastLoginAt?: string | null;
+}
+
+export interface ProjectMemberRecord {
+  projectId: string;
+  userId: string;
+  username: string;
+  displayName: string;
+  email: string;
+  globalRole: UserRole;
+  userStatus: UserStatus;
+  role: ProjectMemberRole;
+  addedBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AuditEventRecord {
+  sequence: number;
+  id: string;
+  userId: string | null;
+  username: string;
+  displayName: string;
+  action: string;
+  resourceType: string;
+  resourceId: string;
+  outcome: "allowed" | "denied" | "conflict";
+  details: Record<string, unknown>;
+  createdAt: string;
+}
+
 export interface ProjectRecord {
   id: string;
   name: string;
@@ -512,6 +735,9 @@ export interface ProjectRecord {
   defaultApiEnvironmentId: string;
   defaultUiEnvironmentId: string;
   uiRepositoryPath: string;
+  knowledgeSyncConfig?: ProjectKnowledgeSyncConfig | null;
+  modelOverride?: ProjectModelOverride | null;
+  currentUserRole?: "admin" | ProjectMemberRole;
   environments: ProjectEnvironmentRecord[];
   createdAt: string;
   updatedAt: string;
@@ -745,7 +971,13 @@ export interface UiTestRunRecord {
   artifacts: UiTestArtifactRecord[];
 }
 
-export type FailureRunKind = "api_schema" | "api_scenario" | "fastapi_yaml" | "ui";
+export type FailureRunKind =
+  | "api_schema"
+  | "api_scenario"
+  | "fastapi_yaml"
+  | "ui"
+  | "api_v2_scenario"
+  | "api_v2_contract";
 
 export interface FailureRunOption {
   kind: FailureRunKind;

@@ -42,6 +42,7 @@ describe("project configuration boundary", () => {
 
   it("only accepts explicit mature-RAG document roles with an operator", () => {
     expect(ProjectKnowledgeBindingInputSchema.safeParse({ documentId: "doc-1", role: "openapi", boundBy: "路昭凡" }).success).toBe(true);
+    expect(ProjectKnowledgeBindingInputSchema.safeParse({ documentId: "doc-1", role: "historical_defect", boundBy: "路昭凡" }).success).toBe(true);
     expect(ProjectKnowledgeBindingInputSchema.safeParse({ documentId: "doc-1", role: "prompt", boundBy: "路昭凡" }).success).toBe(false);
     expect(ProjectKnowledgeBindingInputSchema.safeParse({ documentId: "doc-1", role: "agent_contract", boundBy: "" }).success).toBe(false);
   });

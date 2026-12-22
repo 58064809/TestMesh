@@ -1,0 +1,1530 @@
+{
+  "schemaVersion": "requirement-review-staged/v1",
+  "benchmark": {
+    "name": "智能导购 PRD V1.1 需求审查候选金标",
+    "version": "1.0.0-candidate",
+    "status": "pending-human-approval"
+  },
+  "stages": {
+    "planning": {
+      "relationCount": 18,
+      "scenarioCount": 10,
+      "warnings": [],
+      "usage": {
+        "inputTokens": 34667,
+        "outputTokens": 6806,
+        "totalTokens": 41473
+      }
+    },
+    "review": {
+      "candidateCount": 17,
+      "evidenceWarnings": [],
+      "usage": {
+        "inputTokens": 46585,
+        "outputTokens": 2033,
+        "totalTokens": 48618
+      }
+    },
+    "verification": {
+      "findingCount": 16,
+      "rejectedCount": 0,
+      "usage": {
+        "inputTokens": 37210,
+        "outputTokens": 9261,
+        "totalTokens": 46471
+      }
+    }
+  },
+  "directEvaluation": {
+    "expectedCount": 13,
+    "reportedCount": 13,
+    "detectedIds": [
+      "SS-EXPLICIT-SESSION-EXPIRY",
+      "SS-EXPLICIT-ERROR-CODE",
+      "SS-REVIEW-STRICT-PRICE",
+      "SS-REVIEW-LIGHT-SYNONYMS",
+      "SS-REVIEW-CLARIFICATION-UPDATE",
+      "SS-CONDITIONAL-LATE-RESPONSE",
+      "SS-REVIEW-MORE-RESULTS",
+      "SS-REVIEW-INVALID-CANDIDATES",
+      "SS-REVIEW-RESPONSE-CONSISTENCY",
+      "SS-EXPLICIT-COLOR-CATALOG",
+      "SS-EXPLICIT-CARD-INTERACTION",
+      "SS-EXPLICIT-PRICE-UI",
+      "SS-EXPLICIT-PERFORMANCE-SLA"
+    ],
+    "missedIds": [],
+    "knownFalsePositiveIds": [],
+    "unjudgedFindingIds": [],
+    "unjudgedCount": 0,
+    "recall": 1,
+    "classificationAccuracy": 1,
+    "evidenceValidity": 0.7692307692307693,
+    "knownFalsePositiveRate": 0
+  },
+  "reviewedEvaluation": {
+    "expectedCount": 13,
+    "reportedCount": 16,
+    "detectedIds": [
+      "SS-EXPLICIT-SESSION-EXPIRY",
+      "SS-EXPLICIT-ERROR-CODE",
+      "SS-CONDITIONAL-LATE-RESPONSE",
+      "SS-REVIEW-MORE-RESULTS",
+      "SS-REVIEW-INVALID-CANDIDATES",
+      "SS-REVIEW-RESPONSE-CONSISTENCY",
+      "SS-EXPLICIT-COLOR-CATALOG",
+      "SS-EXPLICIT-CARD-INTERACTION",
+      "SS-EXPLICIT-PRICE-UI"
+    ],
+    "missedIds": [
+      "SS-REVIEW-STRICT-PRICE",
+      "SS-REVIEW-LIGHT-SYNONYMS",
+      "SS-REVIEW-CLARIFICATION-UPDATE",
+      "SS-EXPLICIT-PERFORMANCE-SLA"
+    ],
+    "knownFalsePositiveIds": [],
+    "unjudgedFindingIds": [
+      "V1",
+      "V7",
+      "V10",
+      "V11",
+      "V14",
+      "V15",
+      "V16"
+    ],
+    "unjudgedCount": 7,
+    "recall": 0.6923076923076923,
+    "classificationAccuracy": 1,
+    "evidenceValidity": 1,
+    "knownFalsePositiveRate": 0
+  },
+  "gate": {
+    "passed": false,
+    "decision": "requires-human-adjudication",
+    "checks": {
+      "adjudicationComplete": false,
+      "recallNotWorse": false,
+      "classificationNotWorse": true,
+      "completeCandidateRecall": false,
+      "evidenceStrictlyBetter": true,
+      "knownFalsePositivesNotWorse": true,
+      "noKnownFalsePositive": true
+    },
+    "costs": {
+      "directTokens": 0,
+      "reviewedTokens": 136562,
+      "tokenRatio": null,
+      "directLatencyMs": 0,
+      "reviewedLatencyMs": 155633,
+      "latencyRatio": null
+    }
+  },
+  "usage": {
+    "inputTokens": 118462,
+    "outputTokens": 18100,
+    "totalTokens": 136562
+  },
+  "latencyMs": 155633,
+  "cost": {
+    "verifiedNewFindings": 0,
+    "tokensPerVerifiedNewFinding": null
+  },
+  "plan": {
+    "relations": [
+      {
+        "id": "REL-001",
+        "relation_type": "depends_on",
+        "from_asset_ids": [
+          "REQ-001"
+        ],
+        "to_asset_ids": [
+          "ACT-002",
+          "BR-005",
+          "FLOW-002"
+        ],
+        "rationale": "自然语言推荐及商品类别、品牌和颜色识别依赖会话服务的意图解析，以及羽毛球拍品类、品牌编码和规范颜色规则。",
+        "source_refs": [
+          "SRC-004",
+          "SRC-017",
+          "SRC-023",
+          "SRC-024"
+        ],
+        "confidence": 0.98
+      },
+      {
+        "id": "REL-002",
+        "relation_type": "depends_on",
+        "from_asset_ids": [
+          "REQ-002"
+        ],
+        "to_asset_ids": [
+          "ACT-002",
+          "BR-006",
+          "FLOW-003"
+        ],
+        "rationale": "多轮条件保留、修改、清除和重置依赖会话服务维护最后一份已确认有效上下文及待澄清内容。",
+        "source_refs": [
+          "SRC-005",
+          "SRC-006",
+          "SRC-017"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "REL-003",
+        "relation_type": "validated_by",
+        "from_asset_ids": [
+          "REQ-003"
+        ],
+        "to_asset_ids": [
+          "BR-001",
+          "BR-002",
+          "BR-004",
+          "BR-005",
+          "EXC-001",
+          "EXC-002",
+          "EXC-003",
+          "EXC-004"
+        ],
+        "rationale": "数量、价格、重量、品牌和颜色条件的范围、格式、规范值及冲突校验由对应业务规则和异常处理定义。",
+        "source_refs": [
+          "SRC-007",
+          "SRC-008",
+          "SRC-009",
+          "SRC-014",
+          "SRC-020",
+          "SRC-021",
+          "SRC-022",
+          "SRC-023",
+          "SRC-024"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "REL-004",
+        "relation_type": "depends_on",
+        "from_asset_ids": [
+          "REQ-004"
+        ],
+        "to_asset_ids": [
+          "ACT-003",
+          "CON-003",
+          "BR-006",
+          "BR-007",
+          "BR-008"
+        ],
+        "rationale": "有效条件下的商品查询依赖商品查询服务、完整接口结构、当前有效上下文合并、全部硬约束和在售有库存过滤排序规则。",
+        "source_refs": [
+          "SRC-005",
+          "SRC-006",
+          "SRC-010",
+          "SRC-011"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "REL-005",
+        "relation_type": "contract_affects",
+        "from_asset_ids": [
+          "CON-003"
+        ],
+        "to_asset_ids": [
+          "ACT-003",
+          "REQ-004"
+        ],
+        "rationale": "商品查询接口必须包含category、limit、filters和sort，且必须传递status、in_stock及全部已确认用户约束，直接约束查询服务调用契约。",
+        "source_refs": [
+          "SRC-010"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "REL-006",
+        "relation_type": "feeds",
+        "from_asset_ids": [
+          "ACT-004"
+        ],
+        "to_asset_ids": [
+          "ACT-003",
+          "REQ-005",
+          "REQ-006"
+        ],
+        "rationale": "商品目录提供当前价格、在售状态、库存、重量、品牌、颜色和推荐分，这些数据作为查询过滤排序、结果复核及卡片展示的输入。",
+        "source_refs": [
+          "SRC-019"
+        ],
+        "confidence": 0.98
+      },
+      {
+        "id": "REL-007",
+        "relation_type": "validated_by",
+        "from_asset_ids": [
+          "REQ-005"
+        ],
+        "to_asset_ids": [
+          "BR-007",
+          "BR-008",
+          "BR-010",
+          "CON-004",
+          "EXC-006",
+          "EXC-007"
+        ],
+        "rationale": "结果展示前必须复核硬约束和必要字段，按排序规则处理，并仅使用本次工具结果生成可核对推荐理由；违规或异常数据需剔除或进入失败处理。",
+        "source_refs": [
+          "SRC-011",
+          "SRC-012",
+          "SRC-014"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "REL-008",
+        "relation_type": "contract_affects",
+        "from_asset_ids": [
+          "REQ-006"
+        ],
+        "to_asset_ids": [
+          "ACT-005",
+          "CON-004"
+        ],
+        "rationale": "商品卡片字段、商品ID唯一性及同轮不重复展示直接约束客户端展示契约，并要求字段以本次响应为准、不可补造。",
+        "source_refs": [
+          "SRC-011",
+          "SRC-012",
+          "SRC-013"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "REL-009",
+        "relation_type": "mutually_exclusive",
+        "from_asset_ids": [
+          "STATE-006",
+          "STATE-008"
+        ],
+        "to_asset_ids": [
+          "REQ-007"
+        ],
+        "rationale": "正常查询无匹配对应NO_RESULT，工具失败或响应不可可靠解析对应FAILED；两类结果必须区分，不能将数据异常表述为无结果。",
+        "source_refs": [
+          "SRC-014",
+          "SRC-028",
+          "SRC-029"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "REL-010",
+        "relation_type": "state_affects",
+        "from_asset_ids": [
+          "FLOW-001"
+        ],
+        "to_asset_ids": [
+          "STATE-002",
+          "STATE-003",
+          "STATE-004",
+          "STATE-005",
+          "STATE-006",
+          "STATE-007",
+          "STATE-008"
+        ],
+        "rationale": "主流程依次覆盖解析校验、澄清、条件就绪、查询及成功、无结果或失败等状态迁移。",
+        "source_refs": [
+          "SRC-005",
+          "SRC-028",
+          "SRC-029"
+        ],
+        "confidence": 0.98
+      },
+      {
+        "id": "REL-011",
+        "relation_type": "state_affects",
+        "from_asset_ids": [
+          "FLOW-004",
+          "EXC-005"
+        ],
+        "to_asset_ids": [
+          "STATE-003",
+          "STATE-002"
+        ],
+        "rationale": "同轮或多轮硬条件冲突时进入澄清状态并保持原有效上下文；用户补充后重新进入校验，而不是直接查询。",
+        "source_refs": [
+          "SRC-005",
+          "SRC-006",
+          "SRC-027",
+          "SRC-029"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "REL-012",
+        "relation_type": "state_affects",
+        "from_asset_ids": [
+          "FLOW-005",
+          "BR-009",
+          "EXC-006",
+          "EXC-007",
+          "EXC-008"
+        ],
+        "to_asset_ids": [
+          "STATE-005",
+          "STATE-006",
+          "STATE-008"
+        ],
+        "rationale": "查询阶段允许按错误类型执行最多一次同参数重试；正常空集合进入NO_RESULT，重试失败或响应异常进入FAILED。",
+        "source_refs": [
+          "SRC-011",
+          "SRC-014",
+          "SRC-026",
+          "SRC-029"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "REL-013",
+        "relation_type": "state_affects",
+        "from_asset_ids": [
+          "FLOW-006"
+        ],
+        "to_asset_ids": [
+          "STATE-009",
+          "STATE-001"
+        ],
+        "rationale": "明确结束进入CANCELLED，重新开始清除上下文并回到IDLE；取消后新的推荐不得自动恢复已取消条件。",
+        "source_refs": [
+          "SRC-006",
+          "SRC-029"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "REL-014",
+        "relation_type": "contract_affects",
+        "from_asset_ids": [
+          "REQ-009"
+        ],
+        "to_asset_ids": [
+          "ACT-005",
+          "STATE-005",
+          "STATE-003"
+        ],
+        "rationale": "客户端必须按时间顺序展示消息，在澄清和条件更新时明确反馈，并在SEARCHING状态展示加载状态。",
+        "source_refs": [
+          "SRC-015",
+          "SRC-028"
+        ],
+        "confidence": 0.97
+      },
+      {
+        "id": "REL-015",
+        "relation_type": "contract_affects",
+        "from_asset_ids": [
+          "REQ-010"
+        ],
+        "to_asset_ids": [
+          "ACT-002",
+          "ACT-003",
+          "CON-006"
+        ],
+        "rationale": "会话ID、消息轮次和请求标识用于定位条件处理、查询请求和最终响应，同时服务端日志和用户可见信息不得泄露内部推理或敏感调用信息。",
+        "source_refs": [
+          "SRC-014",
+          "SRC-026",
+          "SRC-030"
+        ],
+        "confidence": 0.96
+      },
+      {
+        "id": "REL-016",
+        "relation_type": "overrides",
+        "from_asset_ids": [
+          "OQ-001"
+        ],
+        "to_asset_ids": [
+          "BR-003",
+          "BR-004",
+          "BR-008",
+          "BR-009",
+          "FLOW-003",
+          "FLOW-005",
+          "FLOW-006"
+        ],
+        "rationale": "评审稿明确规定新增的边界部分更新、排序并列、响应异常及取消后重新推荐等细化规则在评审完成前不得作为已批准上线依据，因此其生效状态受评审结论覆盖。",
+        "source_refs": [
+          "SRC-001",
+          "SRC-031"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "REL-017",
+        "relation_type": "depends_on",
+        "from_asset_ids": [
+          "BR-005",
+          "REQ-003"
+        ],
+        "to_asset_ids": [
+          "OQ-003"
+        ],
+        "rationale": "规范颜色精确匹配依赖颜色目录的维护来源和同步方式；该来源未确定，影响颜色规则的实施契约。",
+        "source_refs": [
+          "SRC-023",
+          "SRC-024",
+          "SRC-032"
+        ],
+        "confidence": 0.91
+      },
+      {
+        "id": "REL-018",
+        "relation_type": "depends_on",
+        "from_asset_ids": [
+          "BR-009",
+          "EXC-008"
+        ],
+        "to_asset_ids": [
+          "OQ-004"
+        ],
+        "rationale": "可重试、参数错误、鉴权失败和业务拒绝的处理依赖商品服务错误码到错误类别的映射，而该映射尚未确定。",
+        "source_refs": [
+          "SRC-026",
+          "SRC-032"
+        ],
+        "confidence": 0.98
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "SCN-001",
+        "method": "boundary",
+        "title": "数量默认值与合法边界",
+        "preconditions": [
+          "会话处于IDLE",
+          "用户明确提到羽毛球拍并分别测试未指定数量、数量1、数量5、数量0和数量6"
+        ],
+        "action": "提交自然语言推荐请求并观察条件解析、查询参数和澄清行为",
+        "subsequent_events": [
+          "系统完成数量校验",
+          "若条件有效则进入商品查询，否则等待用户补充"
+        ],
+        "expected_behavior": "未指定数量时使用3；数量1和5有效；数量0或6必须澄清且不得调用查询。",
+        "coverage_question": "“全部”或“尽可能多”等无法转为1至5的表达应如何统一呈现询问文案，原文只规定需澄清。",
+        "related_asset_ids": [
+          "BR-001",
+          "EXC-001",
+          "REQ-003"
+        ],
+        "source_refs": [
+          "SRC-014",
+          "SRC-020"
+        ],
+        "origin": "explicit"
+      },
+      {
+        "id": "SCN-002",
+        "method": "boundary",
+        "title": "价格边界、精度与闭区间",
+        "preconditions": [
+          "品类已明确为羽毛球拍",
+          "会话处于VALIDATING"
+        ],
+        "action": "依次提交0元、10000元、10000.005元、300至500元和500至300元的价格条件",
+        "subsequent_events": [
+          "系统按十进制标准化价格",
+          "校验区间关系",
+          "对有效条件查询或对无效条件澄清"
+        ],
+        "expected_behavior": "0.00和10000.00可作为包含边界；金额按十进制保留两位并四舍五入；闭区间两端可匹配；下限大于上限必须澄清且不查询；越界价格不查询。",
+        "coverage_question": "前端对第三位及之后小数的录入和解释文案尚未统一，实际交互应采用何种舍入提示？",
+        "related_asset_ids": [
+          "BR-002",
+          "EXC-002",
+          "CON-005"
+        ],
+        "source_refs": [
+          "SRC-014",
+          "SRC-021",
+          "SRC-030",
+          "SRC-032"
+        ],
+        "origin": "explicit"
+      },
+      {
+        "id": "SCN-003",
+        "method": "cross_rule",
+        "title": "多轮条件更新与清除的保留关系",
+        "preconditions": [
+          "已确认羽毛球拍、数量3、价格下限300元、品牌和红色",
+          "当前状态为SUCCEEDED"
+        ],
+        "action": "用户依次说“预算改成500元”“预算不限”“不考虑品牌了”",
+        "subsequent_events": [
+          "每轮从最后有效上下文合并",
+          "重新校验并携带剩余有效条件查询"
+        ],
+        "expected_behavior": "第一次保留下限300并将上限改为500；预算不限清除价格上下限；清除品牌不影响数量和颜色；查询不得省略仍有效条件。",
+        "coverage_question": "边界部分更新细节受评审稿生效状态约束，评审未完成时线上应采用哪一版行为？",
+        "related_asset_ids": [
+          "BR-003",
+          "BR-006",
+          "FLOW-003",
+          "CON-003",
+          "OQ-001"
+        ],
+        "source_refs": [
+          "SRC-001",
+          "SRC-006",
+          "SRC-010",
+          "SRC-031"
+        ],
+        "origin": "explicit"
+      },
+      {
+        "id": "SCN-004",
+        "method": "cross_rule",
+        "title": "重量相对表达与排序偏好",
+        "preconditions": [
+          "此前无重量限制",
+          "品类已明确为羽毛球拍"
+        ],
+        "action": "用户先提出“要轻一点的”，查询成功后再提出“再轻一点”",
+        "subsequent_events": [
+          "首次请求解析重量偏好并查询",
+          "第二轮从已确认重量上下文继续校验"
+        ],
+        "expected_behavior": "首次将重量上限设为85g并按重量升序；已有重量边界后，“再轻一点”必须询问具体数值，不得猜测或直接查询。",
+        "coverage_question": "部分重量边界更新及评审生效范围尚未最终批准，需确认采用的实施版本。",
+        "related_asset_ids": [
+          "BR-004",
+          "EXC-003",
+          "FLOW-003",
+          "OQ-001"
+        ],
+        "source_refs": [
+          "SRC-022",
+          "SRC-031"
+        ],
+        "origin": "explicit"
+      },
+      {
+        "id": "SCN-005",
+        "method": "cross_rule",
+        "title": "品牌与颜色规范匹配边界",
+        "preconditions": [
+          "会话处于VALIDATING",
+          "用户输入两个品牌、未知品牌、红色以及粉红色"
+        ],
+        "action": "提交包含多品牌或未知品牌的请求，并分别提交颜色表达",
+        "subsequent_events": [
+          "系统执行品牌编码和颜色规范匹配",
+          "必要时进入NEED_CLARIFICATION"
+        ],
+        "expected_behavior": "多品牌必须让用户选择一个；未知品牌不得强行映射；颜色按规范值精确匹配，红色不得覆盖粉红色或酒红色；无法匹配的颜色需确认。",
+        "coverage_question": "规范颜色目录的唯一维护来源及同步一致性尚未确定，跨服务目录不一致时应以谁为准？",
+        "related_asset_ids": [
+          "BR-005",
+          "EXC-004",
+          "REQ-003",
+          "OQ-003"
+        ],
+        "source_refs": [
+          "SRC-023",
+          "SRC-024",
+          "SRC-032"
+        ],
+        "origin": "explicit"
+      },
+      {
+        "id": "SCN-006",
+        "method": "contract_invariant",
+        "title": "查询请求完整性与硬约束不变量",
+        "preconditions": [
+          "已确认数量、价格、重量、品牌和颜色条件",
+          "状态为READY"
+        ],
+        "action": "触发商品查询并检查请求结构及过滤条件",
+        "subsequent_events": [
+          "商品服务返回候选",
+          "会话服务复核结果"
+        ],
+        "expected_behavior": "请求必须包含category、limit、filters和sort；filters必含status=ON_SALE、in_stock=true及全部当前有效用户约束；不得为凑数量省略或放宽硬约束。",
+        "coverage_question": "评审未完成时，新增参数组更新规则是否允许作为正式接口契约验收依据？",
+        "related_asset_ids": [
+          "REQ-004",
+          "CON-003",
+          "BR-006",
+          "BR-007",
+          "BR-008"
+        ],
+        "source_refs": [
+          "SRC-010",
+          "SRC-011",
+          "SRC-025",
+          "SRC-031"
+        ],
+        "origin": "explicit"
+      },
+      {
+        "id": "SCN-007",
+        "method": "boundary",
+        "title": "排序稳定性与结果展示一致性",
+        "preconditions": [
+          "商品服务返回多个均满足硬约束的商品，其中部分recommendation_score相同",
+          "用户未要求轻量化"
+        ],
+        "action": "完成查询并观察最终商品顺序、数量和卡片",
+        "subsequent_events": [
+          "会话服务复核字段和约束",
+          "客户端渲染商品卡片"
+        ],
+        "expected_behavior": "默认按recommendation_score降序；主排序相同时按product_id字典序升序；卡片顺序与最终排序一致且同轮不得重复商品ID。",
+        "coverage_question": "排序并列处理属于评审稿新增细化条款，评审通过前是否应执行该稳定排序？",
+        "related_asset_ids": [
+          "BR-008",
+          "REQ-006",
+          "REQ-005",
+          "OQ-001"
+        ],
+        "source_refs": [
+          "SRC-011",
+          "SRC-013",
+          "SRC-031"
+        ],
+        "origin": "explicit"
+      },
+      {
+        "id": "SCN-008",
+        "method": "exception_recovery",
+        "title": "空结果、部分结果与违规结果区分",
+        "preconditions": [
+          "查询服务分别返回空集合、少于limit的合格集合、包含价格或库存违规商品的集合"
+        ],
+        "action": "依次完成查询并观察过滤、状态和用户提示",
+        "subsequent_events": [
+          "会话服务复核商品",
+          "客户端展示结果或异常说明"
+        ],
+        "expected_behavior": "空集合进入NO_RESULT且不放宽条件；合格商品不足时只展示实际合格商品并说明不足；违规商品被剔除且不得改写属性。",
+        "coverage_question": "如果全部返回商品均被复核剔除，最终应进入NO_RESULT还是FAILED，现有条款未完全明确。",
+        "related_asset_ids": [
+          "REQ-007",
+          "EXC-006",
+          "STATE-006",
+          "BR-007"
+        ],
+        "source_refs": [
+          "SRC-011",
+          "SRC-014",
+          "SRC-029"
+        ],
+        "origin": "inferred"
+      },
+      {
+        "id": "SCN-009",
+        "method": "exception_recovery",
+        "title": "可重试错误与不可重试错误",
+        "preconditions": [
+          "状态为SEARCHING",
+          "商品服务可模拟超时、临时不可用、参数错误、鉴权失败和业务拒绝"
+        ],
+        "action": "触发查询并记录请求次数、业务参数、最终状态和用户可见信息",
+        "subsequent_events": [
+          "对可重试错误执行最多一次重试",
+          "再次成功或失败"
+        ],
+        "expected_behavior": "超时或明确可重试错误最多重试一次且参数完全一致；参数错误、鉴权失败和业务拒绝不重试；重试失败进入FAILED并说明无法查询，不得伪装成无结果。",
+        "coverage_question": "商品服务错误码到可重试及不可重试类别的映射尚未确定，具体错误码分类未知。",
+        "related_asset_ids": [
+          "BR-009",
+          "EXC-008",
+          "STATE-005",
+          "STATE-008",
+          "OQ-004"
+        ],
+        "source_refs": [
+          "SRC-026",
+          "SRC-029",
+          "SRC-032"
+        ],
+        "origin": "explicit"
+      },
+      {
+        "id": "SCN-010",
+        "method": "state_transition",
+        "title": "冲突澄清与上下文隔离",
+        "preconditions": [
+          "已确认价格下限300元、数量3",
+          "状态为SUCCEEDED"
+        ],
+        "action": "同一轮输入“至少500元且不超过300元”，随后用户选择保留其中一项",
+        "subsequent_events": [
+          "系统检测冲突并进入NEED_CLARIFICATION",
+          "用户回答后回到VALIDATING并重新校验",
+          "通过后进入READY和SEARCHING"
+        ],
+        "expected_behavior": "冲突轮不发起查询，原有效上下文保持不变；澄清信息明确指出冲突条件；用户确认后才更新价格条件并查询。",
+        "coverage_question": "若澄清回答再次引入新冲突，是否保留原待澄清内容并合并新输入，原文未明确。",
+        "related_asset_ids": [
+          "FLOW-004",
+          "EXC-005",
+          "STATE-003",
+          "STATE-002",
+          "BR-006"
+        ],
+        "source_refs": [
+          "SRC-005",
+          "SRC-006",
+          "SRC-027",
+          "SRC-029"
+        ],
+        "origin": "explicit"
+      }
+    ]
+  },
+  "verifiedFindings": [
+    {
+      "id": "V1",
+      "candidate_finding_ids": [
+        "CAND-001"
+      ],
+      "title": "V1.1新增细化规则的生效范围未确定",
+      "category": "explicit_open_issue",
+      "issue_type": "missing",
+      "severity": "P1",
+      "related_asset_ids": [
+        "OQ-001",
+        "BR-003",
+        "BR-004",
+        "BR-008",
+        "BR-009"
+      ],
+      "related_scenario_ids": [
+        "SCN-003",
+        "SCN-004",
+        "SCN-006",
+        "SCN-007"
+      ],
+      "trigger_scenario": {
+        "preconditions": [
+          "评审尚未完成"
+        ],
+        "action": "执行V1.1新增细化规则",
+        "subsequent_event": null
+      },
+      "undefined_behavior": "未定义评审结论、批准版本和生效时间。",
+      "potential_impact": "实现和验收规则不一致。",
+      "evidence_refs": [
+        "SRC-001",
+        "SRC-031"
+      ],
+      "analysis_methods": [
+        "cross_rule",
+        "testability"
+      ],
+      "verification_evidence": [
+        "SRC-031明确新增细节须评审后执行。"
+      ],
+      "counterevidence": [
+        "基础规则已有具体定义，但不能替代生效审批。"
+      ],
+      "verification_status": "explicit_open_issue",
+      "clarification_question": "请确认评审结论及各新增规则的生效范围。",
+      "review_status": "pending",
+      "confidence": 0.99
+    },
+    {
+      "id": "V2",
+      "candidate_finding_ids": [
+        "CAND-002"
+      ],
+      "title": "会话过期策略未定义",
+      "category": "explicit_open_issue",
+      "issue_type": "missing",
+      "severity": "P1",
+      "related_asset_ids": [
+        "OQ-002",
+        "REQ-002",
+        "ACT-002"
+      ],
+      "related_scenario_ids": [
+        "SCN-003"
+      ],
+      "trigger_scenario": {
+        "preconditions": [
+          "会话已有有效上下文"
+        ],
+        "action": "用户在一段时间后继续操作",
+        "subsequent_event": null
+      },
+      "undefined_behavior": "未定义过期时长及过期后的上下文处理。",
+      "potential_impact": "错误继承或清除用户条件。",
+      "evidence_refs": [
+        "SRC-032"
+      ],
+      "analysis_methods": [
+        "state_transition",
+        "timing_concurrency"
+      ],
+      "verification_evidence": [
+        "SRC-032将过期策略列为待确认。"
+      ],
+      "counterevidence": [
+        "SRC-006未规定时长。"
+      ],
+      "verification_status": "explicit_open_issue",
+      "clarification_question": "请确定过期时长、上下文清除和后续状态迁移。",
+      "review_status": "pending",
+      "confidence": 0.99
+    },
+    {
+      "id": "V3",
+      "candidate_finding_ids": [
+        "CAND-003"
+      ],
+      "title": "颜色目录权威来源未确定",
+      "category": "explicit_open_issue",
+      "issue_type": "missing",
+      "severity": "P1",
+      "related_asset_ids": [
+        "OQ-003",
+        "BR-005",
+        "REQ-003"
+      ],
+      "related_scenario_ids": [
+        "SCN-005"
+      ],
+      "trigger_scenario": {
+        "preconditions": [
+          "用户输入颜色条件"
+        ],
+        "action": "执行颜色规范匹配",
+        "subsequent_event": null
+      },
+      "undefined_behavior": "未定义主数据目录与导购同步副本的权威关系。",
+      "potential_impact": "不同服务对颜色接受范围不一致。",
+      "evidence_refs": [
+        "SRC-023",
+        "SRC-024",
+        "SRC-032"
+      ],
+      "analysis_methods": [
+        "cross_rule",
+        "contract_invariant"
+      ],
+      "verification_evidence": [
+        "SRC-032明确来源和同步方式待确认。"
+      ],
+      "counterevidence": [
+        "SRC-024只定义精确匹配，不定义来源。"
+      ],
+      "verification_status": "explicit_open_issue",
+      "clarification_question": "请指定颜色目录权威系统、版本和不一致处理。",
+      "review_status": "pending",
+      "confidence": 0.99
+    },
+    {
+      "id": "V4",
+      "candidate_finding_ids": [
+        "CAND-004"
+      ],
+      "title": "错误码重试分类映射未确定",
+      "category": "explicit_open_issue",
+      "issue_type": "missing",
+      "severity": "P1",
+      "related_asset_ids": [
+        "OQ-004",
+        "BR-009",
+        "EXC-008"
+      ],
+      "related_scenario_ids": [
+        "SCN-009"
+      ],
+      "trigger_scenario": {
+        "preconditions": [
+          "查询返回错误码"
+        ],
+        "action": "决定是否重试",
+        "subsequent_event": null
+      },
+      "undefined_behavior": "未定义具体错误码对应的错误类别。",
+      "potential_impact": "错误重试、漏重试或错误呈现为无结果。",
+      "evidence_refs": [
+        "SRC-026",
+        "SRC-032"
+      ],
+      "analysis_methods": [
+        "exception_recovery",
+        "contract_invariant"
+      ],
+      "verification_evidence": [
+        "SRC-032明确映射待确定。"
+      ],
+      "counterevidence": [
+        "SRC-026只规定类别处理方式。"
+      ],
+      "verification_status": "explicit_open_issue",
+      "clarification_question": "请提供错误码到重试类别的正式映射。",
+      "review_status": "pending",
+      "confidence": 0.99
+    },
+    {
+      "id": "V5",
+      "candidate_finding_ids": [
+        "CAND-005"
+      ],
+      "title": "卡片点击和库存件数展示未确定",
+      "category": "explicit_open_issue",
+      "issue_type": "missing",
+      "severity": "P2",
+      "related_asset_ids": [
+        "OQ-005",
+        "REQ-006",
+        "ACT-005"
+      ],
+      "related_scenario_ids": [
+        "SCN-007"
+      ],
+      "trigger_scenario": {
+        "preconditions": [
+          "商品卡片已展示"
+        ],
+        "action": "点击卡片或查看库存信息",
+        "subsequent_event": null
+      },
+      "undefined_behavior": "未定义点击目的地和库存件数展示。",
+      "potential_impact": "客户端交互实现不一致。",
+      "evidence_refs": [
+        "SRC-013",
+        "SRC-032"
+      ],
+      "analysis_methods": [
+        "contract_invariant",
+        "testability"
+      ],
+      "verification_evidence": [
+        "SRC-032列为交互稿待确认。"
+      ],
+      "counterevidence": [
+        "SRC-013只定义基础字段和无库存不得推荐。"
+      ],
+      "verification_status": "explicit_open_issue",
+      "clarification_question": "请确认点击目的地及库存件数展示方式。",
+      "review_status": "pending",
+      "confidence": 0.99
+    },
+    {
+      "id": "V6",
+      "candidate_finding_ids": [
+        "CAND-006"
+      ],
+      "title": "价格小数输入交互未统一",
+      "category": "explicit_open_issue",
+      "issue_type": "missing",
+      "severity": "P2",
+      "related_asset_ids": [
+        "OQ-006",
+        "BR-002",
+        "CON-005"
+      ],
+      "related_scenario_ids": [
+        "SCN-002"
+      ],
+      "trigger_scenario": {
+        "preconditions": [
+          "用户输入多位小数价格"
+        ],
+        "action": "前端录入并舍入金额",
+        "subsequent_event": null
+      },
+      "undefined_behavior": "未定义输入限制、舍入时机和提示文案。",
+      "potential_impact": "前后端解析和用户认知不一致。",
+      "evidence_refs": [
+        "SRC-021",
+        "SRC-030",
+        "SRC-032"
+      ],
+      "analysis_methods": [
+        "boundary",
+        "testability"
+      ],
+      "verification_evidence": [
+        "SRC-032明确前端交互待统一。"
+      ],
+      "counterevidence": [
+        "SRC-021已定义服务端计算舍入。"
+      ],
+      "verification_status": "explicit_open_issue",
+      "clarification_question": "请定义价格小数输入、舍入提示和显示格式。",
+      "review_status": "pending",
+      "confidence": 0.99
+    },
+    {
+      "id": "V7",
+      "candidate_finding_ids": [
+        "CAND-007"
+      ],
+      "title": "推荐理由长度边界未定义",
+      "category": "explicit_open_issue",
+      "issue_type": "ambiguity",
+      "severity": "P2",
+      "related_asset_ids": [
+        "REQ-005",
+        "OQ-007"
+      ],
+      "related_scenario_ids": [
+        "SCN-007"
+      ],
+      "trigger_scenario": {
+        "preconditions": [
+          "商品字段可核对"
+        ],
+        "action": "展示简要推荐理由",
+        "subsequent_event": null
+      },
+      "undefined_behavior": "未定义字数、行数、截断和必备内容。",
+      "potential_impact": "不同实现可读性和验收不一致。",
+      "evidence_refs": [
+        "SRC-012",
+        "SRC-015"
+      ],
+      "analysis_methods": [
+        "contract_invariant",
+        "testability"
+      ],
+      "verification_evidence": [
+        "原文要求简要但无长度边界。"
+      ],
+      "counterevidence": [
+        "SRC-012限制理由必须可核对，但未解决长度。"
+      ],
+      "verification_status": "explicit_open_issue",
+      "clarification_question": "请定义推荐理由长度、截断和展示边界。",
+      "review_status": "pending",
+      "confidence": 0.92
+    },
+    {
+      "id": "V8",
+      "candidate_finding_ids": [
+        "CAND-008"
+      ],
+      "title": "查询期间新消息和迟到响应处理未定义",
+      "category": "discovered_gap",
+      "issue_type": "missing",
+      "severity": "P1",
+      "related_asset_ids": [
+        "REQ-002",
+        "REQ-004",
+        "STATE-005",
+        "STATE-010"
+      ],
+      "related_scenario_ids": [
+        "SCN-003",
+        "SCN-009"
+      ],
+      "trigger_scenario": {
+        "preconditions": [
+          "状态为SEARCHING"
+        ],
+        "action": "用户修改条件或取消且旧查询随后返回",
+        "subsequent_event": null
+      },
+      "undefined_behavior": "未定义排队、取消、版本绑定和迟到响应丢弃。",
+      "potential_impact": "旧结果覆盖新条件或取消后仍展示。",
+      "evidence_refs": [
+        "SRC-005",
+        "SRC-015",
+        "SRC-029"
+      ],
+      "analysis_methods": [
+        "timing_concurrency",
+        "state_transition"
+      ],
+      "verification_evidence": [
+        "状态迁移只定义正常查询结果，未定义竞争输入。"
+      ],
+      "counterevidence": [
+        "REQ-010要求请求可定位，但未规定提交顺序。"
+      ],
+      "verification_status": "needs_human_adjudication",
+      "clarification_question": "请定义SEARCHING期间输入、取消和迟到响应的版本与提交规则。",
+      "review_status": "pending",
+      "confidence": 0.98
+    },
+    {
+      "id": "V9",
+      "candidate_finding_ids": [
+        "CAND-009"
+      ],
+      "title": "重复提交和并发查询幂等规则未定义",
+      "category": "discovered_gap",
+      "issue_type": "missing",
+      "severity": "P1",
+      "related_asset_ids": [
+        "REQ-004",
+        "REQ-006",
+        "REQ-010"
+      ],
+      "related_scenario_ids": [
+        "SCN-009"
+      ],
+      "trigger_scenario": {
+        "preconditions": [
+          "同一消息重复提交或会话并发查询"
+        ],
+        "action": "多个请求返回并提交结果",
+        "subsequent_event": null
+      },
+      "undefined_behavior": "未定义幂等键、去重、并发互斥和响应提交权。",
+      "potential_impact": "重复调用、重复展示或乱序覆盖上下文。",
+      "evidence_refs": [
+        "SRC-014",
+        "SRC-026",
+        "SRC-029"
+      ],
+      "analysis_methods": [
+        "timing_concurrency",
+        "contract_invariant"
+      ],
+      "verification_evidence": [
+        "请求标识可定位但无幂等语义。"
+      ],
+      "counterevidence": [
+        "同轮商品去重不等于请求去重。"
+      ],
+      "verification_status": "needs_human_adjudication",
+      "clarification_question": "请定义请求幂等、并发版本校验及重复响应抑制。",
+      "review_status": "pending",
+      "confidence": 0.94
+    },
+    {
+      "id": "V10",
+      "candidate_finding_ids": [
+        "CAND-010"
+      ],
+      "title": "澄清期间新输入合并优先级未定义",
+      "category": "discovered_gap",
+      "issue_type": "ambiguity",
+      "severity": "P1",
+      "related_asset_ids": [
+        "REQ-002",
+        "FLOW-004",
+        "STATE-003"
+      ],
+      "related_scenario_ids": [
+        "SCN-010"
+      ],
+      "trigger_scenario": {
+        "preconditions": [
+          "状态为NEED_CLARIFICATION且有待确认条件"
+        ],
+        "action": "用户发送混合新输入",
+        "subsequent_event": null
+      },
+      "undefined_behavior": "未定义回答原澄清、新请求和待确认内容的分类及优先级。",
+      "potential_impact": "错误应用待确认条件或未确认冲突即查询。",
+      "evidence_refs": [
+        "SRC-005",
+        "SRC-006",
+        "SRC-029"
+      ],
+      "analysis_methods": [
+        "state_transition",
+        "cross_rule"
+      ],
+      "verification_evidence": [
+        "原文仅规定补充后回VALIDATING。"
+      ],
+      "counterevidence": [
+        "旧有效上下文不被覆盖，但新输入语义仍未定。"
+      ],
+      "verification_status": "needs_human_adjudication",
+      "clarification_question": "请定义澄清期间输入分类、待确认内容生命周期和合并优先级。",
+      "review_status": "pending",
+      "confidence": 0.96
+    },
+    {
+      "id": "V11",
+      "candidate_finding_ids": [
+        "CAND-011",
+        "CAND-016"
+      ],
+      "title": "继续推荐、分页和跨轮去重语义未定义",
+      "category": "discovered_gap",
+      "issue_type": "missing",
+      "severity": "P1",
+      "related_asset_ids": [
+        "REQ-004",
+        "REQ-006",
+        "BR-001"
+      ],
+      "related_scenario_ids": [
+        "SCN-001",
+        "SCN-007"
+      ],
+      "trigger_scenario": {
+        "preconditions": [
+          "上一轮已有推荐"
+        ],
+        "action": "用户说“继续推荐”或“还有吗”",
+        "subsequent_event": null
+      },
+      "undefined_behavior": "未定义补充数量、跨轮去重、游标、排序快照和无更多结果处理；两个候选已合并。",
+      "potential_impact": "重复推荐、跳过排序位置或无法满足补充意图。",
+      "evidence_refs": [
+        "SRC-011",
+        "SRC-013",
+        "SRC-017",
+        "SRC-020"
+      ],
+      "analysis_methods": [
+        "cross_rule",
+        "testability"
+      ],
+      "verification_evidence": [
+        "仅定义指代可继续和同轮去重，未定义跨轮分页。"
+      ],
+      "counterevidence": [
+        "单次limit和数量不足规则不回答后续补充。"
+      ],
+      "verification_status": "needs_human_adjudication",
+      "clarification_question": "请定义继续推荐的数量、去重、分页游标、排序快照和无更多结果提示。",
+      "review_status": "pending",
+      "confidence": 0.93
+    },
+    {
+      "id": "V12",
+      "candidate_finding_ids": [
+        "CAND-012"
+      ],
+      "title": "响应结构不变量违反时的处理未完整定义",
+      "category": "discovered_gap",
+      "issue_type": "ambiguity",
+      "severity": "P1",
+      "related_asset_ids": [
+        "REQ-005",
+        "REQ-006",
+        "CON-004",
+        "STATE-008"
+      ],
+      "related_scenario_ids": [
+        "SCN-008"
+      ],
+      "trigger_scenario": {
+        "preconditions": [
+          "商品服务返回非空异常结构"
+        ],
+        "action": "校验重复ID、total、limit、排序和可解析性",
+        "subsequent_event": null
+      },
+      "undefined_behavior": "未定义各结构异常的剔除范围、部分成功边界和状态分类。",
+      "potential_impact": "重复展示、错误数量或误判为正常部分结果。",
+      "evidence_refs": [
+        "SRC-011",
+        "SRC-014",
+        "SRC-029"
+      ],
+      "analysis_methods": [
+        "contract_invariant",
+        "exception_recovery"
+      ],
+      "verification_evidence": [
+        "原文要求唯一ID和可解析，但未逐项规定这些冲突的处置。"
+      ],
+      "counterevidence": [
+        "已有必要字段检查和同轮去重要求，但不足以决定状态。"
+      ],
+      "verification_status": "needs_human_adjudication",
+      "clarification_question": "请定义重复ID、total冲突、超limit、排序异常和部分解析响应的处理。",
+      "review_status": "pending",
+      "confidence": 0.95
+    },
+    {
+      "id": "V13",
+      "candidate_finding_ids": [
+        "CAND-013"
+      ],
+      "title": "复核后无合格商品的状态未统一",
+      "category": "discovered_gap",
+      "issue_type": "ambiguity",
+      "severity": "P1",
+      "related_asset_ids": [
+        "REQ-005",
+        "REQ-007",
+        "EXC-006",
+        "EXC-007",
+        "STATE-006",
+        "STATE-008"
+      ],
+      "related_scenario_ids": [
+        "SCN-008"
+      ],
+      "trigger_scenario": {
+        "preconditions": [
+          "非空响应中的全部商品被剔除"
+        ],
+        "action": "完成字段和硬约束复核",
+        "subsequent_event": null
+      },
+      "undefined_behavior": "未定义此情形进入NO_RESULT还是FAILED。",
+      "potential_impact": "错误引导用户放宽条件或重复重试。",
+      "evidence_refs": [
+        "SRC-011",
+        "SRC-014",
+        "SRC-029"
+      ],
+      "analysis_methods": [
+        "exception_recovery",
+        "state_transition"
+      ],
+      "verification_evidence": [
+        "SCN-008明确提出该边界；条款分别定义空集合、违规剔除和字段异常。"
+      ],
+      "counterevidence": [
+        "没有条款统一规定非空响应复核后为空。"
+      ],
+      "verification_status": "needs_human_adjudication",
+      "clarification_question": "请定义按原始空集合、违规、字段异常及混合原因划分NO_RESULT与FAILED的规则。",
+      "review_status": "pending",
+      "confidence": 0.97
+    },
+    {
+      "id": "V14",
+      "candidate_finding_ids": [
+        "CAND-014"
+      ],
+      "title": "会话过期恢复及过期响应处理未定义",
+      "category": "discovered_gap",
+      "issue_type": "missing",
+      "severity": "P1",
+      "related_asset_ids": [
+        "OQ-002",
+        "REQ-002",
+        "REQ-010"
+      ],
+      "related_scenario_ids": [
+        "SCN-003",
+        "SCN-009"
+      ],
+      "trigger_scenario": {
+        "preconditions": [
+          "会话过期且存在上下文或进行中查询"
+        ],
+        "action": "客户端恢复或迟到响应到达",
+        "subsequent_event": null
+      },
+      "undefined_behavior": "未定义过期判定时点、清除范围、恢复行为和过期响应丢弃规则。",
+      "potential_impact": "继承过期偏好或恢复旧推荐。",
+      "evidence_refs": [
+        "SRC-032"
+      ],
+      "analysis_methods": [
+        "timing_concurrency",
+        "state_transition"
+      ],
+      "verification_evidence": [
+        "SRC-032只提出过期策略待确认。"
+      ],
+      "counterevidence": [
+        "无明确过期处理条款。"
+      ],
+      "verification_status": "needs_human_adjudication",
+      "clarification_question": "请定义过期生效时点、上下文清除、恢复和过期请求响应规则。",
+      "review_status": "pending",
+      "confidence": 0.99
+    },
+    {
+      "id": "V15",
+      "candidate_finding_ids": [
+        "CAND-015"
+      ],
+      "title": "查询与展示之间商品数据时效未定义",
+      "category": "conditional_risk",
+      "issue_type": "missing",
+      "severity": "P1",
+      "related_asset_ids": [
+        "REQ-004",
+        "REQ-005",
+        "CON-004",
+        "ACT-004"
+      ],
+      "related_scenario_ids": [
+        "SCN-008",
+        "SCN-009"
+      ],
+      "trigger_scenario": {
+        "preconditions": [
+          "查询成功后库存、价格或在售状态发生变化"
+        ],
+        "action": "展示查询结果",
+        "subsequent_event": null
+      },
+      "undefined_behavior": "未定义结果有效期、数据快照版本、重试快照一致性和展示前再次校验边界。",
+      "potential_impact": "可能展示已下架、无库存或价格已变商品。",
+      "evidence_refs": [
+        "SRC-002",
+        "SRC-011",
+        "SRC-019",
+        "SRC-026"
+      ],
+      "analysis_methods": [
+        "timing_concurrency",
+        "contract_invariant"
+      ],
+      "verification_evidence": [
+        "SRC-011要求以本次结果为准，但未规定结果时效或再次校验。"
+      ],
+      "counterevidence": [
+        "要求查询时在售有库存并复核，已覆盖查询时点，但不覆盖展示时变化。"
+      ],
+      "verification_status": "needs_human_adjudication",
+      "clarification_question": "请定义商品数据时效/版本口径、重试快照及展示前发现变化时的处理。",
+      "review_status": "pending",
+      "confidence": 0.91
+    },
+    {
+      "id": "V16",
+      "candidate_finding_ids": [
+        "CAND-017"
+      ],
+      "title": "会话和日志的主体隔离未定义",
+      "category": "conditional_risk",
+      "issue_type": "missing",
+      "severity": "P1",
+      "related_asset_ids": [
+        "REQ-010",
+        "CON-006",
+        "ACT-002"
+      ],
+      "related_scenario_ids": [
+        "SCN-009"
+      ],
+      "trigger_scenario": {
+        "preconditions": [
+          "不同主体访问同一会话或查询日志"
+        ],
+        "action": "读取或继续处理会话上下文",
+        "subsequent_event": null
+      },
+      "undefined_behavior": "未定义会话归属校验、访问权限和日志偏好隔离。",
+      "potential_impact": "可能串用他人预算、品牌和颜色偏好或泄露审计数据。",
+      "evidence_refs": [
+        "SRC-014",
+        "SRC-030",
+        "SRC-032"
+      ],
+      "analysis_methods": [
+        "contract_invariant",
+        "testability"
+      ],
+      "verification_evidence": [
+        "REQ-010定义可定位字段，CON-006要求遵循数据权限，但未定义主体绑定和访问控制。"
+      ],
+      "counterevidence": [
+        "CON-006已有数据权限原则，具体会话授权边界仍缺失。"
+      ],
+      "verification_status": "needs_human_adjudication",
+      "clarification_question": "请定义会话主体绑定、鉴权、跨用户访问及日志隔离边界。",
+      "review_status": "pending",
+      "confidence": 0.84
+    }
+  ]
+}

@@ -1,6 +1,15 @@
 import { randomUUID } from "node:crypto";
 import type pg from "pg";
-import type { ProjectAutomationConfigInput, ProjectEnvironmentInput, ProjectInput, ProjectKnowledgeBindingInput } from "./schema.js";
+import type {
+  ProjectAutomationConfigInput,
+  ProjectEnvironmentInput,
+  ProjectInput,
+  ProjectKnowledgeBindingInput,
+  ProjectKnowledgeBindingUpdate,
+  ProjectKnowledgeSyncConfig,
+  ProjectModelOverride,
+} from "./schema.js";
+import { ProjectModelOverrideSchema, knowledgeAuthorityStatus, projectKnowledgeDate, type ProjectKnowledgeAuthority } from "./schema.js";
 
 export interface ProjectKnowledgeBindingRecord extends ProjectKnowledgeBindingInput {
   id: string;
@@ -11,6 +20,8 @@ export interface ProjectKnowledgeBindingRecord extends ProjectKnowledgeBindingIn
   documentStatus: string;
   chunkCount: number;
   createdAt: string;
+  authority: ProjectKnowledgeAuthority | null;
+  authorityStatus: ReturnType<typeof knowledgeAuthorityStatus>;
 }
 
 export interface ProjectEnvironmentRecord extends ProjectEnvironmentInput {
@@ -29,6 +40,8 @@ export interface ProjectRecord extends ProjectInput {
   defaultApiEnvironmentId: string;
   defaultUiEnvironmentId: string;
   uiRepositoryPath: string;
+  knowledgeSyncConfig: ProjectKnowledgeSyncConfig;
+  modelOverride: ProjectModelOverride;
   environments: ProjectEnvironmentRecord[];
   createdAt: string;
   updatedAt: string;
@@ -69,22 +82,36 @@ export class ProjectConfigPostgresStore {
         id TEXT PRIMARY KEY,
         project_id TEXT NOT NULL REFERENCES ${this.schema}.projects(id) ON DELETE CASCADE,
         document_id TEXT NOT NULL REFERENCES ${this.schema}.knowledge_documents(id) ON DELETE RESTRICT,
-        role TEXT NOT NULL CHECK (role IN ('openapi','agent_contract','business_rules','test_data')),
+        role TEXT NOT NULL CHECK (role IN ('openapi','agent_contract','business_rules','test_data','historical_requirement','historical_defect','glossary','policy')),
         bound_by TEXT NOT NULL,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         UNIQUE(project_id, document_id, role)
       );
     `);
+    await this.pool.query(`
+      ALTER TABLE ${this.schema}.project_knowledge_bindings DROP CONSTRAINT IF EXISTS project_knowledge_bindings_role_check;
+      ALTER TABLE ${this.schema}.project_knowledge_bindings ADD CONSTRAINT project_knowledge_bindings_role_check
+        CHECK (role IN ('openapi','agent_contract','business_rules','test_data','historical_requirement','historical_defect','glossary','policy'));
+    `);
     await this.pool.query(`ALTER TABLE ${this.schema}.projects ADD COLUMN IF NOT EXISTS default_api_environment_id TEXT NOT NULL DEFAULT ''`);
     await this.pool.query(`ALTER TABLE ${this.schema}.projects ADD COLUMN IF NOT EXISTS default_ui_environment_id TEXT NOT NULL DEFAULT ''`);
     await this.pool.query(`ALTER TABLE ${this.schema}.projects ADD COLUMN IF NOT EXISTS ui_repository_path TEXT NOT NULL DEFAULT ''`);
+    await this.pool.query(`ALTER TABLE ${this.schema}.projects ADD COLUMN IF NOT EXISTS knowledge_sync_config JSONB`);
+    await this.pool.query(`ALTER TABLE ${this.schema}.projects ADD COLUMN IF NOT EXISTS model_override_json JSONB`);
+    await this.pool.query(`ALTER TABLE ${this.schema}.project_knowledge_bindings ADD COLUMN IF NOT EXISTS authority JSONB`);
+    await this.pool.query(`ALTER TABLE ${this.schema}.project_knowledge_bindings ADD COLUMN IF NOT EXISTS always_include_full_text BOOLEAN NOT NULL DEFAULT FALSE`);
+    await this.pool.query(`CREATE UNIQUE INDEX IF NOT EXISTS project_knowledge_authority_document_key
+      ON ${this.schema}.project_knowledge_bindings (project_id, lower(authority->>'documentKey')) WHERE authority IS NOT NULL`);
+    await this.pool.query(`CREATE UNIQUE INDEX IF NOT EXISTS project_knowledge_authority_document_id
+      ON ${this.schema}.project_knowledge_bindings (project_id, document_id) WHERE authority IS NOT NULL`);
     await this.pool.query(`ALTER TABLE ${this.schema}.project_environments ADD COLUMN IF NOT EXISTS variables_json JSONB NOT NULL DEFAULT '[]'::jsonb`);
   }
 
   async listProjects(): Promise<ProjectRecord[]> {
     const result = await this.pool.query(`
       SELECT p.id, p.name, p.code, p.description, p.infisical_project_id,
-             p.default_api_environment_id, p.default_ui_environment_id, p.ui_repository_path,
+             p.default_api_environment_id, p.default_ui_environment_id, p.ui_repository_path, p.knowledge_sync_config,
+             p.model_override_json,
              p.created_at, p.updated_at,
              COALESCE(json_agg(json_build_object(
                'id', e.id, 'projectId', e.project_id, 'name', e.name,
@@ -106,6 +133,25 @@ export class ProjectConfigPostgresStore {
     const project = (await this.listProjects()).find((item) => item.id === id);
     if (!project) throw new Error(`项目 ${id} 不存在`);
     return project;
+  }
+
+  async updateKnowledgeSyncConfig(projectId: string, config: ProjectKnowledgeSyncConfig): Promise<ProjectRecord> {
+    const result = await this.pool.query(
+      `UPDATE ${this.schema}.projects SET knowledge_sync_config = $2, updated_at = NOW() WHERE id = $1`,
+      [projectId, config],
+    );
+    if (!result.rowCount) throw new Error("项目不存在");
+    return this.getProject(projectId);
+  }
+
+  async updateModelOverride(projectId: string, override: ProjectModelOverride): Promise<ProjectRecord> {
+    const validated = ProjectModelOverrideSchema.parse(override);
+    const result = await this.pool.query(
+      `UPDATE ${this.schema}.projects SET model_override_json = $2, updated_at = NOW() WHERE id = $1`,
+      [projectId, validated],
+    );
+    if (!result.rowCount) throw new Error("项目不存在");
+    return this.getProject(projectId);
   }
 
   async createProject(input: ProjectInput): Promise<ProjectRecord> {
@@ -199,7 +245,7 @@ export class ProjectConfigPostgresStore {
   async listKnowledgeBindings(projectId: string): Promise<ProjectKnowledgeBindingRecord[]> {
     await this.getProject(projectId);
     const result = await this.pool.query(`
-      SELECT b.id, b.project_id, b.document_id, b.role, b.bound_by, b.created_at,
+      SELECT b.id, b.project_id, b.document_id, b.role, b.bound_by, b.created_at, b.authority, b.always_include_full_text,
              d.filename, d.mime_type, d.sha256, d.status, d.chunk_count
       FROM ${this.schema}.project_knowledge_bindings b
       JOIN ${this.schema}.knowledge_documents d ON d.id = b.document_id
@@ -210,38 +256,107 @@ export class ProjectConfigPostgresStore {
       role: row.role as ProjectKnowledgeBindingInput["role"], boundBy: String(row.bound_by),
       filename: String(row.filename), mimeType: String(row.mime_type), sha256: String(row.sha256),
       documentStatus: String(row.status), chunkCount: Number(row.chunk_count),
+      alwaysIncludeFullText: Boolean(row.always_include_full_text),
       createdAt: new Date(String(row.created_at)).toISOString(),
+      authority: (row.authority as ProjectKnowledgeAuthority | null) ?? null,
+      authorityStatus: knowledgeAuthorityStatus((row.authority as ProjectKnowledgeAuthority | null) ?? null, projectKnowledgeDate()),
     }));
   }
 
-  async bindKnowledge(projectId: string, input: ProjectKnowledgeBindingInput): Promise<ProjectKnowledgeBindingRecord> {
+  async setKnowledgeAuthority(projectId: string, bindingId: string, expectedSha256: string, expectedApprovedAt: string | null, authority: ProjectKnowledgeAuthority | null): Promise<ProjectKnowledgeBindingRecord> {
+    try {
+      const update = await this.pool.query(`UPDATE ${this.schema}.project_knowledge_bindings b SET authority = $4
+        FROM ${this.schema}.knowledge_documents d WHERE b.project_id = $1 AND b.id = $2 AND b.document_id = d.id AND d.sha256 = $3
+        AND b.authority->>'approvedAt' IS NOT DISTINCT FROM $6
+        AND (NOT $5 OR (d.status = 'indexed' AND b.role IN ('business_rules','policy')))`, [projectId, bindingId, expectedSha256, authority, authority !== null, expectedApprovedAt]);
+      if (!update.rowCount) throw new Error("知识绑定、文件版本或用途已变更；仅已索引的业务规则和企业政策可以确认为正式依据");
+    } catch (error) {
+      if (isUniqueViolation(error)) throw new Error("同一项目的该制度编号或文件已登记，请先撤销旧确认", { cause: error });
+      throw error;
+    }
+    const binding = (await this.listKnowledgeBindings(projectId)).find((item) => item.id === bindingId);
+    if (!binding) throw new Error("项目知识绑定已变更，请刷新后重试");
+    return binding;
+  }
+
+  async listActiveKnowledgeSources(projectId: string, date: string): Promise<Array<{ documentId: string; filename: string; mimeType: string; bytes: Buffer; authority: ProjectKnowledgeAuthority }>> {
+    const { rows } = await this.pool.query(`SELECT d.id, d.filename, d.mime_type, d.file_bytes, b.authority
+      FROM ${this.schema}.project_knowledge_bindings b JOIN ${this.schema}.knowledge_documents d ON d.id = b.document_id
+      WHERE b.project_id = $1 AND d.status = 'indexed' AND b.role IN ('business_rules','policy') AND b.authority IS NOT NULL
+      AND b.authority->>'effectiveFrom' <= $2 AND (b.authority->>'effectiveUntil' IS NULL OR b.authority->>'effectiveUntil' > $2)
+      ORDER BY lower(b.authority->>'documentKey'), b.id`, [projectId, date]);
+    return rows.map((row) => ({ documentId: String(row.id), filename: String(row.filename), mimeType: String(row.mime_type),
+      bytes: row.file_bytes as Buffer, authority: row.authority as ProjectKnowledgeAuthority }));
+  }
+
+  async listReferenceKnowledgeSources(projectId: string): Promise<Array<{ documentId: string; filename: string; mimeType: string; bytes: Buffer; role: string }>> {
+    const { rows } = await this.pool.query(`SELECT DISTINCT ON (d.id) d.id, d.filename, d.mime_type, d.file_bytes, b.role
+      FROM ${this.schema}.project_knowledge_bindings b JOIN ${this.schema}.knowledge_documents d ON d.id = b.document_id
+      WHERE b.project_id = $1 AND d.status = 'indexed' AND b.always_include_full_text = TRUE AND NOT EXISTS (
+        SELECT 1 FROM ${this.schema}.project_knowledge_bindings decision
+        WHERE decision.project_id = b.project_id AND decision.document_id = b.document_id AND decision.authority IS NOT NULL)
+      ORDER BY d.id, b.id`, [projectId]);
+    return rows.map((row) => ({ documentId: String(row.id), filename: String(row.filename), mimeType: String(row.mime_type),
+      bytes: row.file_bytes as Buffer, role: String(row.role) }));
+  }
+
+  async bindKnowledge(projectId: string, input: Omit<ProjectKnowledgeBindingInput, "alwaysIncludeFullText"> & { alwaysIncludeFullText?: boolean }): Promise<ProjectKnowledgeBindingRecord> {
     await this.getProject(projectId);
     const document = await this.pool.query(
       `SELECT status FROM ${this.schema}.knowledge_documents WHERE id = $1`, [input.documentId],
     );
     if (!document.rows[0]) throw new Error("知识文档不存在");
     if (document.rows[0].status !== "indexed") throw new Error("只有已完成索引的知识文档可以绑定项目");
-    const id = randomUUID();
+    const alwaysIncludeFullText = Boolean(input.alwaysIncludeFullText);
+    await this.pool.query(
+      `INSERT INTO ${this.schema}.project_knowledge_bindings (id, project_id, document_id, role, bound_by, always_include_full_text)
+       VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (project_id, document_id, role) DO NOTHING`,
+      [randomUUID(), projectId, input.documentId, input.role, input.boundBy, alwaysIncludeFullText],
+    );
+    const rows = await this.listKnowledgeBindings(projectId);
+    const binding = rows.find((item) => item.documentId === input.documentId && item.role === input.role);
+    if (!binding) throw new Error("项目知识绑定已变更，请刷新后重试");
+    return binding;
+  }
+
+  async updateKnowledgeBinding(
+    projectId: string,
+    bindingId: string,
+    patch: ProjectKnowledgeBindingUpdate,
+  ): Promise<ProjectKnowledgeBindingRecord> {
+    await this.getProject(projectId);
+    const existingRows = await this.listKnowledgeBindings(projectId);
+    const current = existingRows.find((item) => item.id === bindingId);
+    if (!current) throw new Error("项目知识绑定不存在");
+    const nextRole = patch.role ?? current.role;
+    const nextFullText = patch.alwaysIncludeFullText ?? current.alwaysIncludeFullText;
+    if (current.authority && !["business_rules", "policy"].includes(nextRole)) {
+      throw new Error("已设为正式依据的文档仅支持「业务规则」或「企业政策」用途，请先撤销正式依据确认");
+    }
     try {
       await this.pool.query(
-        `INSERT INTO ${this.schema}.project_knowledge_bindings (id, project_id, document_id, role, bound_by)
-         VALUES ($1,$2,$3,$4,$5)`,
-        [id, projectId, input.documentId, input.role, input.boundBy],
+        `UPDATE ${this.schema}.project_knowledge_bindings
+         SET role = $3, always_include_full_text = $4
+         WHERE id = $1 AND project_id = $2`,
+        [bindingId, projectId, nextRole, nextFullText],
       );
     } catch (error) {
-      if (isUniqueViolation(error)) throw new Error("该知识文档已按相同用途绑定到项目", { cause: error });
+      if (isUniqueViolation(error)) {
+        throw new Error("当前项目已存在相同文档与用途的绑定记录", { cause: error });
+      }
       throw error;
     }
-    const rows = await this.listKnowledgeBindings(projectId);
-    return rows.find((item) => item.id === id)!;
+    const updated = (await this.listKnowledgeBindings(projectId)).find((item) => item.id === bindingId);
+    if (!updated) throw new Error("项目知识绑定已变更，请刷新后重试");
+    return updated;
   }
 
   async unbindKnowledge(projectId: string, bindingId: string): Promise<void> {
     const result = await this.pool.query(
-      `DELETE FROM ${this.schema}.project_knowledge_bindings WHERE id = $1 AND project_id = $2`,
+      `DELETE FROM ${this.schema}.project_knowledge_bindings WHERE id = $1 AND project_id = $2 AND authority IS NULL`,
       [bindingId, projectId],
     );
-    if (result.rowCount !== 1) throw new Error("项目知识绑定不存在");
+    if (result.rowCount !== 1) throw new Error("项目知识绑定不存在，或仍被确认为正式依据，请先撤销确认");
   }
 }
 
@@ -256,6 +371,8 @@ function mapProject(row: Record<string, unknown>): ProjectRecord {
     defaultApiEnvironmentId: String(row.default_api_environment_id ?? ""),
     defaultUiEnvironmentId: String(row.default_ui_environment_id ?? ""),
     uiRepositoryPath: String(row.ui_repository_path ?? ""),
+    knowledgeSyncConfig: (row.knowledge_sync_config as ProjectKnowledgeSyncConfig | undefined) ?? null,
+    modelOverride: row.model_override_json ? ProjectModelOverrideSchema.catch(null).parse(row.model_override_json) : null,
     environments: Array.isArray(row.environments) ? row.environments.map((item) => mapEnvironment(item as Record<string, unknown>)) : [],
     createdAt: new Date(String(row.created_at)).toISOString(), updatedAt: new Date(String(row.updated_at)).toISOString(),
   };

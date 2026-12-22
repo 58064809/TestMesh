@@ -1,0 +1,163 @@
+{
+  "review": {
+    "findings": [
+      {
+        "id": "F-001",
+        "classification": "review_question",
+        "issue_type": "missing",
+        "description": "价格规则已定义“以内/不超过/最多”为小于等于、“以上”为大于等于，并定义了闭区间，但未定义“低于/少于/小于”“高于/超过/大于”“不低于”等严格不等式或其他常见比较表达的结构化语义。不同实现可能将边界价格纳入或排除，需确认受支持的严格比较表达及其边界处理。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-021"
+        ],
+        "confidence": 0.98
+      },
+      {
+        "id": "F-002",
+        "classification": "review_question",
+        "issue_type": "ambiguity",
+        "description": "价格输入规定第三位及之后按十进制四舍五入，但未明确价格范围校验发生在舍入前还是舍入后。例如 10000.004 元舍入后为 10000.00 元，可能被接受或因原始值超过上限而拒绝。需确认校验、舍入及异常提示的先后顺序。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-021"
+        ],
+        "confidence": 0.96
+      },
+      {
+        "id": "F-003",
+        "classification": "review_question",
+        "issue_type": "missing",
+        "description": "重量规则已定义“以内”和明确区间为闭边界，但未定义“低于/少于/小于”“不超过”“高于/超过/大于”“至少/不低于”等表达在重量上下限中的完整比较语义。输入 85g 时，不同表达可能导致是否包含 85g 的不同结果，需确认受支持表达及边界映射。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-022"
+        ],
+        "confidence": 0.98
+      },
+      {
+        "id": "F-004",
+        "classification": "review_question",
+        "issue_type": "missing",
+        "description": "数量规则只定义明确整数 1、2、3、4、5以及“推荐几款”“全部/尽可能多”等少量表达，未定义“至少 N 款”“最多 N 款”“不超过 N 款”“N 款以上/以下”等数量比较表达的结构化含义。不同实现可能把这些表达解释为返回数量、最低数量要求或展示上限，需确认受支持表达及无法转换时的澄清策略。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-020"
+        ],
+        "confidence": 0.97
+      },
+      {
+        "id": "F-005",
+        "classification": "review_question",
+        "issue_type": "missing",
+        "description": "数量参数虽定义为整数且有效范围为 1～5，但未明确用户表达“等于 N 款”“大于 N 款”“少于 N 款”时是否仅支持精确数量、是否转换为数量范围，或一律要求澄清。该差异会直接改变 limit 和结果数量，需确认语义。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-020"
+        ],
+        "confidence": 0.95
+      },
+      {
+        "id": "F-006",
+        "classification": "review_question",
+        "issue_type": "missing",
+        "description": "价格规则为“300 元以内”“不超过 300”“最多 300 元”等示例建立了映射，但未规定同义或程度变化表达（如“预算不高于 300”“300 元以下”“便宜于 300”）的受控词表或澄清策略。若直接扩展示例会形成未批准的词典，若不扩展则可能出现同类输入处理不一致，需确认表达覆盖范围。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-021"
+        ],
+        "confidence": 0.93
+      },
+      {
+        "id": "F-007",
+        "classification": "review_question",
+        "issue_type": "missing",
+        "description": "重量规则只为“要轻一点的”定义了无既有重量限制时的固定语义，并对已有边界后的“再轻一点/比刚才轻一些”要求澄清；未明确其他近义或程度变化表达（如“轻量的”“偏轻”“更轻一些”）是否进入受控词表、统一映射为 85g，还是必须澄清。需确认表达覆盖范围，避免自行扩展词典。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-022"
+        ],
+        "confidence": 0.94
+      },
+      {
+        "id": "F-008",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "description": "需求明确提及“推荐理由简要”和“增加简短说明”，但未规定字数、行数、字符数或展示截断规则，因此功能验收无法客观判断输出是否符合“简要/简短”。需补充可测门槛或明确将该文案要求排除在本期验收之外。",
+        "origin": "explicit",
+        "source_refs": [
+          "SRC-012",
+          "SRC-015"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "F-009",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "description": "文档明确规定本期暂不制定响应时长、吞吐量和并发 SLA，性能目标另行评审，因此这些非功能维度当前没有正式验收门槛。需确认延期评审的责任、时间或本期明确不验收的范围，否则性能验收仍未闭合。",
+        "origin": "explicit",
+        "source_refs": [
+          "SRC-030"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "F-010",
+        "classification": "review_question",
+        "issue_type": "missing",
+        "description": "文档提及对话日志、查询日志以及按会话 ID、消息轮次和请求标识定位处理过程，但未给出可观察性验收门槛，例如日志覆盖率、字段完整性、关联成功率、可查询时限或保存周期。仅要求遵循公司权限和保存周期不足以形成可执行验收，需补充指标或明确本期不验收可观察性。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-014",
+          "SRC-026",
+          "SRC-030"
+        ],
+        "confidence": 0.94
+      },
+      {
+        "id": "F-011",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "description": "同一有效会话的过期时间及过期后的上下文处理未定义；这会影响多轮条件继承、重新进入会话后的验收结果。需确认过期时长、过期后是否清空条件以及客户端/服务端如何判定有效会话。",
+        "origin": "explicit",
+        "source_refs": [
+          "SRC-006",
+          "SRC-032"
+        ],
+        "confidence": 0.98
+      },
+      {
+        "id": "F-012",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "description": "颜色规则要求按商品目录规范值精确匹配，但规范颜色目录的来源和同步责任尚未确定，导致颜色识别、未知颜色澄清及结果复核缺少稳定的验收基准。需确认目录权威来源、版本及同步生效规则。",
+        "origin": "explicit",
+        "source_refs": [
+          "SRC-024",
+          "SRC-032"
+        ],
+        "confidence": 0.96
+      },
+      {
+        "id": "F-013",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "description": "重试规则依赖错误被归类为可重试、参数错误、鉴权失败或业务拒绝，但商品服务错误码到这些类别的映射尚未确定，因此“最多重试一次”及“不重试”的功能验收无法覆盖确定的错误输入。需补充错误码映射表或明确本期不验收具体错误分类。",
+        "origin": "explicit",
+        "source_refs": [
+          "SRC-026",
+          "SRC-032"
+        ],
+        "confidence": 0.98
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 16572,
+    "outputTokens": 2128,
+    "totalTokens": 18700
+  },
+  "evidenceWarnings": [],
+  "latencyMs": 20361,
+  "evidenceClass": "development-experiment"
+}

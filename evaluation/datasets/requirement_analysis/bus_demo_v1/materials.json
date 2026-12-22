@@ -1,0 +1,6 @@
+{
+  "materials": [
+    { "path": "PRD.md", "role": "prd", "priority": 2 },
+    { "path": "policy.md", "role": "policy", "priority": 1 }
+  ]
+}

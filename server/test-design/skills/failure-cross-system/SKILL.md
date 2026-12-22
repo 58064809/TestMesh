@@ -1,6 +1,9 @@
 ---
 name: failure-cross-system
 description: 设计异常、依赖故障、重复请求、部分成功、权限、数据一致性以及跨角色/跨系统交互测试。基线出现外部系统、异步流程、异常或安全约束时使用。
+metadata:
+  version: "1.0.0"
+  author: TestMesh
 ---
 
 # 异常与跨系统测试

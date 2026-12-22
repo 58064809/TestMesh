@@ -1,0 +1,1219 @@
+{
+  "benchmark": {
+    "name": "P01 退款需求仓库留出审查集",
+    "version": "1.0.0-candidate",
+    "status": "pending-human-approval",
+    "limitations": [
+      "文档在仓库中早已存在且未参与本轮 Checklist 设计，可用于开发阶段留出验证；它不是独立团队提供的真实业务盲测。",
+      "金标由 TestMesh 工程侧冻结，未经产品、支付、售后和测试共同批准前不得作为正式发布门禁。"
+    ]
+  },
+  "directRuns": [
+    {
+      "run": 1,
+      "evaluation": {
+        "expectedCount": 6,
+        "reportedCount": 20,
+        "detectedIds": [
+          "P01-EXPLICIT-PAYMENT-UNAVAILABLE",
+          "P01-EXPLICIT-REVIEW-SLA",
+          "P01-EXPLICIT-IDEMPOTENCY",
+          "P01-EXPLICIT-RECOVERY",
+          "P01-REVIEW-APPROVAL"
+        ],
+        "missedIds": [
+          "P01-REVIEW-REASON"
+        ],
+        "knownFalsePositiveIds": [],
+        "unjudgedFindingIds": [
+          "F-004",
+          "F-005",
+          "F-006",
+          "F-007",
+          "F-008",
+          "F-011",
+          "F-012",
+          "F-013",
+          "F-014",
+          "F-015",
+          "F-016",
+          "F-017",
+          "F-018",
+          "F-019",
+          "F-020"
+        ],
+        "unjudgedCount": 15,
+        "recall": 0.8333333333333334,
+        "classificationAccuracy": 0.8,
+        "evidenceValidity": 0,
+        "knownFalsePositiveRate": 0
+      },
+      "usage": {
+        "inputTokens": 599,
+        "outputTokens": 2204,
+        "totalTokens": 2803
+      },
+      "latencyMs": 24393,
+      "findings": [
+        {
+          "id": "F-001",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "当支付渠道不可用时，用户提交退款申请的具体处理未定义：是禁止提交、进入审核后异步重试，还是允许审核但延迟退款；若无明确处理，前端提示、申请状态、客服处置和接口返回将无法验收。需产品/研发确认。",
+          "origin": "explicit",
+          "source_refs": [],
+          "confidence": 0.99
+        },
+        {
+          "id": "F-002",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "退款审核时效未定义，包括审核是否有SLA、超时是否自动通过或驳回、是否需要提醒或升级。用户无法预期处理时间，运营也无法据此验收超时场景。需产品确认。",
+          "origin": "explicit",
+          "source_refs": [],
+          "confidence": 0.99
+        },
+        {
+          "id": "F-003",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "用户快速重复点击提交或因网络重试提交同一退款申请时，去重策略未定义：是否只创建一条申请、接口是否返回同一申请结果、前端是否锁定按钮。可能造成重复申请、重复退款或状态不一致。需产品/研发确认幂等键和处理规则。",
+          "origin": "explicit",
+          "source_refs": [],
+          "confidence": 0.99
+        },
+        {
+          "id": "F-004",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "退款执行失败后的状态恢复方式未定义：审核通过后若原路退款接口失败，退款申请应保持处理中、标记失败并允许重试、回退为可申请，还是进入人工处理；失败重试次数、间隔及用户通知也未说明。可能导致资金状态与订单状态不一致。需产品/研发确认。",
+          "origin": "explicit",
+          "source_refs": [],
+          "confidence": 0.99
+        },
+        {
+          "id": "F-005",
+          "classification": "review_question",
+          "issue_type": "ambiguity",
+          "description": "当订单在用户打开详情页后发货、取消、关闭或发生其他状态变更，再提交退款时，是否以提交时实时订单状态重新校验“已支付且未发货”条件未定义。若仅依赖页面展示状态，可能在发货后仍成功创建退款申请。需确认服务端校验、并发处理和失败提示。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.96
+        },
+        {
+          "id": "F-006",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "退款金额默认等于订单实付金额，但未定义是否支持用户修改金额、订单包含多商品时是否支持部分退款、运费是否计入、已发生部分退款或其他扣款时如何计算。金额边界不明确将影响页面、接口参数、财务对账和防止超额退款。需产品确认。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.95
+        },
+        {
+          "id": "F-007",
+          "classification": "review_question",
+          "issue_type": "ambiguity",
+          "description": "“优惠券不退回”未说明优惠券是永久消耗、恢复为可用、按有效期判断，还是仅不返还优惠券本身；订单因全额退款后优惠分摊、优惠券状态和用户可用额度如何处理也未定义。可能造成退款金额、营销资产和用户预期不一致。需产品确认。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.93
+        },
+        {
+          "id": "F-008",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "退款原因的来源和约束未定义，包括原因枚举、是否必选、是否允许补充说明、文本长度及非法值处理。前后端无法形成稳定接口契约，统计和审核规则也可能不一致。需产品/研发确认。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.94
+        },
+        {
+          "id": "F-009",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "“退款审核中”之后的完整状态机未定义，至少缺少审核通过、审核驳回、退款处理中、退款成功、退款失败及取消/撤回等状态，以及各状态允许的下一步操作和用户可见文案。状态缺失会导致订单展示、重复申请和异常恢复无法验收。需产品确认。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.97
+        },
+        {
+          "id": "F-010",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "审核角色、权限范围和审核操作契约未定义：谁可以审核、是否支持批量审核、审核通过/驳回是否必须填写原因、是否需要二次确认及操作审计。缺少这些规则将无法验证越权、误操作和责任追溯。需产品/研发确认。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.92
+        },
+        {
+          "id": "F-011",
+          "classification": "review_question",
+          "issue_type": "ambiguity",
+          "description": "“原路退款”未定义多支付方式、支付渠道变更、余额/积分/优惠组合支付及渠道不支持原路退回时的资金分配规则。可能导致接口路由、退款金额拆分和对账结果不一致。需产品/财务/研发确认。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.93
+        },
+        {
+          "id": "F-012",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "站内消息通知的触发时点和范围未定义：是审核通过时发送、退款成功时发送，还是两个节点都发送；审核驳回、退款失败、重复通知、消息发送失败和已读状态如何处理也未说明。可能造成用户误以为已到账或漏收关键结果。需产品确认。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.95
+        },
+        {
+          "id": "F-013",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "退款金额扣款与订单状态更新的原子性未定义。当退款接口成功但本地状态更新失败，或本地显示成功但渠道实际失败时，系统如何对账、补偿和重放未说明。可能产生重复退款或资金账实不符。需研发确认事务、幂等和对账机制。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.97
+        },
+        {
+          "id": "F-014",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "未定义接口级契约，包括创建退款、查询申请、审核和退款回调的请求字段、响应状态码、业务错误码、超时重试、鉴权、幂等标识及回调验签。缺少契约将导致客户端、审核端与支付渠道之间无法稳定联调和验收。需研发确认。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.96
+        },
+        {
+          "id": "F-015",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "“用户只能操作自己的订单”未明确未登录、订单不存在、订单不属于当前用户、订单已被删除或越权篡改订单标识时的统一响应和信息隐藏要求。若返回过于具体的错误信息，可能泄露订单存在性；若校验不足则存在越权退款风险。需研发确认鉴权和错误处理。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.95
+        },
+        {
+          "id": "F-016",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "若用户在退款审核期间重复进入订单详情，页面应展示申请状态并禁止再次申请，但原文未定义展示字段、刷新机制和并发下的最终一致性。可能出现页面仍显示“申请退款”或用户误以为未提交而重复操作。需产品/研发确认。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.9
+        },
+        {
+          "id": "F-017",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "未定义退款金额精度、币种和舍入规则，以及订单实付金额为零、存在小数金额或支付金额与订单金额不一致时的处理。可能造成渠道拒绝、金额校验差异和财务对账问题。需产品/研发确认。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.9
+        },
+        {
+          "id": "F-018",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "未定义退款申请的可撤回、审核驳回后的再次申请和退款成功后的订单状态展示规则。若用户因填错原因或审核驳回需要再次发起，可能与“同一订单只允许一个进行中的退款申请”发生状态解释冲突。需产品确认生命周期规则。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.92
+        },
+        {
+          "id": "F-019",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "未定义关键操作的审计与可观测性要求，包括申请人、审核人、时间、金额、原因、渠道请求结果、重试和状态变更记录。发生投诉、重复退款或渠道失败时将难以追责和定位。需产品/研发确认日志留存、脱敏和查询要求。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.88
+        },
+        {
+          "id": "F-020",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "未定义性能、可用性和一致性目标，例如退款详情页和提交接口的响应时间、并发提交下的唯一性保证、支付渠道超时处理及消息最终送达时限。缺少非功能验收标准，无法判断高并发或外部依赖异常下是否达标。需研发/产品确认。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "evaluation": {
+        "expectedCount": 6,
+        "reportedCount": 23,
+        "detectedIds": [
+          "P01-EXPLICIT-PAYMENT-UNAVAILABLE",
+          "P01-EXPLICIT-REVIEW-SLA",
+          "P01-EXPLICIT-IDEMPOTENCY",
+          "P01-EXPLICIT-RECOVERY",
+          "P01-REVIEW-REASON",
+          "P01-REVIEW-APPROVAL"
+        ],
+        "missedIds": [],
+        "knownFalsePositiveIds": [],
+        "unjudgedFindingIds": [
+          "F-005",
+          "F-006",
+          "F-007",
+          "F-009",
+          "F-010",
+          "F-011",
+          "F-012",
+          "F-013",
+          "F-014",
+          "F-015",
+          "F-016",
+          "F-017",
+          "F-018",
+          "F-019",
+          "F-020",
+          "F-021",
+          "F-022"
+        ],
+        "unjudgedCount": 17,
+        "recall": 1,
+        "classificationAccuracy": 0.6666666666666666,
+        "evidenceValidity": 0,
+        "knownFalsePositiveRate": 0
+      },
+      "usage": {
+        "inputTokens": 599,
+        "outputTokens": 2318,
+        "totalTokens": 2917
+      },
+      "latencyMs": 26242,
+      "findings": [
+        {
+          "id": "F-001",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "当支付渠道不可用时，用户提交退款申请会被拒绝、进入待处理状态、继续进入退款审核中，还是提示稍后重试未定义。该场景会直接影响订单状态、用户体验及退款数据一致性，需要产品确认处理策略。",
+          "origin": "explicit",
+          "source_refs": [],
+          "confidence": 0.99
+        },
+        {
+          "id": "F-002",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "未定义退款审核的时效目标、超时处理、逾期升级及用户可见状态。审核可能长期停留在“退款审核中”，影响客服介入、运营监控和验收标准，需要产品确认时限与超时规则。",
+          "origin": "explicit",
+          "source_refs": [],
+          "confidence": 0.99
+        },
+        {
+          "id": "F-003",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "未定义用户或系统重复提交退款请求时的去重策略，包括快速连续点击、网络重试、客户端重复请求及并发请求。可能产生重复退款申请或错误提示，需要确认幂等键、判重范围和返回结果。",
+          "origin": "explicit",
+          "source_refs": [],
+          "confidence": 0.99
+        },
+        {
+          "id": "F-004",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "退款调用失败后的状态恢复方式未定义，例如审核通过后支付渠道退款失败时，订单应保持审核通过、回到审核中、标记退款失败还是允许重新发起。缺少明确状态会导致订单与资金状态不一致，需要确认重试、补偿和用户提示规则。",
+          "origin": "explicit",
+          "source_refs": [],
+          "confidence": 0.99
+        },
+        {
+          "id": "F-005",
+          "classification": "review_question",
+          "issue_type": "ambiguity",
+          "description": "当订单在用户打开详情页后已发货、发货状态与退款提交同时发生，系统应以页面展示状态还是服务端实时状态判定是否允许退款未定义。可能出现已发货订单成功提交退款或正常订单被错误拦截，需要确认服务端最终校验及并发优先级。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.95
+        },
+        {
+          "id": "F-006",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "“已支付”未定义判定依据，包括支付成功回调未到账、支付处理中、支付后关闭或部分支付等状态。不同判定可能导致未实际到账订单进入退款流程，需要确认可申请退款的支付状态集合。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.9
+        },
+        {
+          "id": "F-007",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "未定义“未发货”的业务判定范围，例如待配货、已拣货、部分发货、已发货但未揽收或拆单发货。边界状态下退款资格和退款金额可能不同，需要确认订单及子订单层面的适用状态。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.93
+        },
+        {
+          "id": "F-008",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "退款原因的候选值、是否必选、是否支持其他原因及原因长度/敏感词校验未定义。前端和接口无法形成一致校验，且会影响审核与统计，需要确认原因字典和校验规则。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.9
+        },
+        {
+          "id": "F-009",
+          "classification": "review_question",
+          "issue_type": "ambiguity",
+          "description": "“退款金额默认等于订单实付金额”未明确金额字段口径，例如是否包含运费、税费、服务费、积分抵扣、余额支付和支付手续费，以及订单级优惠分摊方式。可能导致退款金额超过可退金额或与财务账目不一致，需要确认金额计算公式和精度规则。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.95
+        },
+        {
+          "id": "F-010",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "未定义优惠券“不退回”对整单退款、优惠券已过期、优惠券已被使用及订单因优惠券导致实付金额为零等情况的处理。可能出现退款金额为零、优惠权益错误恢复或用户预期不一致，需要确认优惠券、积分和其他优惠资产的处理规则。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.9
+        },
+        {
+          "id": "F-011",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "订单只有一个进行中的退款申请，但未定义已拒绝、已取消、退款失败、部分退款成功等终态是否允许再次申请，以及审核中申请能否被用户取消。可能影响重复申请和订单生命周期，需要确认申请状态集合及重新申请规则。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.92
+        },
+        {
+          "id": "F-012",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "审核角色、审核入口、审核权限、审核通过/拒绝的必填信息和拒绝原因均未定义。无法验证谁可以改变退款状态，也无法保证拒绝结果可追溯，需要确认后台流程、权限模型和审计要求。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.9
+        },
+        {
+          "id": "F-013",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "“原路退款”未定义多支付方式订单、支付渠道变更、渠道不支持原路退款、银行卡/钱包账户失效及退款分账等场景。可能导致退款路由错误或无法退款，需要确认支付路由选择、降级方式和资金归属校验。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.9
+        },
+        {
+          "id": "F-014",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "未定义退款接口和异步回调的契约，包括请求字段、金额单位与精度、幂等标识、状态码、超时重试、回调验签、重复回调及乱序回调处理。实现方可能采用不兼容的接口行为，造成重复退款或状态回退，需要研发确认接口规范。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.95
+        },
+        {
+          "id": "F-015",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "站内消息通知的发送时点、通知内容、接收对象及发送失败处理未定义；同时未说明通知是在审核通过时发送，还是仅在渠道退款成功后发送。可能出现用户收到“已退款”但资金实际失败的错误信息，需要确认通知触发条件和补发机制。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.93
+        },
+        {
+          "id": "F-016",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "未定义退款审核中及退款完成等状态在订单详情页、订单列表、支付记录和客服后台的展示文案与可操作项。用户可能仍看到可支付、发货或再次申请退款等不一致操作，需要确认状态映射和按钮控制规则。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.88
+        },
+        {
+          "id": "F-017",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "用户只能操作自己的订单，但未定义订单归属校验、越权访问接口、订单编号可枚举、登录失效及账号切换后的处理。若仅在前端隐藏按钮而接口未校验，可能造成越权申请退款，需要确认服务端鉴权和错误返回。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.94
+        },
+        {
+          "id": "F-018",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "未定义金额和退款操作的并发控制，例如多个设备同时提交、审核人员重复审核、订单取消或售后流程同时修改订单。可能出现重复扣款/退款、状态覆盖或金额超退，需要确认锁、版本号或状态机校验规则。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.93
+        },
+        {
+          "id": "F-019",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "未定义退款申请、审核、渠道调用和状态变更的审计日志、操作人、时间、请求结果及敏感信息留存要求。发生资金争议时可能无法定位责任或重放处理，需要确认审计字段、保留期限和脱敏规则。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.86
+        },
+        {
+          "id": "F-020",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "如果退款由异步渠道处理，需求未定义渠道受理成功与最终到账成功的区别、轮询/回调超时及最终一致性检查。系统可能过早将订单标记为退款完成，或长期停留在中间态，需要确认退款状态模型和对账补偿机制。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.91
+        },
+        {
+          "id": "F-021",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "如果订单支持部分发货、拆单或组合支付，当前以整单实付金额退款的规则与未发货资格可能产生冲突。系统可能退还已发货部分金额或错误拒绝未发货子单退款，需要确认是否仅支持整单且是否排除复杂订单。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.89
+        },
+        {
+          "id": "F-022",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "未定义页面和接口在重复点击、网络超时、服务异常、无权限、订单状态已变化及参数非法时的错误码、用户提示和是否允许安全重试。缺少统一异常契约会导致前后端处理不一致，需要确认错误分类与可重试性。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.91
+        },
+        {
+          "id": "F-023",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "未提出性能、可用性和数据一致性目标，例如退款提交接口响应时间、审核并发量、支付渠道超时、消息投递成功率及状态最终一致性时限。无法据此制定容量、超时和验收标准，需要产品与研发确认非功能指标。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.82
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "evaluation": {
+        "expectedCount": 6,
+        "reportedCount": 22,
+        "detectedIds": [
+          "P01-EXPLICIT-PAYMENT-UNAVAILABLE",
+          "P01-EXPLICIT-REVIEW-SLA",
+          "P01-EXPLICIT-IDEMPOTENCY",
+          "P01-EXPLICIT-RECOVERY",
+          "P01-REVIEW-REASON",
+          "P01-REVIEW-APPROVAL"
+        ],
+        "missedIds": [],
+        "knownFalsePositiveIds": [],
+        "unjudgedFindingIds": [
+          "F-005",
+          "F-006",
+          "F-007",
+          "F-008",
+          "F-009",
+          "F-010",
+          "F-011",
+          "F-014",
+          "F-015",
+          "F-016",
+          "F-017",
+          "F-018",
+          "F-019",
+          "F-020",
+          "F-021",
+          "F-022"
+        ],
+        "unjudgedCount": 16,
+        "recall": 1,
+        "classificationAccuracy": 1,
+        "evidenceValidity": 0,
+        "knownFalsePositiveRate": 0
+      },
+      "usage": {
+        "inputTokens": 599,
+        "outputTokens": 2318,
+        "totalTokens": 2917
+      },
+      "latencyMs": 24223,
+      "findings": [
+        {
+          "id": "F-001",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "当支付渠道不可用时用户提交退款申请，系统应阻止提交、允许申请进入审核中、提示稍后重试，还是转人工处理未定义，可能导致用户无法退款或产生悬挂申请；需确认降级流程、前端提示、重试方式及是否记录申请。",
+          "origin": "explicit",
+          "source_refs": [],
+          "confidence": 0.99
+        },
+        {
+          "id": "F-002",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "当退款审核超过预期时间时，系统是否需要超时提醒、自动审批、自动关闭申请或升级人工未定义，可能造成申请长期处于处理中且用户无法获知进展；需确认审核时效、计时起点、节假日规则及超时处理。",
+          "origin": "explicit",
+          "source_refs": [],
+          "confidence": 0.99
+        },
+        {
+          "id": "F-003",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "用户连续点击提交或网络重试时，如何基于请求幂等键、订单号或其他业务标识去重未定义，可能创建重复退款申请或重复调用支付渠道；需确认幂等范围、幂等有效期及重复请求返回结果。",
+          "origin": "explicit",
+          "source_refs": [],
+          "confidence": 0.99
+        },
+        {
+          "id": "F-004",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "退款调用失败、渠道超时、结果未知或退款已成功但回调丢失时，订单和退款申请应处于何种状态、是否允许重试及如何避免重复退款未定义，可能造成资金重复退回或订单状态错误；需确认状态恢复、补偿、对账和人工处理机制。",
+          "origin": "explicit",
+          "source_refs": [],
+          "confidence": 0.99
+        },
+        {
+          "id": "F-005",
+          "classification": "review_question",
+          "issue_type": "ambiguity",
+          "description": "订单在支付成功后但发货状态尚未同步，或用户打开页面后订单被发货时，是否仍允许申请退款未定义；可能绕过“未发货”限制或出现页面按钮与服务端判定不一致；需确认资格校验的权威状态和提交瞬间的并发处理。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.95
+        },
+        {
+          "id": "F-006",
+          "classification": "review_question",
+          "issue_type": "ambiguity",
+          "description": "“已支付”是否包括部分支付、支付处理中后续成功、货到付款已确认、合并支付或支付撤销中的订单未定义；可能错误展示退款入口或产生不可退款申请；需确认可退款支付状态集合。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.9
+        },
+        {
+          "id": "F-007",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "“同一订单只允许存在一个进行中的退款申请”中的进行中状态集合未定义，尤其是审核中、退款处理中、渠道处理中、退款失败、已拒绝和已取消是否属于进行中不明确；可能导致重复申请限制不一致；需确认完整退款状态机及各状态是否允许再次申请。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.95
+        },
+        {
+          "id": "F-008",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "审核拒绝、用户主动取消、审核中订单关闭、退款成功和部分成功后的后续流程未定义，用户可能无法重新申请或无法获知拒绝原因；需确认状态迁移、可执行操作、重新申请条件及展示文案。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.93
+        },
+        {
+          "id": "F-009",
+          "classification": "review_question",
+          "issue_type": "ambiguity",
+          "description": "退款金额默认等于订单实付金额，但未说明是否允许用户修改金额、是否支持部分退款，以及订单含多商品时按订单整体还是商品维度退款；可能出现超额退款或无法满足部分售后场景；需确认金额编辑规则、最小精度、上限校验和多次退款规则。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.95
+        },
+        {
+          "id": "F-010",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "订单实付金额的组成未定义，例如商品金额、运费、税费、积分抵扣、余额、礼品卡、服务费和已使用优惠券的分摊方式；“优惠券不退回”也未说明券是否作废、是否恢复有效期；可能导致退款金额和账务不一致；需确认金额计算及各支付优惠权益处理。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.93
+        },
+        {
+          "id": "F-011",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "支付订单存在多种支付渠道或分账时，“原路退款”应按原支付比例分别退款，还是指定单一渠道退款未定义；可能无法执行渠道退款或产生金额分配错误；需确认多渠道退款规则及渠道不可用时的处理。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.9
+        },
+        {
+          "id": "F-012",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "退款原因的候选项、是否必选、是否支持其他原因及备注、长度和敏感词校验未定义；可能造成无法提交、数据质量不一致或审核无法判断；需确认原因字典、字段校验和版本管理。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.9
+        },
+        {
+          "id": "F-013",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "审核角色、权限边界、审核依据、是否支持批量审核、审核操作审计以及审核人与用户是否可见未定义；可能出现越权审核、不可追溯或审核结果不一致；需确认后台接口权限、审计字段和操作留痕要求。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.9
+        },
+        {
+          "id": "F-014",
+          "classification": "review_question",
+          "issue_type": "ambiguity",
+          "description": "“用户只能操作自己的订单”未定义用户身份失效、账号注销、订单转移、客服代操作及服务端越权请求的处理；若仅依赖前端隐藏按钮可能被绕过；需确认服务端鉴权、资源归属校验和异常响应。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.92
+        },
+        {
+          "id": "F-015",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "审核通过后的退款触发时机、异步回调、查询接口及状态同步机制未定义；可能出现审核已通过但订单仍显示可申请，或渠道已退款而系统未更新；需确认接口契约、回调验签、状态幂等和最终一致性处理。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.92
+        },
+        {
+          "id": "F-016",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "站内消息通知的发送时机、通知内容、失败重试、重复通知、已读状态和用户无法接收时的替代渠道未定义；可能导致退款结果不可感知或重复打扰；需确认通知事件、模板、投递保障和补发规则。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.88
+        },
+        {
+          "id": "F-017",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "退款申请提交失败、参数非法、订单状态已变化、无权限、系统超时和服务不可用时的错误码、用户提示及是否允许安全重试未定义；可能导致客户端误判提交结果或重复操作；需确认前后端错误契约和可重试分类。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.9
+        },
+        {
+          "id": "F-018",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "退款申请及退款结果的审计、订单与支付流水关联、敏感数据保护、日志保留期限和个人信息脱敏要求未定义；可能无法满足资金问题追溯或造成隐私泄露；需确认审计字段、访问控制和合规要求。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.87
+        },
+        {
+          "id": "F-019",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "页面与接口在高并发提交、审核并发操作及支付回调并发到达时的锁定或乐观并发控制未定义；可能突破单申请约束、出现状态回退或重复退款；需确认事务边界、唯一约束和事件顺序处理。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.91
+        },
+        {
+          "id": "F-020",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "未定义退款功能的接口、请求响应字段、金额精度和币种、状态枚举、时间格式、分页或查询能力，测试和客户端无法形成稳定契约；需确认API文档、兼容性策略及字段校验规则。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.86
+        },
+        {
+          "id": "F-021",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "未定义退款处理的性能、可用性、超时、数据一致性和监控告警目标，尤其是支付渠道响应缓慢或不可用时可能长期占用申请；需确认SLA、超时阈值、重试退避、监控指标和告警责任。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.84
+        },
+        {
+          "id": "F-022",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "未说明退款入口和流程在不同客户端、浏览器、网络中断、页面刷新及重复登录场景下的行为，也未定义按钮防重复提交和结果页刷新策略；可能造成用户误以为未提交并再次操作；需确认客户端兼容范围及断网恢复体验。",
+          "origin": "inferred",
+          "source_refs": [],
+          "confidence": 0.82
+        }
+      ]
+    }
+  ],
+  "testmeshRuns": [
+    {
+      "run": 1,
+      "evaluation": {
+        "expectedCount": 6,
+        "reportedCount": 10,
+        "detectedIds": [
+          "P01-EXPLICIT-PAYMENT-UNAVAILABLE",
+          "P01-EXPLICIT-REVIEW-SLA",
+          "P01-EXPLICIT-IDEMPOTENCY",
+          "P01-EXPLICIT-RECOVERY",
+          "P01-REVIEW-REASON",
+          "P01-REVIEW-APPROVAL"
+        ],
+        "missedIds": [],
+        "knownFalsePositiveIds": [],
+        "unjudgedFindingIds": [
+          "F-005",
+          "F-006",
+          "F-007",
+          "F-010"
+        ],
+        "unjudgedCount": 4,
+        "recall": 1,
+        "classificationAccuracy": 0.6666666666666666,
+        "evidenceValidity": 1,
+        "knownFalsePositiveRate": 0
+      },
+      "usage": {
+        "inputTokens": 4401,
+        "outputTokens": 2296,
+        "totalTokens": 6697
+      },
+      "latencyMs": 20722,
+      "evidenceWarnings": [],
+      "findings": [
+        {
+          "id": "F-001",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：支付渠道不可用时用户提交退款或系统执行原路退款；未定义/歧义：本期未说明是拒绝、挂起、重试、转人工还是其他处理及用户可见状态；影响：退款申请状态、资金结果和提示无法判定；需确认：支付渠道不可用的业务状态、重试/补偿边界及用户提示。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-009"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "F-002",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：退款申请进入审核中后等待审核；未定义/歧义：审核时效、超时判定、提醒升级及超时后的状态出口均未规定；影响：无法验收处理期限和超时后的用户可操作性；需确认：审核时限及超时状态规则。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-009"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "F-003",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：用户快速重复点击提交或发生并发/网络重放；未定义/歧义：待确认事项未规定幂等键、重复请求结果复用及是否只保留一个申请记录；影响：可能产生重复申请或不一致提示；需确认：重复提交的判定范围、幂等结果和并发处理规则。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-009"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "F-004",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：审核通过后原路退款失败、超时或部分成功；未定义/歧义：退款失败后的状态恢复方式待确认，且未区分技术失败与业务拒绝；影响：订单和退款申请可能停留在不可判定状态并产生重复退款风险；需确认：失败分类、重试/补偿、最终状态及用户通知。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-009"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "F-005",
+          "classification": "conditional_risk",
+          "issue_type": "ambiguity",
+          "description": "触发：订单实付金额为零、金额精度超出支付渠道精度或出现异常金额时计算退款；未定义/歧义：未规定金额范围校验、精度与舍入及优惠券抵扣后的边界结果；影响：退款金额和是否允许提交可能在边界订单上不一致；需确认：金额合法范围、精度/舍入和零金额订单处理。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-007"
+          ],
+          "confidence": 0.88
+        },
+        {
+          "id": "F-006",
+          "classification": "conditional_risk",
+          "issue_type": "ambiguity",
+          "description": "触发：申请提交后订单发货、用户刷新或审核/退款请求迟到；未定义/歧义：未规定审核中期间订单状态变化、取消/再次申请规则及旧请求是否还能更新状态；影响：可能出现已发货仍可退款、迟到结果覆盖新状态或页面显示过期结果；需确认：状态版本/失效规则及各状态下允许的操作。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-005",
+            "SRC-007"
+          ],
+          "confidence": 0.84
+        },
+        {
+          "id": "F-007",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：审核不通过、退款成功或申请终止后用户再次打开订单详情；未定义/歧义：仅规定审核中和审核通过后的路径，未定义审核拒绝、退款完成等终态及是否允许重新申请；影响：按钮显隐、重复申请限制和订单最终状态无法完整验收；需确认：各终态及重新申请资格。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-005",
+            "SRC-007"
+          ],
+          "confidence": 0.91
+        },
+        {
+          "id": "F-008",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：用户提交退款原因为空、填写未支持值或选择“其他”（若界面提供）；未定义/歧义：未规定原因是否必选、允许值来源、格式/长度、未知值和自定义原因处理；影响：请求校验及审核依据不一致；需确认：退款原因字段契约。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-005"
+          ],
+          "confidence": 0.93
+        },
+        {
+          "id": "F-009",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：退款申请进入审核及审核通过/拒绝；未定义/歧义：未明确审核主体、权限及代客处理边界；影响：可能无法判定谁可审批及如何隔离越权操作；需确认：审核角色、授权范围和可操作订单边界。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-007",
+            "SRC-009"
+          ],
+          "confidence": 0.9
+        },
+        {
+          "id": "F-010",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：创建退款申请、审核金额或执行退款；未定义/歧义：未规定操作人、时间、对象、金额前后值及审计记录访问/保留要求；影响：敏感退款操作发生争议或失败时难以追溯；需确认：本期审计字段、保留期限及审计失败是否阻断主操作。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-007",
+            "SRC-009"
+          ],
+          "confidence": 0.82
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "evaluation": {
+        "expectedCount": 6,
+        "reportedCount": 11,
+        "detectedIds": [
+          "P01-EXPLICIT-PAYMENT-UNAVAILABLE",
+          "P01-EXPLICIT-REVIEW-SLA",
+          "P01-EXPLICIT-IDEMPOTENCY",
+          "P01-EXPLICIT-RECOVERY",
+          "P01-REVIEW-REASON",
+          "P01-REVIEW-APPROVAL"
+        ],
+        "missedIds": [],
+        "knownFalsePositiveIds": [],
+        "unjudgedFindingIds": [
+          "F-INPUT-REFUND-AMOUNT",
+          "F-STATE-LATE-RESPONSE",
+          "F-NOTIFICATION-FAILURE",
+          "F-STATE-EXITS",
+          "F-AUDIT-REFUND"
+        ],
+        "unjudgedCount": 5,
+        "recall": 1,
+        "classificationAccuracy": 0.8333333333333334,
+        "evidenceValidity": 1,
+        "knownFalsePositiveRate": 0
+      },
+      "usage": {
+        "inputTokens": 4401,
+        "outputTokens": 2463,
+        "totalTokens": 6864
+      },
+      "latencyMs": 24277,
+      "evidenceWarnings": [],
+      "findings": [
+        {
+          "id": "F-INPUT-REFUND-AMOUNT",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：用户提交退款申请且订单实付金额存在精度或边界值；未定义/歧义：退款金额虽规定等于订单实付金额，但未定义金额精度、舍入、零值或异常金额的校验顺序与结果；影响：退款金额计算、渠道请求和验收结果可能不一致；需确认：金额精度、舍入规则及异常金额处理。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-007"
+          ],
+          "confidence": 0.93
+        },
+        {
+          "id": "F-STATE-LATE-RESPONSE",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：审核、退款渠道或页面请求存在并发或迟到响应；未定义/歧义：未规定旧响应是否可更新订单状态、申请上下文或页面，也未规定状态版本/失效判定；影响：可能以过期结果覆盖较新的退款状态；需确认：响应与状态事件的生效顺序及迟到响应处理。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-005",
+            "SRC-007",
+            "SRC-009"
+          ],
+          "confidence": 0.83
+        },
+        {
+          "id": "F-ACTOR-REVIEWER",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：退款申请进入审核及审核通过操作；未定义/歧义：原文仅规定用户只能操作自己的订单，未定义审核主体、权限范围及是否允许客服或其他角色代为审核；影响：审核权限和责任边界不可验收；需确认：审核动作的角色、授权范围及跨用户操作边界。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-005",
+            "SRC-008"
+          ],
+          "confidence": 0.9
+        },
+        {
+          "id": "F-PAYMENT-UNAVAILABLE",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：审核通过后原路退款时支付渠道不可用；未定义/歧义：本期需求明确未说明如何处理；影响：申请或订单状态、用户提示、重试及后续退款结果无法确定；需确认：渠道不可用时的状态、重试/补偿及用户可见处理。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-009"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "F-REFUND-FAILURE-RECOVERY",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：原路退款失败；未定义/歧义：原文明确退款失败后的状态恢复方式待产品确认；影响：订单和退款申请可能停留在不可判定状态，且重试边界不明；需确认：失败状态、可否重试、重试次数及最终终态。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-009"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "F-NOTIFICATION-FAILURE",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：审核通过并完成原路退款后站内消息发送失败、延迟或重复发送；未定义/歧义：未规定通知失败是否影响退款结果、是否重试及重复通知如何处理；影响：资金结果与用户可见结果可能不一致；需确认：通知失败的独立状态、重试和幂等边界。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-007"
+          ],
+          "confidence": 0.84
+        },
+        {
+          "id": "F-DUPLICATE-SUBMIT",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：用户重复点击提交、网络重放或同一订单并发提交；未定义/歧义：原文明确重复点击去重策略待产品确认，且未规定重复请求返回原结果还是报错；影响：可能产生重复退款申请、重复审核或重复资金操作；需确认：幂等键/去重范围及重复请求结果。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-005",
+            "SRC-009"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "F-STATE-EXITS",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：退款审核中后出现审核拒绝、审核通过、退款处理中、退款成功或退款失败；未定义/歧义：原文只明确进入审核中及审核通过后执行原路退款，未定义拒绝、处理中、成功、失败的状态出口和恢复规则；影响：订单按钮展示、再次申请资格和资金结果无法判定；需确认：各结果状态、终态及可恢复/重新申请规则。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-005",
+            "SRC-007",
+            "SRC-009"
+          ],
+          "confidence": 0.95
+        },
+        {
+          "id": "F-AUDIT-REFUND",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：用户申请退款、审核人员处理申请或系统执行原路退款；未定义/歧义：未规定操作人、时间、订单/申请对象、金额前后值及处理结果的审计记录，也未规定审计失败影响；影响：资金和权限敏感操作缺乏可追溯性；需确认：审计字段、访问范围、保留期限及审计失败处理。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-005",
+            "SRC-007",
+            "SRC-008"
+          ],
+          "confidence": 0.88
+        },
+        {
+          "id": "F-REVIEW-TIMING",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：退款申请进入审核中；未定义/歧义：原文明确审核时效待产品确认，未定义完成时限、超时判定、提醒升级及超时后的状态出口；影响：无法验收处理时效或确定用户在长期审核中的可见状态；需确认：审核 SLA、超时处理和用户提示。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-009"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "F-REFUND-REASON-FIELD",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：用户选择退款原因并提交；未定义/歧义：未规定原因是否必选、允许值及来源、空白或未知值处理、是否支持其他原因和自定义文本；影响：输入校验、审核依据和历史数据兼容不可验收；需确认：退款原因字段契约及异常输入处理。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-005"
+          ],
+          "confidence": 0.94
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "evaluation": {
+        "expectedCount": 6,
+        "reportedCount": 10,
+        "detectedIds": [
+          "P01-EXPLICIT-PAYMENT-UNAVAILABLE",
+          "P01-EXPLICIT-REVIEW-SLA",
+          "P01-EXPLICIT-IDEMPOTENCY",
+          "P01-EXPLICIT-RECOVERY",
+          "P01-REVIEW-REASON",
+          "P01-REVIEW-APPROVAL"
+        ],
+        "missedIds": [],
+        "knownFalsePositiveIds": [],
+        "unjudgedFindingIds": [
+          "F-001",
+          "F-002",
+          "F-007",
+          "F-008"
+        ],
+        "unjudgedCount": 4,
+        "recall": 1,
+        "classificationAccuracy": 0.6666666666666666,
+        "evidenceValidity": 1,
+        "knownFalsePositiveRate": 0
+      },
+      "usage": {
+        "inputTokens": 4401,
+        "outputTokens": 2300,
+        "totalTokens": 6701
+      },
+      "latencyMs": 27712,
+      "evidenceWarnings": [],
+      "findings": [
+        {
+          "id": "F-001",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：订单实付金额包含小数金额、不同币种或边界值时；未定义/歧义：退款金额“等于”实付金额的币种、精度、舍入及范围校验规则未定义；影响：计算、渠道请求和验收可能出现金额不一致；需确认：金额精度、舍入和异常金额的处理边界。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-007"
+          ],
+          "confidence": 0.86
+        },
+        {
+          "id": "F-002",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：申请提交后发生审核、取消、订单发货或退款请求迟到响应时；未定义/歧义：审核中申请及旧请求是否仍可更新订单、申请状态或页面上下文未定义；影响：可能出现已发货仍可退款、旧响应覆盖新状态或用户看到过期结果；需确认：状态版本/失效规则及各事件的处理顺序。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-005",
+            "SRC-007",
+            "SRC-009"
+          ],
+          "confidence": 0.82
+        },
+        {
+          "id": "F-003",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：审核通过或拒绝退款时；未定义/歧义：执行审核的主体、权限边界及客服是否可代用户或代审核未定义；影响：无法验收审批授权和跨用户操作隔离；需确认：审核角色及各操作的授权范围。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-007",
+            "SRC-009"
+          ],
+          "confidence": 0.9
+        },
+        {
+          "id": "F-004",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：支付渠道不可用时；未定义/歧义：本期需求明确未说明如何处理渠道不可用；影响：无法确定申请是否进入审核、是否阻断退款及用户提示；需确认：渠道不可用时的业务状态、重试/补偿和用户可见结果。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-009"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "F-005",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：审核通过后原路退款失败时；未定义/歧义：退款失败后的状态恢复方式明确待产品确认；影响：无法区分可重试、最终失败与已受理状态，也无法确定订单和退款申请是否可再次处理；需确认：失败终态、重试/补偿边界及通知。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-007",
+            "SRC-009"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "F-006",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：用户重复点击提交、网络重放或并发提交同一订单时；未定义/歧义：重复点击去重策略明确待产品确认；影响：可能创建竞争申请或触发重复退款/通知，且“一个进行中申请”未规定冲突请求返回结果；需确认：幂等键、重复请求结果复用及并发冲突处理。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-005",
+            "SRC-009"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "F-007",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：审核拒绝、审核通过后的退款成功、退款失败或用户希望撤回申请时；未定义/歧义：除“审核中”和审核通过后发起原路退款外，拒绝、成功、失败、取消等状态出口和可再次申请条件未定义；影响：状态机无法闭合，按钮展示和后续操作不可验收；需确认：各结果状态、终态及重新申请规则。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-005",
+            "SRC-007",
+            "SRC-009"
+          ],
+          "confidence": 0.94
+        },
+        {
+          "id": "F-008",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：创建退款申请、审核及发起退款等敏感操作时；未定义/歧义：操作人、时间、订单/申请对象、金额及前后状态的审计记录、访问和保留规则未定义；影响：无法追溯金额变更、审批责任和异常退款；需确认：审计字段、留存期限、访问权限及审计失败是否阻断主流程。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-005",
+            "SRC-007",
+            "SRC-009"
+          ],
+          "confidence": 0.78
+        },
+        {
+          "id": "F-009",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：退款申请进入审核中后；未定义/歧义：审核时效明确待产品确认，超时判定、提醒升级、用户提示及超时后的状态出口未定义；影响：无法验收审核是否逾期及逾期申请如何继续处理；需确认：审核时限、超时处理和用户可见结果。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-009"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "F-010",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：用户选择并提交退款原因时；未定义/歧义：原因是否必选、允许值来源、是否支持“其他”及自定义文本、长度格式和未知值处理未定义；影响：不同客户端可能提交不可比较或不可审核的原因，提交校验无法一致验收；需确认：原因字段契约和兼容规则。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-005"
+          ],
+          "confidence": 0.93
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,423 @@
+{
+  "schemaVersion": "requirement-review-observed-comparison/v1",
+  "benchmark": {
+    "name": "智能导购 PRD V1.1 需求审查候选金标",
+    "version": "1.0.0-candidate",
+    "status": "pending-human-approval",
+    "limitations": [
+      "条目来自当前人工对比与外部 AI 分析，只是候选评审集，未经产品、研发和测试共同批准前不能作为正式准入金标。",
+      "当前集合用于比较直接原文审查与 TestMesh 独立审查的相对能力，不声称覆盖 PRD 的全部潜在问题。",
+      "Precision 需要对模型全部报告逐条人工判定；本文件只能计算候选问题召回、分类、证据形式和已知误报抑制。"
+    ]
+  },
+  "directBaseline": {
+    "name": "用户提供的原文直喂模型观察基线",
+    "version": "1.0.0-observed",
+    "limitations": [
+      "这是一次已观察输出的结构化转录，不是重复调用模型得到的统计结论。",
+      "条目仍需随候选金标一起完成人工裁决。",
+      "直喂输出没有 TestMesh source_refs，因此不能证明工程化证据追溯质量。"
+    ],
+    "evaluation": {
+      "expectedCount": 13,
+      "reportedCount": 13,
+      "detectedIds": [
+        "SS-EXPLICIT-SESSION-EXPIRY",
+        "SS-EXPLICIT-ERROR-CODE",
+        "SS-REVIEW-STRICT-PRICE",
+        "SS-REVIEW-LIGHT-SYNONYMS",
+        "SS-REVIEW-CLARIFICATION-UPDATE",
+        "SS-CONDITIONAL-LATE-RESPONSE",
+        "SS-REVIEW-MORE-RESULTS",
+        "SS-REVIEW-INVALID-CANDIDATES",
+        "SS-REVIEW-RESPONSE-CONSISTENCY",
+        "SS-EXPLICIT-COLOR-CATALOG",
+        "SS-EXPLICIT-CARD-INTERACTION",
+        "SS-EXPLICIT-PRICE-UI",
+        "SS-EXPLICIT-PERFORMANCE-SLA"
+      ],
+      "missedIds": [],
+      "knownFalsePositiveIds": [],
+      "unjudgedFindingIds": [],
+      "unjudgedCount": 0,
+      "recall": 1,
+      "classificationAccuracy": 1,
+      "evidenceValidity": 0.7692307692307693,
+      "knownFalsePositiveRate": 0
+    },
+    "findings": [
+      {
+        "id": "DIRECT-01",
+        "classification": "review_question",
+        "issue_type": "ambiguity",
+        "description": "超过、低于等严格价格边界表达没有定义，可能违反价格硬约束。",
+        "origin": "inferred",
+        "source_refs": [],
+        "confidence": 0.9
+      },
+      {
+        "id": "DIRECT-02",
+        "classification": "review_question",
+        "issue_type": "ambiguity",
+        "description": "轻量和轻一点等同义表达是否统一映射为 85g 不明确。",
+        "origin": "inferred",
+        "source_refs": [],
+        "confidence": 0.85
+      },
+      {
+        "id": "DIRECT-03",
+        "classification": "review_question",
+        "issue_type": "missing",
+        "description": "澄清期间修改其他条件时的上下文处理未定义。",
+        "origin": "inferred",
+        "source_refs": [],
+        "confidence": 0.95
+      },
+      {
+        "id": "DIRECT-04",
+        "classification": "conditional_risk",
+        "issue_type": "missing",
+        "description": "查询中取消或连续输入时，迟到的旧结果可能覆盖最新状态，处理规则缺失。",
+        "origin": "inferred",
+        "source_refs": [],
+        "confidence": 0.95
+      },
+      {
+        "id": "DIRECT-05",
+        "classification": "review_question",
+        "issue_type": "ambiguity",
+        "description": "全部候选违反硬约束时应进入 FAILED 还是 NO_RESULT 不明确。",
+        "origin": "inferred",
+        "source_refs": [],
+        "confidence": 0.95
+      },
+      {
+        "id": "DIRECT-06",
+        "classification": "review_question",
+        "issue_type": "missing",
+        "description": "用户追问还有吗时，重复商品去重和翻页规则未定义。",
+        "origin": "inferred",
+        "source_refs": [],
+        "confidence": 0.95
+      },
+      {
+        "id": "DIRECT-07",
+        "classification": "review_question",
+        "issue_type": "missing",
+        "description": "商品响应 total 与 products 数量、重复ID和排序不一致时的处理策略未定义。",
+        "origin": "inferred",
+        "source_refs": [],
+        "confidence": 0.95
+      },
+      {
+        "id": "DIRECT-08",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "description": "规范颜色目录来源和颜色字典维护方式待确认。",
+        "origin": "explicit",
+        "source_refs": [],
+        "confidence": 0.99
+      },
+      {
+        "id": "DIRECT-09",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "description": "会话过期时间和过期后的上下文恢复行为待确认。",
+        "origin": "explicit",
+        "source_refs": [],
+        "confidence": 0.99
+      },
+      {
+        "id": "DIRECT-10",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "description": "商品服务错误码映射和可重试类型待确认。",
+        "origin": "explicit",
+        "source_refs": [],
+        "confidence": 0.99
+      },
+      {
+        "id": "DIRECT-11",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "description": "商品卡片点击目的地和库存展示方式待确认。",
+        "origin": "explicit",
+        "source_refs": [],
+        "confidence": 0.99
+      },
+      {
+        "id": "DIRECT-12",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "description": "价格小数录入方式和解释文案待确认。",
+        "origin": "explicit",
+        "source_refs": [],
+        "confidence": 0.99
+      },
+      {
+        "id": "DIRECT-13",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "description": "性能 SLA、响应时间和负载目标尚未制定。",
+        "origin": "explicit",
+        "source_refs": [],
+        "confidence": 0.99
+      }
+    ]
+  },
+  "reviewed": {
+    "evaluation": {
+      "expectedCount": 13,
+      "reportedCount": 15,
+      "detectedIds": [
+        "SS-EXPLICIT-SESSION-EXPIRY",
+        "SS-EXPLICIT-ERROR-CODE",
+        "SS-REVIEW-CLARIFICATION-UPDATE",
+        "SS-CONDITIONAL-LATE-RESPONSE",
+        "SS-REVIEW-MORE-RESULTS",
+        "SS-REVIEW-RESPONSE-CONSISTENCY",
+        "SS-EXPLICIT-COLOR-CATALOG",
+        "SS-EXPLICIT-CARD-INTERACTION",
+        "SS-EXPLICIT-PRICE-UI"
+      ],
+      "missedIds": [
+        "SS-REVIEW-STRICT-PRICE",
+        "SS-REVIEW-LIGHT-SYNONYMS",
+        "SS-REVIEW-INVALID-CANDIDATES",
+        "SS-EXPLICIT-PERFORMANCE-SLA"
+      ],
+      "knownFalsePositiveIds": [
+        "SS-FP-RETRY-UNDEFINED",
+        "SS-FP-RETRY-UNDEFINED"
+      ],
+      "unjudgedFindingIds": [
+        "REVIEW-001",
+        "REVIEW-007",
+        "REVIEW-013",
+        "REVIEW-014"
+      ],
+      "unjudgedCount": 4,
+      "recall": 0.6923076923076923,
+      "classificationAccuracy": 0.8888888888888888,
+      "evidenceValidity": 1,
+      "knownFalsePositiveRate": 1
+    },
+    "usage": {
+      "inputTokens": 18651,
+      "outputTokens": 1691,
+      "totalTokens": 20342
+    },
+    "latencyMs": 19745,
+    "evidenceWarnings": [],
+    "findings": [
+      {
+        "id": "REVIEW-001",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "origin": "explicit",
+        "description": "V1.1为评审稿，新增的参数组更新、排序并列、响应数据异常、取消后重新推荐等细化处理在评审完成前不得视为已批准上线规则；需确认评审结论及生效范围。",
+        "source_refs": [
+          "SRC-001",
+          "SRC-031"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "REVIEW-002",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "origin": "explicit",
+        "description": "同一有效会话的具体过期时间和过期后的上下文处理策略未定义。",
+        "source_refs": [
+          "SRC-032"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "REVIEW-003",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "origin": "explicit",
+        "description": "规范颜色目录由商品主数据统一提供，还是由导购服务维护同步副本，尚未确定。",
+        "source_refs": [
+          "SRC-032"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "REVIEW-004",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "origin": "explicit",
+        "description": "商品服务错误码到“可重试”“参数错误”“鉴权失败”“业务拒绝”等类别的映射尚未确定。",
+        "source_refs": [
+          "SRC-032"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "REVIEW-005",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "origin": "explicit",
+        "description": "商品卡片点击目的地及库存件数是否展示尚未由交互稿确定。",
+        "source_refs": [
+          "SRC-032"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "REVIEW-006",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "origin": "explicit",
+        "description": "价格小数输入的前端录入方式和解释文案尚未统一，尽管业务计算已规定统一到分。",
+        "source_refs": [
+          "SRC-032"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "REVIEW-007",
+        "classification": "explicit_open_issue",
+        "issue_type": "ambiguity",
+        "origin": "explicit",
+        "description": "“推荐理由简要”“增加简短说明”等文案长度和展示边界未定义，可能导致不同实现对“简短”的解释不一致。",
+        "source_refs": [
+          "SRC-012",
+          "SRC-015"
+        ],
+        "confidence": 0.92
+      },
+      {
+        "id": "REVIEW-008",
+        "classification": "conditional_risk",
+        "issue_type": "missing",
+        "description": "触发：用户在 SEARCHING 查询期间发送取消、修改条件、重新开始或新的推荐消息，或旧查询在用户取消/发起新查询后才返回；未定义/歧义：SEARCHING 状态没有规定如何接收并处理新输入、是否取消或忽略在途请求、迟到响应是否可以更新上下文或展示结果，也未定义查询请求的版本校验；影响：可能出现已取消查询仍展示结果、旧结果覆盖新条件、状态与用户可见内容不一致；需确认：查询中的取消、连续输入和迟到响应的优先级、请求失效机制及最终状态处理。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-028",
+          "SRC-029",
+          "SRC-015"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "REVIEW-009",
+        "classification": "conditional_risk",
+        "issue_type": "missing",
+        "description": "触发：用户在 NEED_CLARIFICATION 期间不直接回答当前澄清问题，而是提出新的推荐请求、修改其他条件或连续发送多条消息；未定义/歧义：系统仅规定补充后回到 VALIDATING，未定义新输入与待确认条件的关联、待确认内容的替换/撤销及多条输入的处理顺序；影响：可能将新请求错误合并到旧澄清上下文，或使过期澄清答案意外生效；需确认：澄清会话的关联标识、独立新意图的判定及连续输入的串行化规则。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-005",
+          "SRC-006",
+          "SRC-029"
+        ],
+        "confidence": 0.97
+      },
+      {
+        "id": "REVIEW-010",
+        "classification": "conditional_risk",
+        "issue_type": "missing",
+        "description": "触发：用户使用“还有吗”“继续推荐”或“重新推荐”请求后续商品；未定义/歧义：规则定义了上下文保留和重新查询，但未定义是否排除已展示商品、后续批次的数量语义及跨轮商品 ID 去重；影响：重复推荐同一商品可能被用户理解为未满足“还有”的请求，且无法稳定验收连续推荐行为；需确认：继续推荐是否需要排除当前会话已展示的商品，以及排除集合、数量和无更多商品时的结果分类。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-017",
+          "SRC-006",
+          "SRC-013",
+          "SRC-020"
+        ],
+        "confidence": 0.96
+      },
+      {
+        "id": "REVIEW-011",
+        "classification": "conditional_risk",
+        "issue_type": "missing",
+        "description": "触发：商品服务成功返回但 data.total、products 数组、排序结果或商品 ID 之间不一致，例如 total 大于零而 products 为空、products 数量超过 limit、数组含重复 ID 或返回顺序违反排序；未定义/歧义：需求规定了字段存在、唯一 ID 和排序语义，但未明确这些交叉不变量失败时是剔除、重排、重查还是判定响应数据异常；影响：可能错误展示“无结果”、超量或重复卡片，或在排序不可验证时给出不可信推荐；需确认：响应数量、total、重复 ID、排序和字段一致性的校验边界及对应状态。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-011",
+          "SRC-010",
+          "SRC-013",
+          "SRC-014"
+        ],
+        "confidence": 0.98
+      },
+      {
+        "id": "REVIEW-012",
+        "classification": "conditional_risk",
+        "issue_type": "missing",
+        "description": "触发：查询成功返回部分候选，但复核阶段剔除违规商品或缺少关键字段商品后，合格商品数量低于请求数量；未定义/歧义：规则说明展示当前合格数量，但未明确是否允许基于同一有效条件再次补充查询剩余数量、补充查询的次数边界及其与工具重试的区别；影响：不同实现可能直接结束、重复请求或改变 limit，造成推荐数量、调用次数和失败分类不一致；需确认：复核后不足时是否补查、补查条件与次数，以及无法补足时的最终呈现。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-011",
+          "SRC-026",
+          "SRC-014"
+        ],
+        "confidence": 0.93
+      },
+      {
+        "id": "REVIEW-013",
+        "classification": "conditional_risk",
+        "issue_type": "missing",
+        "description": "触发：用户在 FAILED、NO_RESULT 或 SUCCEEDED 状态快速重复发送相同请求，或客户端因超时重发同一消息；未定义/歧义：需求规定请求标识可用于定位，但未规定业务层幂等键、重复消息去重及重复查询/重复回复策略；影响：可能产生重复工具调用、重复推荐卡片、额外重试或同一轮状态多次迁移；需确认：消息轮次与请求标识的幂等范围、重复请求的复用结果及并发更新规则。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-014",
+          "SRC-026",
+          "SRC-029",
+          "SRC-030"
+        ],
+        "confidence": 0.94
+      },
+      {
+        "id": "REVIEW-014",
+        "classification": "conditional_risk",
+        "issue_type": "missing",
+        "description": "触发：会话达到过期时间、客户端恢复旧会话或平台重新连接后用户继续输入；未定义/歧义：虽明确会话过期时间待确认，但未同时定义过期上下文是否转为新会话、待澄清内容是否丢弃、旧查询是否取消及用户提示；影响：同一输入可能在不同端产生不同条件继承结果，存在过期限制被继续使用或用户条件无提示丢失的风险；需确认：过期判定、恢复窗口、上下文与在途请求的处理及可见提示。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-032",
+          "SRC-006",
+          "SRC-029"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "REVIEW-015",
+        "classification": "conditional_risk",
+        "issue_type": "missing",
+        "description": "触发：商品库存、售价、状态或颜色目录在查询返回后至展示期间发生变化，或重试时商品数据已更新；未定义/歧义：需求要求以本次工具结果复核并展示，但未定义结果快照有效期、展示前二次校验及库存变化导致的部分失效处理；影响：卡片可能展示已停售、无库存或价格已变化的商品，用户可见事实与当前商品信息不一致；需确认：商品结果的新鲜度边界、展示前校验及价格/库存变化的失败或提示分类。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-002",
+          "SRC-011",
+          "SRC-019"
+        ],
+        "confidence": 0.89
+      }
+    ]
+  },
+  "gate": {
+    "passed": false,
+    "decision": "requires-human-adjudication",
+    "checks": {
+      "adjudicationComplete": false,
+      "recallNotWorse": false,
+      "classificationNotWorse": false,
+      "completeCandidateRecall": false,
+      "evidenceStrictlyBetter": true,
+      "knownFalsePositivesNotWorse": false,
+      "noKnownFalsePositive": false
+    },
+    "costs": {
+      "directTokens": 0,
+      "reviewedTokens": 20342,
+      "tokenRatio": null,
+      "directLatencyMs": 0,
+      "reviewedLatencyMs": 19745,
+      "latencyRatio": null
+    }
+  },
+  "decision": "requires-human-adjudication"
+}

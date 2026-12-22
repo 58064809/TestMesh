@@ -1,6 +1,13 @@
 import { z } from "zod";
 
-export const FailureRunKindSchema = z.enum(["api_schema", "api_scenario", "fastapi_yaml", "ui"]);
+export const FailureRunKindSchema = z.enum([
+  "api_schema",
+  "api_scenario",
+  "fastapi_yaml",
+  "api_v2_scenario",
+  "api_v2_contract",
+  "ui",
+]);
 export type FailureRunKind = z.infer<typeof FailureRunKindSchema>;
 
 export const FailureDiagnosisRequestSchema = z.object({

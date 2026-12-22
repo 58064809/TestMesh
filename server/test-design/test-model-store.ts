@@ -8,6 +8,7 @@ import {
   type TestModelRecord,
 } from "./schema.js";
 import { validateTestModel } from "./validation.js";
+import { contentSha256, StaleAssetRevisionError } from "../access-control/content-revision.js";
 
 export class TestModelPostgresStore {
   constructor(private readonly pool: pg.Pool, private readonly schema = "testmesh_business") {}
@@ -84,7 +85,7 @@ export class TestModelPostgresStore {
     return this.parse(result.rows[0]);
   }
 
-  async amend(id: string, input: { document: unknown; editor: string; reason: string }): Promise<TestModelRecord> {
+  async amend(id: string, input: { document: unknown; editor: string; reason: string; expectedContentSha256: string }): Promise<TestModelRecord> {
     if (!input.editor.trim()) throw new Error("请填写模型修正人");
     if (!input.reason.trim()) throw new Error("请填写模型修正理由");
     const client = await this.pool.connect();
@@ -99,6 +100,7 @@ export class TestModelPostgresStore {
       if (result.rowCount !== 1) throw new Error(`测试模型 ${id} 不存在`);
       const current = this.parse(result.rows[0]);
       if (current.status !== "draft") throw new Error("已批准测试模型不可覆盖");
+      if (current.contentSha256 !== input.expectedContentSha256) throw new StaleAssetRevisionError("测试模型已被其他用户修改，请刷新后重新编辑");
       const next = TestModelDocumentSchema.parse(input.document);
       validateTestModel(next, BaselineSnapshotSchema.parse(result.rows[0].baseline_snapshot));
       await client.query(`UPDATE ${this.schema}.test_models SET document_json = $2 WHERE id = $1`, [id, next]);
@@ -117,7 +119,7 @@ export class TestModelPostgresStore {
     }
   }
 
-  async approve(id: string, approvedBy: string): Promise<ApprovedTestModelVersionRecord> {
+  async approve(id: string, approvedBy: string, expectedContentSha256: string): Promise<ApprovedTestModelVersionRecord> {
     if (!approvedBy.trim()) throw new Error("请填写测试模型批准人");
     const client = await this.pool.connect();
     try {
@@ -130,6 +132,7 @@ export class TestModelPostgresStore {
       );
       if (result.rowCount !== 1) throw new Error(`测试模型 ${id} 不存在`);
       const model = this.parse(result.rows[0]);
+      if (model.contentSha256 !== expectedContentSha256) throw new StaleAssetRevisionError();
       validateTestModel(model.document, BaselineSnapshotSchema.parse(result.rows[0].baseline_snapshot));
       const existing = await client.query(`SELECT * FROM ${this.schema}.approved_test_model_versions WHERE test_model_id = $1`, [id]);
       if (existing.rowCount) {
@@ -186,6 +189,7 @@ export class TestModelPostgresStore {
       traceProjectName: String(row.trace_project_name ?? ""), traceId: String(row.trace_id ?? ""),
       createdAt: this.iso(row.created_at), approvedBy: String(row.approved_by ?? ""),
       approvedAt: row.approved_at ? this.iso(row.approved_at) : null,
+      contentSha256: contentSha256(row.document_json),
     };
   }
 

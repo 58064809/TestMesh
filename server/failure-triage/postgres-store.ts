@@ -25,7 +25,7 @@ export class FailureTriagePostgresStore {
         task_id TEXT NOT NULL UNIQUE,
         project_id TEXT NOT NULL REFERENCES ${this.schema}.projects(id) ON DELETE RESTRICT,
         environment_id TEXT NOT NULL REFERENCES ${this.schema}.project_environments(id) ON DELETE RESTRICT,
-        run_kind TEXT NOT NULL CHECK (run_kind IN ('api_schema', 'api_scenario', 'fastapi_yaml', 'ui')),
+        run_kind TEXT NOT NULL CHECK (run_kind IN ('api_schema', 'api_scenario', 'fastapi_yaml', 'api_v2_scenario', 'api_v2_contract', 'ui')),
         run_id TEXT NOT NULL,
         input_json JSONB NOT NULL,
         evidence_json JSONB NOT NULL,
@@ -40,7 +40,7 @@ export class FailureTriagePostgresStore {
     await this.pool.query(`
       ALTER TABLE ${this.schema}.failure_triages DROP CONSTRAINT IF EXISTS failure_triages_run_kind_check;
       ALTER TABLE ${this.schema}.failure_triages ADD CONSTRAINT failure_triages_run_kind_check
-        CHECK (run_kind IN ('api_schema', 'api_scenario', 'fastapi_yaml', 'ui'));
+        CHECK (run_kind IN ('api_schema', 'api_scenario', 'fastapi_yaml', 'api_v2_scenario', 'api_v2_contract', 'ui'));
     `);
     await this.pool.query(`
       CREATE INDEX IF NOT EXISTS failure_triages_run
@@ -82,15 +82,20 @@ export class FailureTriagePostgresStore {
   }
 
   async listApiYamlFailureRuns(): Promise<ApiYamlFailureRun[]> {
-    const result = await this.pool.query(`
-      SELECT r.*, s.name AS scenario_name
-      FROM ${this.schema}.api_yaml_runs r
-      JOIN ${this.schema}.api_yaml_scenarios s ON s.id = r.scenario_id
-      WHERE r.status IN ('failed', 'error')
-      ORDER BY r.started_at DESC
-      LIMIT 100
-    `);
-    return result.rows.map((row) => this.apiYamlRun(row));
+    try {
+      const result = await this.pool.query(`
+        SELECT r.*, s.name AS scenario_name
+        FROM ${this.schema}.api_yaml_runs r
+        JOIN ${this.schema}.api_yaml_scenarios s ON s.id = r.scenario_id
+        WHERE r.status IN ('failed', 'error')
+        ORDER BY r.started_at DESC
+        LIMIT 100
+      `);
+      return result.rows.map((row) => this.apiYamlRun(row));
+    } catch (error) {
+      if (error && typeof error === "object" && "code" in error && error.code === "42P01") return [];
+      throw error;
+    }
   }
 
   async getApiYamlRun(id: string): Promise<ApiYamlFailureRun> {

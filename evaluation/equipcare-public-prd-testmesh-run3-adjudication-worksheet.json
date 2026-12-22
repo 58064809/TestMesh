@@ -1,0 +1,1028 @@
+{
+  "sourceReport": "evaluation/equipcare-public-prd-holdout-comparison-v1.json",
+  "runKind": "testmeshRuns",
+  "runNumber": 3,
+  "generatedAt": "2026-11-23T12:25:37.032Z",
+  "benchmark": {
+    "name": "EquipCare 公开 PRD 跨业务留出审查集",
+    "version": "1.0.0-candidate-frozen-2026-11-23",
+    "status": "pending-human-approval",
+    "limitations": [
+      "原文来自公开仓库 Leterhong/EquipCare，固定提交 cba58fd0022d80a3f43436bbecb39b543c739984，SHA-256 为 72d0860a3d229914b4288ddf5f06e12d7253358887bc05b27c9396af25bc1b7a。",
+      "候选金标在任何 TestMesh 或直喂模型运行前由工程侧独立审阅并冻结，但尚未经设备运维领域产品、研发和测试共同批准。",
+      "本次只提供 PRD；文档引用但未提供的状态机、接口和架构文档可能回答部分问题，因此相关项应视为待核对，而不是确认缺陷。",
+      "公开 PRD 可能由 AI 辅助生成，本留出集只能证明跨业务迁移表现，不能替代企业真实项目盲测。"
+    ]
+  },
+  "instructions": [
+    "自动建议只用于定位可能的金标或已知反例，不代表裁决结果。",
+    "每个 candidate 必须人工选择 confirmed_match、novel_valid、invalid、duplicate 或 known_false_positive。",
+    "confirmed_match 必须填写唯一 goldId；novel_valid/invalid/duplicate/known_false_positive 的 goldId 规则由裁决 Schema 校验。",
+    "裁决者必须核对 sourceRefs 对应原文，不能只阅读候选描述。"
+  ],
+  "rows": [
+    {
+      "candidateId": "F-001",
+      "classification": "review_question",
+      "issueType": "ambiguity",
+      "origin": "inferred",
+      "description": "触发：录入巡检NUMBER、备件数量、评分、文本长度或时间配置边界值；未定义/歧义：除NUMBER的闭区间和TEXT≤500外，数量是否允许0、小数及最大精度，评分是否仅允许整数，长度如何计数，周期日期无效值及时区如何处理；影响：同一输入可能被不同实现接受或拒绝；需确认：各字段的精度、舍入、空白计数、有效范围及日期边界。",
+      "sourceRefs": [
+        "SRC-027",
+        "SRC-029",
+        "SRC-039",
+        "SRC-041",
+        "SRC-043",
+        "SRC-045"
+      ],
+      "confidence": 0.97,
+      "suggestions": [
+        {
+          "goldId": "EC-CONFLICT-NUMBER-RANGE",
+          "classification": "review_question",
+          "issueType": "conflict",
+          "summary": "NUMBER 项既要求必须在范围内才能提交，又要求越界值提交后自动判异常，输入与异常上报路径冲突。",
+          "lexicalScore": 2,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-FP-INFLIGHT-SLA-POLICY",
+          "classification": "false_positive",
+          "issueType": "missing",
+          "summary": "不得报告 SLA 政策修改是否影响在途工单未定义；PRD 已明确不影响。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        }
+      ],
+      "humanDecision": {
+        "verdict": null,
+        "goldId": null,
+        "classificationCorrect": null,
+        "evidenceValid": null,
+        "notes": ""
+      }
+    },
+    {
+      "candidateId": "F-002",
+      "classification": "review_question",
+      "issueType": "ambiguity",
+      "origin": "inferred",
+      "description": "触发：提交故障描述、取消/拒接/挂起/驳回原因或维修摘要；未定义/歧义：≥10字的计数方式、纯空白和HTML过滤后的计数、repair_summary是否有长度下限均未说明；影响：必填校验和验收结果不可稳定复现；需确认：字符计数、空白规则、过滤顺序及字段长度限制。",
+      "sourceRefs": [
+        "SRC-035",
+        "SRC-037",
+        "SRC-039",
+        "SRC-041",
+        "SRC-060"
+      ],
+      "confidence": 0.95,
+      "suggestions": [
+        {
+          "goldId": "EC-CONFLICT-NUMBER-RANGE",
+          "classification": "review_question",
+          "issueType": "conflict",
+          "summary": "NUMBER 项既要求必须在范围内才能提交，又要求越界值提交后自动判异常，输入与异常上报路径冲突。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-DATA-REJECT-COUNT",
+          "classification": "conditional_risk",
+          "issueType": "ambiguity",
+          "summary": "派单拒接和验收驳回均增加 reject_count，未说明是否为同一字段，可能错误触发三次拒接升级。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-FP-INFLIGHT-SLA-POLICY",
+          "classification": "false_positive",
+          "issueType": "missing",
+          "summary": "不得报告 SLA 政策修改是否影响在途工单未定义；PRD 已明确不影响。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-HEALTH-WINDOW-SCOPE",
+          "classification": "review_question",
+          "issueType": "ambiguity",
+          "summary": "健康分近 90 天统计未定义工单、异常和任务应包含哪些状态以及窗口边界。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-STATE-CANCEL-SOURCES",
+          "classification": "review_question",
+          "issueType": "missing",
+          "summary": "管理员可取消巡检任务，但允许从哪些源状态取消以及取消后草稿和异常如何处理未定义。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        }
+      ],
+      "humanDecision": {
+        "verdict": null,
+        "goldId": null,
+        "classificationCorrect": null,
+        "evidenceValid": null,
+        "notes": ""
+      }
+    },
+    {
+      "candidateId": "F-003",
+      "classification": "conditional_risk",
+      "issueType": "missing",
+      "origin": "inferred",
+      "description": "触发：健康分增量重算、消息补偿或异步审计处理失败、延迟或队列持续堆积；未定义/歧义：没有规定重试次数、最大完成时限、最终失败状态及告警/人工处置；影响：页面健康分、通知和审计可能长期滞后而无法判定系统是否完成；需确认：每类异步任务的时限、重试边界、失败可见性和最终一致性验收口径。",
+      "sourceRefs": [
+        "SRC-033",
+        "SRC-051",
+        "SRC-057",
+        "SRC-060"
+      ],
+      "confidence": 0.94,
+      "suggestions": [
+        {
+          "goldId": "EC-FP-NOTIFICATION-RECOVERY",
+          "classification": "false_positive",
+          "issueType": "missing",
+          "summary": "不得笼统报告转单通知失败处理完全未定义；PRD 已规定不回滚、记录 FAILED 并补偿重试。",
+          "lexicalScore": 2,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-FP-INFLIGHT-SLA-POLICY",
+          "classification": "false_positive",
+          "issueType": "missing",
+          "summary": "不得报告 SLA 政策修改是否影响在途工单未定义；PRD 已明确不影响。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-HEALTH-WINDOW-SCOPE",
+          "classification": "review_question",
+          "issueType": "ambiguity",
+          "summary": "健康分近 90 天统计未定义工单、异常和任务应包含哪些状态以及窗口边界。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-STATE-CANCEL-SOURCES",
+          "classification": "review_question",
+          "issueType": "missing",
+          "summary": "管理员可取消巡检任务，但允许从哪些源状态取消以及取消后草稿和异常如何处理未定义。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-STATE-OVERDUE-EXIT",
+          "classification": "review_question",
+          "issueType": "missing",
+          "summary": "巡检任务进入 OVERDUE 后仍可继续执行，但后续提交、完成及状态退出路径未定义。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        }
+      ],
+      "humanDecision": {
+        "verdict": null,
+        "goldId": null,
+        "classificationCorrect": null,
+        "evidenceValid": null,
+        "notes": ""
+      }
+    },
+    {
+      "candidateId": "F-004",
+      "classification": "review_question",
+      "issueType": "missing",
+      "origin": "inferred",
+      "description": "触发：巡检任务在PENDING或IN_PROGRESS期间被取消、逾期后继续提交，或提交请求迟到到达；未定义/歧义：OVERDUE是独立状态还是overdue_flag，取消与已提交请求的先后裁决、草稿清理和提交后的完成事件未规定；影响：可能出现已取消任务被完成、重复落库或逾期统计不一致；需确认：状态版本、取消生效点、迟到请求处理及草稿保留规则。",
+      "sourceRefs": [
+        "SRC-031",
+        "SRC-069"
+      ],
+      "confidence": 0.98,
+      "suggestions": [
+        {
+          "goldId": "EC-STATE-CANCEL-SOURCES",
+          "classification": "review_question",
+          "issueType": "missing",
+          "summary": "管理员可取消巡检任务，但允许从哪些源状态取消以及取消后草稿和异常如何处理未定义。",
+          "lexicalScore": 3,
+          "automaticMatch": true
+        },
+        {
+          "goldId": "EC-STATE-OVERDUE-EXIT",
+          "classification": "review_question",
+          "issueType": "missing",
+          "summary": "巡检任务进入 OVERDUE 后仍可继续执行，但后续提交、完成及状态退出路径未定义。",
+          "lexicalScore": 3,
+          "automaticMatch": true
+        },
+        {
+          "goldId": "EC-HEALTH-WINDOW-SCOPE",
+          "classification": "review_question",
+          "issueType": "ambiguity",
+          "summary": "健康分近 90 天统计未定义工单、异常和任务应包含哪些状态以及窗口边界。",
+          "lexicalScore": 2,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-CONFLICT-NUMBER-RANGE",
+          "classification": "review_question",
+          "issueType": "conflict",
+          "summary": "NUMBER 项既要求必须在范围内才能提交，又要求越界值提交后自动判异常，输入与异常上报路径冲突。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-FP-INFLIGHT-SLA-POLICY",
+          "classification": "false_positive",
+          "issueType": "missing",
+          "summary": "不得报告 SLA 政策修改是否影响在途工单未定义；PRD 已明确不影响。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        }
+      ],
+      "humanDecision": {
+        "verdict": null,
+        "goldId": null,
+        "classificationCorrect": null,
+        "evidenceValid": null,
+        "notes": ""
+      }
+    },
+    {
+      "candidateId": "F-005",
+      "classification": "conditional_risk",
+      "issueType": "missing",
+      "origin": "inferred",
+      "description": "触发：工单完成或驳回后异步更新设备健康分、设备状态或通知迟到返回；未定义/歧义：没有规定旧任务结果能否覆盖新一次状态、重算按事件时点还是当前数据，以及页面如何识别过期结果；影响：设备状态、健康分和页面展示可能回退或短暂互相矛盾；需确认：事件版本/时间顺序、过期结果丢弃规则和刷新可见时限。",
+      "sourceRefs": [
+        "SRC-033",
+        "SRC-041",
+        "SRC-051"
+      ],
+      "confidence": 0.9,
+      "suggestions": [
+        {
+          "goldId": "EC-HEALTH-WINDOW-SCOPE",
+          "classification": "review_question",
+          "issueType": "ambiguity",
+          "summary": "健康分近 90 天统计未定义工单、异常和任务应包含哪些状态以及窗口边界。",
+          "lexicalScore": 2,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-FP-INFLIGHT-SLA-POLICY",
+          "classification": "false_positive",
+          "issueType": "missing",
+          "summary": "不得报告 SLA 政策修改是否影响在途工单未定义；PRD 已明确不影响。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-RULE-CANCEL-EQUIPMENT-STATE",
+          "classification": "conditional_risk",
+          "issueType": "conflict",
+          "summary": "取消一张工单即释放设备状态，与同设备可能仍存在其他未完结工单的场景缺少协调规则。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-STATE-CANCEL-SOURCES",
+          "classification": "review_question",
+          "issueType": "missing",
+          "summary": "管理员可取消巡检任务，但允许从哪些源状态取消以及取消后草稿和异常如何处理未定义。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-STATE-OVERDUE-EXIT",
+          "classification": "review_question",
+          "issueType": "missing",
+          "summary": "巡检任务进入 OVERDUE 后仍可继续执行，但后续提交、完成及状态退出路径未定义。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        }
+      ],
+      "humanDecision": {
+        "verdict": null,
+        "goldId": null,
+        "classificationCorrect": null,
+        "evidenceValid": null,
+        "notes": ""
+      }
+    },
+    {
+      "candidateId": "F-006",
+      "classification": "review_question",
+      "issueType": "ambiguity",
+      "origin": "inferred",
+      "description": "触发：提交包含多个异常项，或异常命中转单后被已有同故障工单合并；未定义/歧义：原始异常为空、部分转单、全部转单但全部合并时的返回结果、工单ID、异常状态和提示没有分别定义；影响：前端无法区分“无异常”“异常已登记未转单”“已新建工单”和“已合并工单”；需确认：各结果分区、异常与工单关联返回结构及关闭后的状态。",
+      "sourceRefs": [
+        "SRC-033",
+        "SRC-035",
+        "SRC-053"
+      ],
+      "confidence": 0.95,
+      "suggestions": [
+        {
+          "goldId": "EC-HEALTH-WINDOW-SCOPE",
+          "classification": "review_question",
+          "issueType": "ambiguity",
+          "summary": "健康分近 90 天统计未定义工单、异常和任务应包含哪些状态以及窗口边界。",
+          "lexicalScore": 2,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-RULE-MERGE-TARGET",
+          "classification": "conditional_risk",
+          "issueType": "missing",
+          "summary": "同设备同故障类型存在多张未完结工单时，新异常应合并到哪一张及并发合并规则未定义。",
+          "lexicalScore": 2,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-CONFLICT-NUMBER-RANGE",
+          "classification": "review_question",
+          "issueType": "conflict",
+          "summary": "NUMBER 项既要求必须在范围内才能提交，又要求越界值提交后自动判异常，输入与异常上报路径冲突。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-FP-INFLIGHT-SLA-POLICY",
+          "classification": "false_positive",
+          "issueType": "missing",
+          "summary": "不得报告 SLA 政策修改是否影响在途工单未定义；PRD 已明确不影响。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-RULE-MEDIUM-ANOMALY",
+          "classification": "review_question",
+          "issueType": "missing",
+          "summary": "MEDIUM 且 auto_work_order=0 的异常既不满足直接转单，也不属于 LOW 不转单规则，处理结果未穷尽。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-STATE-CANCEL-SOURCES",
+          "classification": "review_question",
+          "issueType": "missing",
+          "summary": "管理员可取消巡检任务，但允许从哪些源状态取消以及取消后草稿和异常如何处理未定义。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-STATE-OVERDUE-EXIT",
+          "classification": "review_question",
+          "issueType": "missing",
+          "summary": "巡检任务进入 OVERDUE 后仍可继续执行，但后续提交、完成及状态退出路径未定义。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        }
+      ],
+      "humanDecision": {
+        "verdict": null,
+        "goldId": null,
+        "classificationCorrect": null,
+        "evidenceValid": null,
+        "notes": ""
+      }
+    },
+    {
+      "candidateId": "F-007",
+      "classification": "review_question",
+      "issueType": "missing",
+      "origin": "inferred",
+      "description": "触发：列表、最近工单、统计图表或分页接口返回数据；未定义/歧义：total与数组长度、单页limit、排序稳定性、重复ID、缺失字段和分页期间数据变化时没有统一不变量及失败处理；影响：会出现重复/漏展示、统计数量与明细不一致或权限边界展示异常；需确认：分页契约、默认排序、重复数据处理和响应不变量失败时的策略。",
+      "sourceRefs": [
+        "SRC-025",
+        "SRC-053",
+        "SRC-060"
+      ],
+      "confidence": 0.93,
+      "suggestions": [
+        {
+          "goldId": "EC-HEALTH-WINDOW-SCOPE",
+          "classification": "review_question",
+          "issueType": "ambiguity",
+          "summary": "健康分近 90 天统计未定义工单、异常和任务应包含哪些状态以及窗口边界。",
+          "lexicalScore": 3,
+          "automaticMatch": true
+        },
+        {
+          "goldId": "EC-FP-INFLIGHT-SLA-POLICY",
+          "classification": "false_positive",
+          "issueType": "missing",
+          "summary": "不得报告 SLA 政策修改是否影响在途工单未定义；PRD 已明确不影响。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        }
+      ],
+      "humanDecision": {
+        "verdict": null,
+        "goldId": null,
+        "classificationCorrect": null,
+        "evidenceValid": null,
+        "notes": ""
+      }
+    },
+    {
+      "candidateId": "F-008",
+      "classification": "review_question",
+      "issueType": "missing",
+      "origin": "inferred",
+      "description": "触发：用户查看最近3条工单、Top10或继续加载列表；未定义/歧义：没有游标或offset契约、后续请求排除已展示实体的范围、排序并列时的稳定键及无更多数据分类；影响：继续获取可能重复或遗漏记录，空结果与无更多数据无法区分；需确认：继续请求语义、去重范围、排序和终止响应。",
+      "sourceRefs": [
+        "SRC-025",
+        "SRC-053",
+        "SRC-060"
+      ],
+      "confidence": 0.96,
+      "suggestions": [
+        {
+          "goldId": "EC-CONFLICT-NUMBER-RANGE",
+          "classification": "review_question",
+          "issueType": "conflict",
+          "summary": "NUMBER 项既要求必须在范围内才能提交，又要求越界值提交后自动判异常，输入与异常上报路径冲突。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-FP-INFLIGHT-SLA-POLICY",
+          "classification": "false_positive",
+          "issueType": "missing",
+          "summary": "不得报告 SLA 政策修改是否影响在途工单未定义；PRD 已明确不影响。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-HEALTH-WINDOW-SCOPE",
+          "classification": "review_question",
+          "issueType": "ambiguity",
+          "summary": "健康分近 90 天统计未定义工单、异常和任务应包含哪些状态以及窗口边界。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        }
+      ],
+      "humanDecision": {
+        "verdict": null,
+        "goldId": null,
+        "classificationCorrect": null,
+        "evidenceValid": null,
+        "notes": ""
+      }
+    },
+    {
+      "candidateId": "F-009",
+      "classification": "review_question",
+      "issueType": "ambiguity",
+      "origin": "inferred",
+      "description": "触发：异常池关闭、追加异常到已有工单、驳回后退料或库存代理操作；未定义/歧义：相关动作的具体角色、是否允许原上报人或维修人代发起、数据范围和审计责任人在权限矩阵与功能条款间未完整对应；影响：可能越权修改异常、工单或库存，且无法确定合法操作者；需确认：每个动作的唯一主体、授权条件、对象范围和代操作记录。",
+      "sourceRefs": [
+        "SRC-033",
+        "SRC-035",
+        "SRC-041",
+        "SRC-045",
+        "SRC-065",
+        "SRC-067",
+        "SRC-069"
+      ],
+      "confidence": 0.92,
+      "suggestions": [
+        {
+          "goldId": "EC-FP-INFLIGHT-SLA-POLICY",
+          "classification": "false_positive",
+          "issueType": "missing",
+          "summary": "不得报告 SLA 政策修改是否影响在途工单未定义；PRD 已明确不影响。",
+          "lexicalScore": 2,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-HEALTH-WINDOW-SCOPE",
+          "classification": "review_question",
+          "issueType": "ambiguity",
+          "summary": "健康分近 90 天统计未定义工单、异常和任务应包含哪些状态以及窗口边界。",
+          "lexicalScore": 2,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-CONFLICT-NUMBER-RANGE",
+          "classification": "review_question",
+          "issueType": "conflict",
+          "summary": "NUMBER 项既要求必须在范围内才能提交，又要求越界值提交后自动判异常，输入与异常上报路径冲突。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-FP-SELF-VERIFY",
+          "classification": "false_positive",
+          "issueType": "missing",
+          "summary": "不得报告自验收限制缺失；角色规则和验收规则均已定义。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-FP-STOCK-NEGATIVE",
+          "classification": "false_positive",
+          "issueType": "missing",
+          "summary": "不得报告防止库存扣成负数的并发规则完全缺失；PRD 已定义数据库约束与原子扣减。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-PERMISSION-EQUIP-ADMIN-SCOPE",
+          "classification": "review_question",
+          "issueType": "ambiguity",
+          "summary": "EQUIP_ADMIN 在角色定义中可限制为部门，但数据范围矩阵又写全量，配置优先级与生效范围不清。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-RULE-MEDIUM-ANOMALY",
+          "classification": "review_question",
+          "issueType": "missing",
+          "summary": "MEDIUM 且 auto_work_order=0 的异常既不满足直接转单，也不属于 LOW 不转单规则，处理结果未穷尽。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        }
+      ],
+      "humanDecision": {
+        "verdict": null,
+        "goldId": null,
+        "classificationCorrect": null,
+        "evidenceValid": null,
+        "notes": ""
+      }
+    },
+    {
+      "candidateId": "F-010",
+      "classification": "conditional_risk",
+      "issueType": "missing",
+      "origin": "inferred",
+      "description": "触发：Redis草稿过期、文件上传失败、通知或消息补偿最终失败、健康分异步任务失败；未定义/歧义：失败后哪些业务已提交、哪些可重试、用户如何恢复及最终业务状态未分别定义；影响：用户可能重复提交、丢失草稿/附件或误以为通知已送达；需确认：各依赖失败点的事务边界、可重试条件、补偿终态和用户提示。",
+      "sourceRefs": [
+        "SRC-031",
+        "SRC-033",
+        "SRC-039",
+        "SRC-051",
+        "SRC-057"
+      ],
+      "confidence": 0.96,
+      "suggestions": [
+        {
+          "goldId": "EC-FP-NOTIFICATION-RECOVERY",
+          "classification": "false_positive",
+          "issueType": "missing",
+          "summary": "不得笼统报告转单通知失败处理完全未定义；PRD 已规定不回滚、记录 FAILED 并补偿重试。",
+          "lexicalScore": 2,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-CONFLICT-NUMBER-RANGE",
+          "classification": "review_question",
+          "issueType": "conflict",
+          "summary": "NUMBER 项既要求必须在范围内才能提交，又要求越界值提交后自动判异常，输入与异常上报路径冲突。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-FP-INFLIGHT-SLA-POLICY",
+          "classification": "false_positive",
+          "issueType": "missing",
+          "summary": "不得报告 SLA 政策修改是否影响在途工单未定义；PRD 已明确不影响。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-HEALTH-WINDOW-SCOPE",
+          "classification": "review_question",
+          "issueType": "ambiguity",
+          "summary": "健康分近 90 天统计未定义工单、异常和任务应包含哪些状态以及窗口边界。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-STATE-CANCEL-SOURCES",
+          "classification": "review_question",
+          "issueType": "missing",
+          "summary": "管理员可取消巡检任务，但允许从哪些源状态取消以及取消后草稿和异常如何处理未定义。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-STATE-OVERDUE-EXIT",
+          "classification": "review_question",
+          "issueType": "missing",
+          "summary": "巡检任务进入 OVERDUE 后仍可继续执行，但后续提交、完成及状态退出路径未定义。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        }
+      ],
+      "humanDecision": {
+        "verdict": null,
+        "goldId": null,
+        "classificationCorrect": null,
+        "evidenceValid": null,
+        "notes": ""
+      }
+    },
+    {
+      "candidateId": "F-011",
+      "classification": "conditional_risk",
+      "issueType": "missing",
+      "origin": "inferred",
+      "description": "触发：客户端重试、双击或网络超时后重放手工报修、派单/转派、出库、退料、验收和通知补偿请求；未定义/歧义：除异常工单使用anomaly_id唯一索引外，其他操作没有幂等键、重复请求结果复用或重复副作用规则；影响：可能产生重复工单、重复流水、重复通知或重复状态日志；需确认：各写操作的幂等键、有效期、并发裁决及重复请求响应。",
+      "sourceRefs": [
+        "SRC-033",
+        "SRC-035",
+        "SRC-037",
+        "SRC-041",
+        "SRC-045",
+        "SRC-057"
+      ],
+      "confidence": 0.97,
+      "suggestions": [
+        {
+          "goldId": "EC-FP-NOTIFICATION-RECOVERY",
+          "classification": "false_positive",
+          "issueType": "missing",
+          "summary": "不得笼统报告转单通知失败处理完全未定义；PRD 已规定不回滚、记录 FAILED 并补偿重试。",
+          "lexicalScore": 2,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-HEALTH-WINDOW-SCOPE",
+          "classification": "review_question",
+          "issueType": "ambiguity",
+          "summary": "健康分近 90 天统计未定义工单、异常和任务应包含哪些状态以及窗口边界。",
+          "lexicalScore": 2,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-FP-INFLIGHT-SLA-POLICY",
+          "classification": "false_positive",
+          "issueType": "missing",
+          "summary": "不得报告 SLA 政策修改是否影响在途工单未定义；PRD 已明确不影响。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-FP-STOCK-NEGATIVE",
+          "classification": "false_positive",
+          "issueType": "missing",
+          "summary": "不得报告防止库存扣成负数的并发规则完全缺失；PRD 已定义数据库约束与原子扣减。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-RULE-CANCEL-EQUIPMENT-STATE",
+          "classification": "conditional_risk",
+          "issueType": "conflict",
+          "summary": "取消一张工单即释放设备状态，与同设备可能仍存在其他未完结工单的场景缺少协调规则。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-STATE-CANCEL-SOURCES",
+          "classification": "review_question",
+          "issueType": "missing",
+          "summary": "管理员可取消巡检任务，但允许从哪些源状态取消以及取消后草稿和异常如何处理未定义。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-STATE-OVERDUE-EXIT",
+          "classification": "review_question",
+          "issueType": "missing",
+          "summary": "巡检任务进入 OVERDUE 后仍可继续执行，但后续提交、完成及状态退出路径未定义。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        }
+      ],
+      "humanDecision": {
+        "verdict": null,
+        "goldId": null,
+        "classificationCorrect": null,
+        "evidenceValid": null,
+        "notes": ""
+      }
+    },
+    {
+      "candidateId": "F-012",
+      "classification": "explicit_open_issue",
+      "issueType": "missing",
+      "origin": "explicit",
+      "description": "触发：巡检任务进入SUBMITTED或OVERDUE；未定义/歧义：SUBMITTED由谁、何时转为COMPLETED，OVERDUE是状态还是标志、是否可从SUBMITTED进入及其出口均未确定；影响：任务可能永久停留、完成率和逾期统计无法统一；需确认：每个状态的进入事件、完成者、出口、终态及重复提交处理。",
+      "sourceRefs": [
+        "SRC-031",
+        "SRC-069"
+      ],
+      "confidence": 0.99,
+      "suggestions": [
+        {
+          "goldId": "EC-STATE-OVERDUE-EXIT",
+          "classification": "review_question",
+          "issueType": "missing",
+          "summary": "巡检任务进入 OVERDUE 后仍可继续执行，但后续提交、完成及状态退出路径未定义。",
+          "lexicalScore": 3,
+          "automaticMatch": true
+        },
+        {
+          "goldId": "EC-STATE-CANCEL-SOURCES",
+          "classification": "review_question",
+          "issueType": "missing",
+          "summary": "管理员可取消巡检任务，但允许从哪些源状态取消以及取消后草稿和异常如何处理未定义。",
+          "lexicalScore": 2,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-CONFLICT-NUMBER-RANGE",
+          "classification": "review_question",
+          "issueType": "conflict",
+          "summary": "NUMBER 项既要求必须在范围内才能提交，又要求越界值提交后自动判异常，输入与异常上报路径冲突。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-FP-INFLIGHT-SLA-POLICY",
+          "classification": "false_positive",
+          "issueType": "missing",
+          "summary": "不得报告 SLA 政策修改是否影响在途工单未定义；PRD 已明确不影响。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-HEALTH-WINDOW-SCOPE",
+          "classification": "review_question",
+          "issueType": "ambiguity",
+          "summary": "健康分近 90 天统计未定义工单、异常和任务应包含哪些状态以及窗口边界。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        }
+      ],
+      "humanDecision": {
+        "verdict": null,
+        "goldId": null,
+        "classificationCorrect": null,
+        "evidenceValid": null,
+        "notes": ""
+      }
+    },
+    {
+      "candidateId": "F-013",
+      "classification": "review_question",
+      "issueType": "conflict",
+      "origin": "inferred",
+      "description": "触发：维修工单生命周期执行状态迁移；未定义/歧义/冲突：FR-07仅说明进入派单池且要求固定8态，FR-09/FR-10分别使用SUSPENDED、PENDING_VERIFY，但状态操作矩阵未给出PENDING_VERIFY的进入动作以及维修提交验收后的明确状态日志规则；影响：无法完整验收状态机，可能出现未授权或无出口状态；需确认：完整状态枚举、每个进入/退出事件及提交验收的目标状态。",
+      "sourceRefs": [
+        "SRC-013",
+        "SRC-035",
+        "SRC-039",
+        "SRC-041",
+        "SRC-069"
+      ],
+      "confidence": 0.94,
+      "suggestions": [
+        {
+          "goldId": "EC-CONFLICT-NUMBER-RANGE",
+          "classification": "review_question",
+          "issueType": "conflict",
+          "summary": "NUMBER 项既要求必须在范围内才能提交，又要求越界值提交后自动判异常，输入与异常上报路径冲突。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-FP-INFLIGHT-SLA-POLICY",
+          "classification": "false_positive",
+          "issueType": "missing",
+          "summary": "不得报告 SLA 政策修改是否影响在途工单未定义；PRD 已明确不影响。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-HEALTH-WINDOW-SCOPE",
+          "classification": "review_question",
+          "issueType": "ambiguity",
+          "summary": "健康分近 90 天统计未定义工单、异常和任务应包含哪些状态以及窗口边界。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-RULE-MERGE-TARGET",
+          "classification": "conditional_risk",
+          "issueType": "missing",
+          "summary": "同设备同故障类型存在多张未完结工单时，新异常应合并到哪一张及并发合并规则未定义。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-STATE-CANCEL-SOURCES",
+          "classification": "review_question",
+          "issueType": "missing",
+          "summary": "管理员可取消巡检任务，但允许从哪些源状态取消以及取消后草稿和异常如何处理未定义。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-STATE-OVERDUE-EXIT",
+          "classification": "review_question",
+          "issueType": "missing",
+          "summary": "巡检任务进入 OVERDUE 后仍可继续执行，但后续提交、完成及状态退出路径未定义。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        }
+      ],
+      "humanDecision": {
+        "verdict": null,
+        "goldId": null,
+        "classificationCorrect": null,
+        "evidenceValid": null,
+        "notes": ""
+      }
+    },
+    {
+      "candidateId": "F-014",
+      "classification": "review_question",
+      "issueType": "missing",
+      "origin": "inferred",
+      "description": "触发：修改权限、调整库存、变更SLA、报废设备、取消工单或强制转派；未定义/歧义：审计仅规定请求参数、结果和错误信息，没有明确资源对象、前后值、关联单据、代理操作者和状态变更前后快照；影响：敏感配置和库存/状态变更无法可靠追溯；需确认：各敏感动作的对象标识、前后值、授权链及审计失败处理。",
+      "sourceRefs": [
+        "SRC-023",
+        "SRC-043",
+        "SRC-045",
+        "SRC-047",
+        "SRC-055",
+        "SRC-057"
+      ],
+      "confidence": 0.95,
+      "suggestions": [
+        {
+          "goldId": "EC-FP-INFLIGHT-SLA-POLICY",
+          "classification": "false_positive",
+          "issueType": "missing",
+          "summary": "不得报告 SLA 政策修改是否影响在途工单未定义；PRD 已明确不影响。",
+          "lexicalScore": 2,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-HEALTH-WINDOW-SCOPE",
+          "classification": "review_question",
+          "issueType": "ambiguity",
+          "summary": "健康分近 90 天统计未定义工单、异常和任务应包含哪些状态以及窗口边界。",
+          "lexicalScore": 2,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-STATE-CANCEL-SOURCES",
+          "classification": "review_question",
+          "issueType": "missing",
+          "summary": "管理员可取消巡检任务，但允许从哪些源状态取消以及取消后草稿和异常如何处理未定义。",
+          "lexicalScore": 2,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-FP-STOCK-NEGATIVE",
+          "classification": "false_positive",
+          "issueType": "missing",
+          "summary": "不得报告防止库存扣成负数的并发规则完全缺失；PRD 已定义数据库约束与原子扣减。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-RULE-CANCEL-EQUIPMENT-STATE",
+          "classification": "conditional_risk",
+          "issueType": "conflict",
+          "summary": "取消一张工单即释放设备状态，与同设备可能仍存在其他未完结工单的场景缺少协调规则。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-STATE-OVERDUE-EXIT",
+          "classification": "review_question",
+          "issueType": "missing",
+          "summary": "巡检任务进入 OVERDUE 后仍可继续执行，但后续提交、完成及状态退出路径未定义。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        }
+      ],
+      "humanDecision": {
+        "verdict": null,
+        "goldId": null,
+        "classificationCorrect": null,
+        "evidenceValid": null,
+        "notes": ""
+      }
+    },
+    {
+      "candidateId": "F-015",
+      "classification": "review_question",
+      "issueType": "ambiguity",
+      "origin": "inferred",
+      "description": "触发：库存不足、技能不匹配、健康分异步刷新或审计/消息队列异常；未定义/歧义：“友好提示”“仅作提示”“页面刷新可见”等没有消息内容、展示时限、刷新条件或可观测判定；影响：验收无法判断提示是否出现、何时消失及是否代表业务已成功；需确认：每类提示的触发条件、固定结果码/文案、可见时限和成功失败含义。",
+      "sourceRefs": [
+        "SRC-037",
+        "SRC-041",
+        "SRC-045",
+        "SRC-051",
+        "SRC-057"
+      ],
+      "confidence": 0.91,
+      "suggestions": [
+        {
+          "goldId": "EC-HEALTH-WINDOW-SCOPE",
+          "classification": "review_question",
+          "issueType": "ambiguity",
+          "summary": "健康分近 90 天统计未定义工单、异常和任务应包含哪些状态以及窗口边界。",
+          "lexicalScore": 2,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-FP-INFLIGHT-SLA-POLICY",
+          "classification": "false_positive",
+          "issueType": "missing",
+          "summary": "不得报告 SLA 政策修改是否影响在途工单未定义；PRD 已明确不影响。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-FP-STOCK-NEGATIVE",
+          "classification": "false_positive",
+          "issueType": "missing",
+          "summary": "不得报告防止库存扣成负数的并发规则完全缺失；PRD 已定义数据库约束与原子扣减。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        }
+      ],
+      "humanDecision": {
+        "verdict": null,
+        "goldId": null,
+        "classificationCorrect": null,
+        "evidenceValid": null,
+        "notes": ""
+      }
+    },
+    {
+      "candidateId": "F-016",
+      "classification": "explicit_open_issue",
+      "issueType": "conflict",
+      "origin": "explicit",
+      "description": "触发：巡检任务提交后推进任务状态；未定义/歧义/冲突：FR-05明确列出PENDING→IN_PROGRESS→SUBMITTED→COMPLETED，但状态操作权限矩阵只规定工单状态动作，没有任何角色或系统事件可执行SUBMITTED→COMPLETED；影响：核心巡检闭环和完成率缺少可执行授权，原文规则无法同时满足；需确认：由系统自动完成、管理员审核还是提交即完成，并补充对应权限及状态日志。",
+      "sourceRefs": [
+        "SRC-031",
+        "SRC-069"
+      ],
+      "confidence": 0.99,
+      "suggestions": [
+        {
+          "goldId": "EC-STATE-CANCEL-SOURCES",
+          "classification": "review_question",
+          "issueType": "missing",
+          "summary": "管理员可取消巡检任务，但允许从哪些源状态取消以及取消后草稿和异常如何处理未定义。",
+          "lexicalScore": 2,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-CONFLICT-NUMBER-RANGE",
+          "classification": "review_question",
+          "issueType": "conflict",
+          "summary": "NUMBER 项既要求必须在范围内才能提交，又要求越界值提交后自动判异常，输入与异常上报路径冲突。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-FP-INFLIGHT-SLA-POLICY",
+          "classification": "false_positive",
+          "issueType": "missing",
+          "summary": "不得报告 SLA 政策修改是否影响在途工单未定义；PRD 已明确不影响。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-HEALTH-WINDOW-SCOPE",
+          "classification": "review_question",
+          "issueType": "ambiguity",
+          "summary": "健康分近 90 天统计未定义工单、异常和任务应包含哪些状态以及窗口边界。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        },
+        {
+          "goldId": "EC-STATE-OVERDUE-EXIT",
+          "classification": "review_question",
+          "issueType": "missing",
+          "summary": "巡检任务进入 OVERDUE 后仍可继续执行，但后续提交、完成及状态退出路径未定义。",
+          "lexicalScore": 1,
+          "automaticMatch": false
+        }
+      ],
+      "humanDecision": {
+        "verdict": null,
+        "goldId": null,
+        "classificationCorrect": null,
+        "evidenceValid": null,
+        "notes": ""
+      }
+    }
+  ]
+}

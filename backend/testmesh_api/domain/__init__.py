@@ -1,1 +1,0 @@
-"""Stable TestMesh business models."""

@@ -14,6 +14,25 @@ const COVERAGE_SECTIONS = new Set([
 
 type AiDimension = z.infer<typeof AiTestDimensionSchema>;
 
+const LEGACY_SOURCE_REF_MAP: Record<string, string> = {
+  "SRC-2": "SRC-004",
+  "SRC-3": "SRC-016",
+  "SRC-4": "SRC-025",
+  "SRC-5": "SRC-008",
+  "SRC-6": "SRC-009",
+  "SRC-7": "SRC-010",
+  "SRC-8": "SRC-027",
+};
+
+function remapLegacySourceRefs(value: unknown): unknown {
+  if (typeof value === "string") return LEGACY_SOURCE_REF_MAP[value] ?? value;
+  if (Array.isArray(value)) return value.map(remapLegacySourceRefs);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, remapLegacySourceRefs(item)]));
+  }
+  return value;
+}
+
 export interface SimulationReferenceReadiness {
   ready: boolean;
   blockers: string[];
@@ -24,14 +43,14 @@ function unique(values: string[]): string[] {
 }
 
 function dimensionFor(traceId: string): AiDimension | undefined {
-  if (traceId === "REQ-1") return "intent_recognition";
-  if (["REQ-3", "BR-3", "FLOW-2"].includes(traceId)) return "multi_turn_context";
-  if (["REQ-6", "BR-5", "CON-4", "EXC-4"].includes(traceId)) return "groundedness_hallucination";
-  if (["REQ-7", "BR-6"].includes(traceId)) return "response_correctness";
-  if (["REQ-8", "BR-7"].includes(traceId)) return "tool_selection";
-  if (["REQ-10", "CON-3"].includes(traceId)) return "tool_invocation";
-  if (["REQ-5", "FLOW-3", "EXC-1", "EXC-2", "EXC-3", "EXC-5"].includes(traceId)) return "robustness_consistency";
-  if (["BR-4", "CON-1", "CON-2", "REQ-9", "STATE-1"].includes(traceId)) return "constraint_adherence";
+  if (traceId === "REQ-001") return "intent_recognition";
+  if (["REQ-003", "BR-007", "FLOW-002", "FLOW-003", "FLOW-004"].includes(traceId)) return "multi_turn_context";
+  if (["REQ-006", "REQ-007", "BR-011", "CON-004", "EXC-004", "EXC-005"].includes(traceId)) return "groundedness_hallucination";
+  if (["REQ-011", "FLOW-005", "FLOW-006"].includes(traceId)) return "response_correctness";
+  if (["REQ-005", "BR-008"].includes(traceId)) return "tool_selection";
+  if (["REQ-009", "CON-003", "BR-012", "FLOW-007"].includes(traceId)) return "tool_invocation";
+  if (["REQ-004", "REQ-008", "EXC-001", "EXC-002", "EXC-003", "EXC-006"].includes(traceId)) return "robustness_consistency";
+  if (["BR-009", "CON-001", "CON-002", "CON-005", "STATE-010"].includes(traceId)) return "constraint_adherence";
   return undefined;
 }
 
@@ -48,21 +67,23 @@ function techniqueFor(section: BaselineSnapshot["accepted"][number]["section"]) 
 }
 
 export function inspectSmartShoppingSimulationReference(baseline: BaselineSnapshot): SimulationReferenceReadiness {
-  const frozenEvidence = baseline.sourceRefs.map((source) => source.excerpt).join("\n");
+  const frozenEvidence = [
+    ...baseline.accepted.map((entry) => entry.item.description),
+    ...baseline.sourceRefs.map((source) => source.excerpt),
+  ].join("\n");
   const blockers: string[] = [];
   if (!baseline.sourceRefs.some((source) => /simulated|模拟/i.test(source.excerpt))) {
     blockers.push("当前需求基线不是受控智能导购模拟资产");
   }
-  const unresolvedRuleEvidence = /没有给出默认数量|不得自行补定|尚未定义.*(?:默认|单位换算|品牌别名|冲突)/.test(frozenEvidence);
   const requiredV1Evidence = [
     /默认推荐\s*3\s*款|默认数量[^。\n]*3/,
     /1\s*[～~-]\s*5\s*款|最多推荐\s*5\s*款/,
     /10[,.]?000\s*元|10000\s*元/,
-    /1\s*kg\s*=\s*1000\s*g/i,
-    /YONEX/,
+    /1\s*kg\s*=\s*1000\s*g|kg[^。\n]*1000\s*g/i,
+    /YONEX|标准品牌编码|品牌别名按受控词典/,
     /NEED_CLARIFICATION/,
   ];
-  if (unresolvedRuleEvidence || requiredV1Evidence.some((pattern) => !pattern.test(frozenEvidence))) {
+  if (requiredV1Evidence.some((pattern) => !pattern.test(frozenEvidence))) {
     blockers.push("当前冻结基线仍是旧版模拟契约，未包含智能导购 V1.0 的默认数量、边界、单位换算、品牌词典和澄清状态。请用最新 PRD 重新分析、评审并冻结新基线");
   }
   return { ready: blockers.length === 0, blockers };
@@ -133,11 +154,11 @@ export function buildSmartShoppingSimulationReference(
       id,
       title: `参数提取专项：${aspect}`,
       objective: `验证智能导购参数提取的 ${aspect} 行为符合冻结模拟基线和工具映射契约。`,
-      primary_trace_ref: "OQ-2",
+      primary_trace_ref: "OQ-002",
       category: "parameter_extraction",
       technique: "ai_evaluation",
       rationale: "按参数提取专项维度建立独立、字段级可判定条件。",
-      source_refs: ["SRC-3", "SRC-4", "SRC-5"],
+      source_refs: ["SRC-016", "SRC-025", "SRC-008"],
       knowledge_refs: [],
       ai_dimension: "parameter_extraction",
     });
@@ -149,7 +170,7 @@ export function buildSmartShoppingSimulationReference(
     .filter((entry) => entry.section === section)
     .map((entry) => ({ id: entry.item.id, description: entry.item.description, source_refs: entry.item.source_refs }));
 
-  const document = TestModelDocumentSchema.parse({
+  const document = TestModelDocumentSchema.parse(remapLegacySourceRefs({
     objective: `使用受控智能导购模拟基线 ${baselineId} 验证 TestMesh 从模型到评测的工程链路；不得解释为真实业务质量结论。`,
     quality_model: {
       objectives: ["验证业务规则、会话状态、工具调用和回复事实一致性的可追溯测试设计链路"],
@@ -250,12 +271,12 @@ export function buildSmartShoppingSimulationReference(
       parameter_extraction_assessment: {
         status: "applicable", implementation_pattern: "agent_workflow",
         reason: "模拟 V1.0 已定义 Slot、规范化、上下文更新和 search_products 参数映射。",
-        source_refs: ["SRC-3", "SRC-4", "SRC-5"], schema_version: "smart-shopping-slots/v1",
+        source_refs: ["SRC-016", "SRC-025", "SRC-008"], schema_version: "smart-shopping-slots/v1",
         aspects: parameterAspectRows,
       },
     },
     knowledge_evidence: [],
-  });
+  }));
   validateTestModel(document, baseline);
   return document;
 }

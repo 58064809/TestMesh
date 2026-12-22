@@ -1,0 +1,24 @@
+{
+  "benchmarkVersion": "1.0.0-candidate",
+  "status": "candidate",
+  "adjudicatedBy": "TestMesh engineering draft; pending product/test review",
+  "rows": [
+    { "candidateId": "REVIEW-001", "goldId": null, "verdict": "novel_valid", "classificationCorrect": true, "evidenceValid": true, "notes": "原文明确 V1.1 新增细化规则尚未批准，作为基线生效边界提示有效。" },
+    { "candidateId": "REVIEW-002", "goldId": "SS-EXPLICIT-SESSION-EXPIRY", "verdict": "confirmed_match", "classificationCorrect": true, "evidenceValid": true, "notes": "会话过期及上下文策略与候选金标一致。" },
+    { "candidateId": "REVIEW-003", "goldId": "SS-EXPLICIT-COLOR-CATALOG", "verdict": "confirmed_match", "classificationCorrect": true, "evidenceValid": true, "notes": "颜色目录权威来源与候选金标一致。" },
+    { "candidateId": "REVIEW-004", "goldId": "SS-EXPLICIT-ERROR-CODE", "verdict": "confirmed_match", "classificationCorrect": true, "evidenceValid": true, "notes": "错误码映射与候选金标一致。" },
+    { "candidateId": "REVIEW-005", "goldId": "SS-EXPLICIT-CARD-INTERACTION", "verdict": "confirmed_match", "classificationCorrect": true, "evidenceValid": true, "notes": "卡片点击和库存展示与候选金标一致。" },
+    { "candidateId": "REVIEW-006", "goldId": "SS-EXPLICIT-PRICE-UI", "verdict": "confirmed_match", "classificationCorrect": true, "evidenceValid": true, "notes": "价格小数交互与候选金标一致。" },
+    { "candidateId": "REVIEW-007", "goldId": null, "verdict": "novel_valid", "classificationCorrect": true, "evidenceValid": true, "notes": "简要/简短缺少可测长度口径，是有原文证据的新增有效问题。" },
+    { "candidateId": "REVIEW-008", "goldId": "SS-REVIEW-STRICT-PRICE", "verdict": "confirmed_match", "classificationCorrect": true, "evidenceValid": true, "notes": "严格比较与价格边界语义一致。" },
+    { "candidateId": "REVIEW-009", "goldId": "SS-REVIEW-LIGHT-SYNONYMS", "verdict": "confirmed_match", "classificationCorrect": true, "evidenceValid": true, "notes": "覆盖未列示重量程度/近义表达，语义与候选金标一致。" },
+    { "candidateId": "REVIEW-010", "goldId": "SS-EXPLICIT-PERFORMANCE-SLA", "verdict": "confirmed_match", "classificationCorrect": true, "evidenceValid": true, "notes": "性能 SLA 延期事项与候选金标一致。" },
+    { "candidateId": "REVIEW-011", "goldId": null, "verdict": "novel_valid", "classificationCorrect": true, "evidenceValid": true, "notes": "日志权限、留存和审计仅外部引用，属于可追溯依赖与验收缺口。" },
+    { "candidateId": "REVIEW-012", "goldId": "SS-CONDITIONAL-LATE-RESPONSE", "verdict": "confirmed_match", "classificationCorrect": true, "evidenceValid": true, "notes": "取消、修改与迟到响应覆盖风险一致。" },
+    { "candidateId": "REVIEW-013", "goldId": "SS-REVIEW-INVALID-CANDIDATES", "verdict": "confirmed_match", "classificationCorrect": true, "evidenceValid": true, "notes": "非空候选经复核后全部淘汰的状态分类一致。" },
+    { "candidateId": "REVIEW-014", "goldId": "SS-REVIEW-RESPONSE-CONSISTENCY", "verdict": "confirmed_match", "classificationCorrect": true, "evidenceValid": true, "notes": "total、products 和 limit 不一致与候选金标一致。" },
+    { "candidateId": "REVIEW-015", "goldId": null, "verdict": "duplicate", "classificationCorrect": true, "evidenceValid": true, "notes": "重复 ID 与排序违规属于 REVIEW-014 同一响应一致性决策，应在最终报告合并。" },
+    { "candidateId": "REVIEW-016", "goldId": "SS-REVIEW-CLARIFICATION-UPDATE", "verdict": "confirmed_match", "classificationCorrect": true, "evidenceValid": true, "notes": "澄清期间修改其他字段和连续输入的语义一致。" },
+    { "candidateId": "REVIEW-017", "goldId": "SS-REVIEW-MORE-RESULTS", "verdict": "confirmed_match", "classificationCorrect": true, "evidenceValid": true, "notes": "继续推荐的分页、去重和无更多结果语义一致。" }
+  ]
+}

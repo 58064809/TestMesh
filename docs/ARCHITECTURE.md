@@ -26,6 +26,8 @@ TestMesh 负责质量计划、业务 ID、关系、人工决策与证据索引�
 
 当前唯一 Agent Harness 是 Deep Agents `createDeepAgent`，人工中断/恢复复用 LangGraph Functional API 和 PostgresSaver；下方早期 `createAgent`、Stage Profile 和自研 Completion Gate 描述仅作历史，不得恢复为运行路径。
 
+语义生成统一通过 Prompt Package 装配：`stage + versioned prompt + output schema + applicable Agent Skills + always-on Rules + content hashes`。Skills 遵循 Agent Skills 开放规范并由 Deep Agents 渐进加载；Rules 只保存证据、阶段边界、项目隔离、最小权限等平台不变量；业务规则仍来自 Approved Baseline/项目知识，硬门禁仍由确定性校验器执行。审批、Dataset 导出、Runner 执行和 OPA 门禁不加载 Prompt。每次 Package 的版本、Skill/Rule 列表和 SHA-256 进入 Phoenix Trace metadata，并以业务资产 ID 关联保存到 PostgreSQL 不可变快照表。
+
 ## 架构原则
 
 TestMesh 采用“统一工作台 + 薄领域层 + 成熟 Harness/Agent/测试引擎适配”的演进方式。2026-09-17 起先建设 H00 Harness Foundation，再迁移需求分析、测试设计和 API/UI 自动化。历史 P01–P06 保留为实现与验收记录，不再决定新主线顺序。

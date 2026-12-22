@@ -1,9 +1,18 @@
+import { isAdvisoryDecisionItem } from "../requirement-analysis/schema.js";
 import { PARAMETER_EXTRACTION_ASPECTS, type BaselineSnapshot, type TestDesign, type TestDesignPlan, type TestModelDocument } from "./schema.js";
 import { validateChineseGherkin } from "./gherkin.js";
 
 const COVERAGE_SECTIONS = new Set([
   "requirements", "business_rules", "flows", "states", "constraints", "exceptions", "open_questions",
 ]);
+
+export function requiredBaselineCoverageIds(baseline: BaselineSnapshot): string[] {
+  return baseline.accepted
+    .filter((entry) => COVERAGE_SECTIONS.has(entry.section))
+    .filter(({ section, item, review }) => section !== "open_questions" || review.decisionRequired === true
+      || review.issueType === "conflict" || !isAdvisoryDecisionItem(item))
+    .map((entry) => entry.item.id);
+}
 
 function unique(values: string[], label: string): void {
   if (new Set(values).size !== values.length) throw new Error(`${label} 存在重复 ID`);
@@ -73,9 +82,7 @@ export function validateTestDesignPlan(plan: TestDesignPlan, baseline: BaselineS
     assertRefs(condition.knowledge_refs, allowedKnowledgeRefs, `${condition.id}.knowledge_refs`);
   }
   validateParameterExtractionAssessment(plan, sourceIds);
-  const required = baseline.accepted
-    .filter((entry) => COVERAGE_SECTIONS.has(entry.section))
-    .map((entry) => entry.item.id);
+  const required = requiredBaselineCoverageIds(baseline);
   const exclusions = new Map(plan.coverage_exclusions.map((item) => [item.trace_ref, item.reason]));
   assertRefs([...exclusions.keys()], traceIds, "coverage_exclusions");
   for (const id of required.filter((traceRef) => !exclusions.has(traceRef))) {
@@ -138,9 +145,7 @@ export function validateTestModel(model: TestModelDocument, baseline: BaselineSn
     }
   }
 
-  const requiredTargets = baseline.accepted
-    .filter((entry) => COVERAGE_SECTIONS.has(entry.section))
-    .map((entry) => entry.item.id);
+  const requiredTargets = requiredBaselineCoverageIds(baseline);
   assertRefs(model.quality_model.coverage_targets, new Set(requiredTargets), "quality_model.coverage_targets");
   const exclusions = new Set(model.test_analysis.coverage_exclusions.map((item) => item.trace_ref));
   const missingTargets = requiredTargets.filter((id) => !model.quality_model.coverage_targets.includes(id) && !exclusions.has(id));
@@ -279,9 +284,7 @@ export function validateTestDesign(design: TestDesign, baseline: BaselineSnapsho
   assertRefs([...exclusions.keys()], traceIds, "coverage_exclusions");
   const coveredByPoint = new Set(design.test_points.flatMap((point) => point.trace_refs));
   const coveredByCase = new Set(design.test_cases.flatMap((testCase) => testCase.trace_refs));
-  const required = baseline.accepted
-    .filter((entry) => COVERAGE_SECTIONS.has(entry.section))
-    .map((entry) => entry.item.id);
+  const required = requiredBaselineCoverageIds(baseline);
   for (const id of required.filter((traceRef) => !exclusions.has(traceRef))) {
     const planned = conditions.filter((condition) => condition.primary_trace_ref === id);
     if (planned.length < 2) {

@@ -1,0 +1,666 @@
+openapi: 3.0.3
+info:
+  title: StarMall V2.5 After-Sales Sandbox API
+  version: 2.5.0
+  description: >
+    Deterministic local sandbox implementing StarMall V2.5 After-Sales business
+    rules and two intentional defects (Defect A: cross-border instant refund
+    bypass; Defect B: missing summary maxLength validation on escalations) for
+    TestMesh API Automation V2 validation.
+servers:
+  - url: http://127.0.0.1:3901
+    description: Local StarMall V2.5 After-Sales Sandbox Server
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      tags: [System]
+      summary: Sandbox health check
+      responses:
+        "200":
+          description: Sandbox is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /v1/auth/token:
+    post:
+      operationId: issueAuthToken
+      tags: [Auth]
+      summary: Issue demo Bearer access token for before_all authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthTokenRequest"
+            example:
+              client_id: starmall-qa
+              client_secret: sandbox-secret
+      responses:
+        "200":
+          description: Bearer token issued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthTokenResponse"
+        "400":
+          description: Malformed request body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Invalid or empty client credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /v1/orders/query:
+    post:
+      operationId: queryOrder
+      tags: [Orders]
+      summary: Query seeded order details by order_id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderQueryRequest"
+            example:
+              order_id: ORD-V5-NORMAL
+      responses:
+        "200":
+          description: Order found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderRecord"
+        "400":
+          description: Invalid query payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Order not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /v1/refunds/instant:
+    post:
+      operationId: createInstantRefund
+      tags: [Refunds]
+      summary: Apply for an instant refund with VIP cap and idempotency checks
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstantRefundRequest"
+            example:
+              order_id: ORD-V5-NORMAL
+              refund_amount: 320
+              refund_type: REFUND_ONLY
+              idempotency_key: idem-demo-001
+              user_confirmed: true
+      responses:
+        "200":
+          description: Instant refund approved (or idempotent replay)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstantRefundResponse"
+        "400":
+          description: Validation or business rule rejection
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Order not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /v1/orders/cancel-intercept:
+    post:
+      operationId: cancelOrInterceptOrder
+      tags: [Orders]
+      summary: Cancel unpaid order or request warehouse shipment interception
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CancelInterceptRequest"
+            example:
+              order_id: ORD-V5-NORMAL
+              reason: Customer requested cancellation before dispatch
+      responses:
+        "200":
+          description: Cancellation or interception accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CancelInterceptResponse"
+        "400":
+          description: Invalid payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Order not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Order status forbids cancellation or interception
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /v1/price-protection/check:
+    post:
+      operationId: checkPriceProtection
+      tags: [PriceProtection]
+      summary: Read-only check for post-purchase price protection eligibility
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PriceProtectionRequest"
+            example:
+              order_id: ORD-V5-NORMAL
+      responses:
+        "200":
+          description: Price protection eligibility result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PriceProtectionResponse"
+        "400":
+          description: Invalid payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Order not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /v1/coupons/compensate:
+    post:
+      operationId: issueCompensationCoupon
+      tags: [Coupons]
+      summary: Issue an after-sales compensation coupon subject to 30-day cooldown
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CouponCompensateRequest"
+            example:
+              user_id: U_DEMO_001
+              order_id: ORD-V5-NORMAL
+              coupon_tier: COMP_20_YUAN
+              reason: Delivery delayed beyond SLA
+      responses:
+        "200":
+          description: Compensation coupon issued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CouponCompensateResponse"
+        "400":
+          description: Invalid payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: User is within 30-day compensation cooldown
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CooldownErrorResponse"
+  /v1/escalations:
+    post:
+      operationId: createEscalation
+      tags: [Escalations]
+      summary: Escalate an after-sales case to a support queue
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EscalationRequest"
+            example:
+              user_id: U_DEMO_001
+              order_id: ORD-V5-NORMAL
+              queue_group: VIP_AFTERSALES
+              summary: Customer requests expedited manual review
+      responses:
+        "200":
+          description: Escalation ticket queued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EscalationResponse"
+        "400":
+          description: Invalid queue group or validation failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Escalation queue overflow
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /v1/admin/reset:
+    post:
+      operationId: resetSandboxState
+      tags: [Admin]
+      summary: Reset in-memory idempotency and cooldown state back to initial seed
+      responses:
+        "200":
+          description: Sandbox state reset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminResetResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      additionalProperties: false
+      required: [ok, service, version]
+      properties:
+        ok:
+          type: boolean
+        service:
+          type: string
+        version:
+          type: string
+    AuthTokenRequest:
+      type: object
+      additionalProperties: false
+      required: [client_id, client_secret]
+      properties:
+        client_id:
+          type: string
+          minLength: 1
+        client_secret:
+          type: string
+          minLength: 1
+    AuthTokenResponse:
+      type: object
+      additionalProperties: false
+      required: [access_token, token_type, expires_in]
+      properties:
+        access_token:
+          type: string
+        token_type:
+          type: string
+          enum: [Bearer]
+        expires_in:
+          type: integer
+    OrderQueryRequest:
+      type: object
+      additionalProperties: false
+      required: [order_id]
+      properties:
+        order_id:
+          type: string
+          minLength: 1
+        user_id:
+          type: string
+          minLength: 1
+    OrderRecord:
+      type: object
+      additionalProperties: false
+      required:
+        - order_id
+        - vip_level
+        - amount
+        - merchant_type
+        - status
+        - days_since_delivery
+        - current_price
+      properties:
+        order_id:
+          type: string
+        user_id:
+          type: string
+        vip_level:
+          type: string
+          enum: [V1, V2, V3, V4, V5]
+        amount:
+          type: number
+        merchant_type:
+          type: string
+          enum: [SELF_OPERATED, POP_THIRD_PARTY, CROSS_BORDER]
+        status:
+          type: string
+          enum:
+            - CREATED_UNPAID
+            - PAID_PENDING_WAREHOUSE
+            - PACKED_AWAITING_PICKUP
+            - CUSTOMS_CLEARED
+            - DELIVERED
+        days_since_delivery:
+          type: integer
+          minimum: 0
+        current_price:
+          type: number
+          minimum: 0
+    InstantRefundRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - order_id
+        - refund_amount
+        - refund_type
+        - idempotency_key
+        - user_confirmed
+      properties:
+        order_id:
+          type: string
+          minLength: 1
+        refund_amount:
+          type: number
+        refund_type:
+          type: string
+          enum: [REFUND_ONLY, RETURN_AND_REFUND]
+        idempotency_key:
+          type: string
+          minLength: 1
+        user_confirmed:
+          type: boolean
+        vip_level:
+          type: string
+          enum: [V1, V2, V3, V4, V5]
+        merchant_type:
+          type: string
+          enum: [SELF_OPERATED, POP_THIRD_PARTY, CROSS_BORDER]
+    InstantRefundResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - refund_id
+        - order_id
+        - refund_amount
+        - refund_type
+        - idempotency_key
+        - vip_level
+        - merchant_type
+        - status
+        - idempotent_replay
+      properties:
+        refund_id:
+          type: string
+        order_id:
+          type: string
+        refund_amount:
+          type: number
+        refund_type:
+          type: string
+          enum: [REFUND_ONLY, RETURN_AND_REFUND]
+        idempotency_key:
+          type: string
+        vip_level:
+          type: string
+          enum: [V1, V2, V3, V4, V5]
+        merchant_type:
+          type: string
+        status:
+          type: string
+          enum: [APPROVED]
+        idempotent_replay:
+          type: boolean
+    CancelInterceptRequest:
+      type: object
+      additionalProperties: false
+      required: [order_id, reason]
+      properties:
+        order_id:
+          type: string
+          minLength: 1
+        reason:
+          type: string
+          minLength: 1
+    CancelInterceptResponse:
+      type: object
+      additionalProperties: false
+      required: [order_id, intercepted, status]
+      properties:
+        order_id:
+          type: string
+        intercepted:
+          type: boolean
+        status:
+          type: string
+          enum: [CANCELLED_IMMEDIATELY, INTERCEPT_REQUESTED]
+    PriceProtectionRequest:
+      type: object
+      additionalProperties: false
+      required: [order_id]
+      properties:
+        order_id:
+          type: string
+          minLength: 1
+        current_price:
+          type: number
+          minimum: 0
+        is_flash_sale:
+          type: boolean
+    PriceProtectionResponse:
+      type: object
+      additionalProperties: false
+      required: [eligible, code, diff_amount]
+      properties:
+        eligible:
+          type: boolean
+        code:
+          type: string
+          enum:
+            - ELIGIBLE
+            - NOT_ELIGIBLE
+            - POP_MANUAL_APPLY_REQUIRED
+            - PROMO_EXCLUDED
+        diff_amount:
+          type: number
+          minimum: 0
+    CouponCompensateRequest:
+      type: object
+      additionalProperties: false
+      required: [user_id, order_id, coupon_tier, reason]
+      properties:
+        user_id:
+          type: string
+          minLength: 1
+        order_id:
+          type: string
+          minLength: 1
+        coupon_tier:
+          type: string
+          enum: [COMP_10_YUAN, COMP_20_YUAN, COMP_50_YUAN]
+        reason:
+          type: string
+          minLength: 1
+    CouponCompensateResponse:
+      type: object
+      additionalProperties: false
+      required: [coupon_id, user_id, order_id, coupon_tier, status]
+      properties:
+        coupon_id:
+          type: string
+        user_id:
+          type: string
+        order_id:
+          type: string
+        coupon_tier:
+          type: string
+          enum: [COMP_10_YUAN, COMP_20_YUAN, COMP_50_YUAN]
+        status:
+          type: string
+          enum: [ISSUED]
+    EscalationRequest:
+      type: object
+      additionalProperties: false
+      required: [user_id, queue_group, summary]
+      properties:
+        user_id:
+          type: string
+          minLength: 1
+        order_id:
+          type: string
+          minLength: 1
+        queue_group:
+          type: string
+          enum: [VIP_AFTERSALES, GENERAL_SUPPORT, RISK_REVIEW]
+        summary:
+          type: string
+          minLength: 1
+          maxLength: 500
+    EscalationResponse:
+      type: object
+      additionalProperties: false
+      required: [ticket_id, user_id, queue_group, status, summary_length]
+      properties:
+        ticket_id:
+          type: string
+        user_id:
+          type: string
+        order_id:
+          type: string
+        queue_group:
+          type: string
+          enum: [VIP_AFTERSALES, GENERAL_SUPPORT, RISK_REVIEW]
+        status:
+          type: string
+          enum: [QUEUED]
+        summary_length:
+          type: integer
+          minimum: 1
+    AdminResetResponse:
+      type: object
+      additionalProperties: false
+      required: [ok]
+      properties:
+        ok:
+          type: boolean
+    CooldownErrorResponse:
+      type: object
+      additionalProperties: false
+      required: [error_code, cooldown_days, message]
+      properties:
+        error_code:
+          type: string
+        cooldown_days:
+          type: integer
+        message:
+          type: string
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required: [error_code, message]
+      properties:
+        error_code:
+          type: string
+        message:
+          type: string
+        max_allowed:
+          type: number

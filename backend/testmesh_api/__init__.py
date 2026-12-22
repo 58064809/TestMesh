@@ -1,1 +1,0 @@
-"""TestMesh FastAPI backend."""

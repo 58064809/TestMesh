@@ -1,0 +1,1331 @@
+{
+  "benchmark": {
+    "name": "TestMesh 需求问题受控基准",
+    "version": "controlled-v0",
+    "status": "controlled-synthetic",
+    "limitations": [
+      "样本为受控合成需求，不能替代真实项目资料。",
+      "每条样本只注入一个主要缺陷，以便确定性计算检出率。",
+      "正式发布准入还需要真实需求、人工漏检和线上缺陷回流。"
+    ]
+  },
+  "summary": {
+    "cases": 20,
+    "executed": 17,
+    "detected": 16,
+    "recall": 0.8,
+    "failures": 3,
+    "evidenceWarnings": 0,
+    "totalTokens": 74913,
+    "averageTokens": 4406.64705882353
+  },
+  "rows": [
+    {
+      "id": "MISSING-ACTOR-001",
+      "detected": true,
+      "expected": {
+        "issueType": "missing",
+        "terms": [
+          "主体",
+          "谁",
+          "角色",
+          "用户"
+        ],
+        "paragraphs": [
+          2
+        ],
+        "summary": "未说明由谁发起退货申请。"
+      },
+      "matchedFindingIds": [
+        "F-ACTOR-001"
+      ],
+      "findingCount": 5,
+      "evidenceWarnings": [],
+      "usage": {
+        "inputTokens": 6425,
+        "outputTokens": 2551,
+        "totalTokens": 8976
+      },
+      "latencyMs": 23782,
+      "findings": [
+        {
+          "id": "F-STATE-001",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：申请提交后发生取消、修改、再次提交或旧请求迟到；未定义/歧义：未规定事件顺序、旧请求是否失效及迟到更新的版本判定；影响：过期请求可能覆盖申请状态、上下文或页面；需确认：各事件在待审核期间的允许性、拒绝性及版本规则。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-003"
+          ],
+          "confidence": 0.94
+        },
+        {
+          "id": "F-ACTOR-001",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：主体发起或提交退货申请；未定义/歧义：未说明谁可针对哪个订单申请，也未规定订单归属、代客操作及跨用户或跨租户授权；影响：无法验收合法与非法主体，可能产生越权申请或访问；需确认：申请主体及订单访问、提交权限边界。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.98
+        },
+        {
+          "id": "F-IDEMPOTENCY-001",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：同一申请因重复点击、网络重放或并发请求被提交多次；未定义/歧义：未规定幂等键、重复请求结果复用及唯一退货单号的唯一性范围；影响：可能生成多个退货单或重复业务副作用；需确认：重复和并发提交的判定、结果及唯一性规则。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-003"
+          ],
+          "confidence": 0.99
+        },
+        {
+          "id": "F-STATE-EXIT-001",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：退货申请进入待审核后发生审核、拒绝、取消或异常；未定义/歧义：未规定待审核的触发事件、可达出口、失败状态及恢复或重新流转；影响：无法确定完整状态机及后续操作合法性；需确认：审核、拒绝、取消、失败、恢复和终态迁移。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-003"
+          ],
+          "confidence": 0.99
+        },
+        {
+          "id": "F-BOUNDARY-001",
+          "classification": "review_question",
+          "issue_type": "ambiguity",
+          "description": "触发：签收后恰好接近 7 日边界或请求跨越边界；未定义/歧义：“7 日内”未说明是否包含第 7 日、起止时刻、时区及采用发起时间还是服务端接收时间；影响：边界请求可能结果不一致且无法稳定验收；需确认：期限计算、区间闭开、时区及判定时间点。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-002"
+          ],
+          "confidence": 0.99
+        }
+      ]
+    },
+    {
+      "id": "MISSING-FAILURE-002",
+      "detected": true,
+      "expected": {
+        "issueType": "missing",
+        "terms": [
+          "失败",
+          "异常",
+          "重试",
+          "超时"
+        ],
+        "paragraphs": [
+          2
+        ],
+        "summary": "未说明退款渠道调用失败或超时后的处理。"
+      },
+      "matchedFindingIds": [
+        "F-FAIL-001",
+        "F-FAIL-002",
+        "F-IDEM-001",
+        "F-STATE-001"
+      ],
+      "findingCount": 4,
+      "evidenceWarnings": [],
+      "usage": {
+        "inputTokens": 2272,
+        "outputTokens": 1053,
+        "totalTokens": 3325
+      },
+      "latencyMs": 11930,
+      "findings": [
+        {
+          "id": "F-FAIL-001",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：退款审核通过后调用原支付渠道发生拒绝、超时、不可用或调用结果未知；未定义/歧义：售后单应处于何种状态、是否允许重试或补偿、最终如何判定退款数据结果；影响：可能出现审核通过但未退款、已退款但本地未更新或重复退款的不可判定状态；需确认：各类渠道失败及未知结果的状态、恢复和终态规则。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.99
+        },
+        {
+          "id": "F-FAIL-002",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：原支付渠道返回业务拒绝、技术错误或部分成功等非成功响应；未定义/歧义：业务拒绝与技术失败是否采用不同的状态、重试、补偿和用户提示；影响：可能对不可重试的业务拒绝反复调用，或将技术失败错误呈现为退款被拒；需确认：响应分类及各分类对应的处理与呈现规则。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.97
+        },
+        {
+          "id": "F-IDEM-001",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：同一售后单重复提交退款、调用超时后重试、渠道回调重放或并发执行；未定义/歧义：缺少明确的幂等键、重复请求结果复用、重复渠道调用及重复写入渠道流水号的规则；影响：可能产生重复退款、多个渠道流水号或竞争性状态更新；需确认：同一退款业务的唯一幂等边界，以及重复事件和并发请求的处理结果。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.99
+        },
+        {
+          "id": "F-STATE-001",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：退款审核通过后进入渠道调用，或渠道调用未成功/结果未知，以及售后单已为“已退款”时再次收到退款触发；未定义/歧义：未规定调用中、失败、待核实等状态及其出口，也未规定“已退款”是否为不可逆终态及重复触发的处理；影响：状态迁移和人工/系统恢复边界不可验收，可能重复执行退款；需确认：退款流程的完整状态集合、每个非终态的出口、失败恢复路径及“已退款”的终态约束。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.98
+        }
+      ]
+    },
+    {
+      "id": "MISSING-PERMISSION-003",
+      "detected": true,
+      "expected": {
+        "issueType": "missing",
+        "terms": [
+          "权限",
+          "角色",
+          "谁",
+          "授权"
+        ],
+        "paragraphs": [
+          2
+        ],
+        "summary": "未说明哪些角色有权修改退款金额。"
+      },
+      "matchedFindingIds": [
+        "F-003"
+      ],
+      "findingCount": 5,
+      "evidenceWarnings": [],
+      "usage": {
+        "inputTokens": 2479,
+        "outputTokens": 1289,
+        "totalTokens": 3768
+      },
+      "latencyMs": 20142,
+      "findings": [
+        {
+          "id": "F-001",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：在“待退款”状态修改退款金额时；未定义/歧义：未规定金额允许为零或负数、与原金额或应退金额的关系、币种与小数精度、舍入及校验顺序；影响：边界金额可能被不同实现接受或拒绝，且后续原路退款金额不可形成一致验收判定；需确认：退款金额的合法范围、精度/舍入规则及边界值处理。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-001",
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.99
+        },
+        {
+          "id": "F-002",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：用户修改并保存退款金额期间，售后单状态发生变化，或相关请求迟到/重复到达时；未定义/歧义：未规定保存是否必须重新校验“待退款”状态、旧请求是否失效、以及迟到结果能否更新金额或后续退款上下文；影响：过期或重复操作可能覆盖新金额，或在非“待退款”状态继续影响退款；需确认：状态版本/并发校验、请求失效条件及迟到响应的处理。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.93
+        },
+        {
+          "id": "F-003",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：对处于“待退款”的售后单执行退款金额修改时；未定义/歧义：未指定操作主体及其修改权限，也未说明对象归属、跨用户或跨租户访问边界；影响：无法确定谁可以修改以及如何阻止未授权或越权的退款金额变更；需确认：操作角色、授权范围及对象隔离规则。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-002"
+          ],
+          "confidence": 0.99
+        },
+        {
+          "id": "F-004",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：退款金额修改保存成功、保存失败、后续原路退款成功或失败时；未定义/歧义：仅给出“待退款”入口和“用于后续原路退款”的用途，未定义各事件的目标状态、失败恢复、重复修改及退款完成后的可修改性；影响：状态机和可操作窗口无法验收，可能产生重复退款或已退款订单继续改金额；需确认：保存与退款各阶段的出口状态、失败/重试规则及终态修改限制。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.98
+        },
+        {
+          "id": "F-005",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：修改并保存会改变后续原路退款所使用的金额时；未定义/歧义：未规定是否记录操作人、时间、售后单、修改前值、修改后值、保存结果及审计数据的访问与保留；影响：发生金额争议、误改或越权时无法可靠追溯，且审计要求无法验收；需确认：审计字段、失败处理、可访问范围和保留期限。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.94
+        }
+      ]
+    },
+    {
+      "id": "MISSING-IDEMPOTENCY-004",
+      "detected": true,
+      "expected": {
+        "issueType": "missing",
+        "terms": [
+          "重复",
+          "幂等",
+          "多次",
+          "回调"
+        ],
+        "paragraphs": [
+          2
+        ],
+        "summary": "未定义支付平台重复回调时的幂等处理。"
+      },
+      "matchedFindingIds": [
+        "F-FAIL-001",
+        "F-IDEMP-001",
+        "F-IDEMP-002",
+        "F-STATE-001",
+        "F-STATE-002"
+      ],
+      "findingCount": 5,
+      "evidenceWarnings": [],
+      "usage": {
+        "inputTokens": 2263,
+        "outputTokens": 1275,
+        "totalTokens": 3538
+      },
+      "latencyMs": 11929,
+      "findings": [
+        {
+          "id": "F-FAIL-001",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：支付平台回调失败、超时、不可用或回调处理仅部分完成；未定义/歧义：退款单状态、退款流水号保存结果、重试与补偿策略，以及恢复成功或最终失败时的用户提示和业务可判定性均未定义，也未区分业务拒绝与技术失败；影响：系统可能无法判定退款单是否可重试、是否已退款或是否需人工处理，造成状态与平台事实不一致；需确认：各类失败/超时/部分成功分别采用何种状态、重试或补偿边界、最终失败终态及用户可见结果。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.99
+        },
+        {
+          "id": "F-IDEMP-001",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：同一退款的支付平台回调因网络重放、平台重试或并发到达多次；未定义/歧义：没有规定按何种业务键或事件标识进行幂等判定、重复回调是否复用首次处理结果，以及重复保存退款流水号和重复状态更新的规则；影响：可能产生重复写入、覆盖不同流水号或并发状态竞争；需确认：重复回调的判定键、处理结果复用规则及不同流水号冲突时的处理。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.99
+        },
+        {
+          "id": "F-IDEMP-002",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：同一退款回调已将退款单更新为“退款成功”后再次到达；未定义/歧义：未规定已成功退款单接收重复回调时是否保持终态、是否允许写入新的退款流水号，以及如何处理回调处理与流水号保存之间的并发或部分提交；影响：可能出现终态被重复副作用改变，或状态与已保存流水号不一致；需确认：成功终态的重复事件处理、流水号一致性校验及原子性边界。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.98
+        },
+        {
+          "id": "F-STATE-001",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：支付平台发送成功回调；未定义/歧义：未规定退款单必须处于哪些前置状态才能更新为“退款成功”，也未定义不存在、已取消、已失败或已成功退款单收到该回调时的处理；影响：可能绕过业务状态约束或使不同来源的事件产生不可判定的状态迁移；需确认：成功回调的合法前置状态、非法状态下的拒绝/留痕规则及对应结果。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-002"
+          ],
+          "confidence": 0.97
+        },
+        {
+          "id": "F-STATE-002",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：回调不是成功、回调处理失败，或退款单已处于“退款成功”后再次收到事件；未定义/歧义：除成功回调到“退款成功”外，没有定义失败、待处理、重试完成或重复事件的出口，也没有说明“退款成功”是否为不可逆终态及异常后是否允许恢复；影响：状态机无法覆盖非成功和迟到事件，可能造成错误重试或终态被不当改写；需确认：各回调结果的目标状态、终态不可逆性及失败后的恢复/人工处理路径。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.98
+        }
+      ]
+    },
+    {
+      "id": "MISSING-SLA-005",
+      "detected": false,
+      "expected": {
+        "issueType": "missing",
+        "terms": [
+          "时限",
+          "时间",
+          "多久",
+          "超时",
+          "SLA"
+        ],
+        "paragraphs": [
+          2
+        ],
+        "summary": "未定义人工审核的完成时限或超时处理。"
+      },
+      "matchedFindingIds": [],
+      "findingCount": 3,
+      "evidenceWarnings": [],
+      "usage": {
+        "inputTokens": 5120,
+        "outputTokens": 1593,
+        "totalTokens": 6713
+      },
+      "latencyMs": 18967,
+      "findings": [
+        {
+          "id": "F-ACTOR-001",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：高风险退款申请进入人工审核队列，审核人员作出通过或拒绝决定；未定义/歧义：执行审核、读取申请及变更退款状态的具体主体、角色权限和跨用户访问边界未规定；影响：无法确定谁有权完成审核及状态变更，也无法据此验收越权操作；需确认：明确审核主体及其读取、审批和状态变更权限边界。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.99
+        },
+        {
+          "id": "F-STATE-001",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：申请已进入人工审核队列后，出现审核失败、申请取消、审核撤回、需要重审或审核期间状态变化；未定义/歧义：人工审核队列除通过进入“待退款”、拒绝进入“已拒绝”外的出口、恢复条件和重审规则未规定；影响：异常和重复处理可能停留在无定义状态或产生不一致的退款结果；需确认：明确各类非正常事件是否允许取消、重试、撤回或重审及对应目标状态。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.96
+        },
+        {
+          "id": "F-STATE-002",
+          "classification": "conditional_risk",
+          "issue_type": "ambiguity",
+          "description": "触发：审核拒绝后进入“已拒绝”，或后续再次发起审核或退款处理；未定义/歧义：未明确“已拒绝”是否为终态，以及已拒绝申请能否被重新提交、复核或转入其他状态；影响：同一申请可能被重复审核或绕过拒绝结果，状态机和验收边界不一致；需确认：明确“已拒绝”的终态属性及允许的后续迁移。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-003"
+          ],
+          "confidence": 0.94
+        }
+      ]
+    },
+    {
+      "id": "MISSING-STATE-EXIT-006",
+      "detected": false,
+      "expected": {
+        "issueType": "missing",
+        "terms": [
+          "状态",
+          "出口",
+          "流转",
+          "审核通过",
+          "审核拒绝"
+        ],
+        "paragraphs": [
+          2
+        ],
+        "summary": "未定义审核中状态的后续事件和目标状态。"
+      },
+      "error": "需求审查没有返回可校验的结构化结果：[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]",
+      "latencyMs": 44020
+    },
+    {
+      "id": "MISSING-AUDIT-007",
+      "detected": true,
+      "expected": {
+        "issueType": "missing",
+        "terms": [
+          "审计",
+          "日志",
+          "记录",
+          "操作人",
+          "留痕"
+        ],
+        "paragraphs": [
+          2
+        ],
+        "summary": "未定义客服代客取消这一敏感操作的审计留痕。"
+      },
+      "matchedFindingIds": [
+        "F-IDEMPOTENCY-001",
+        "F-AUDIT-001"
+      ],
+      "findingCount": 5,
+      "evidenceWarnings": [],
+      "usage": {
+        "inputTokens": 2606,
+        "outputTokens": 1298,
+        "totalTokens": 3904
+      },
+      "latencyMs": 11977,
+      "findings": [
+        {
+          "id": "F-STATE-001",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：客服取消与用户提交物流单号或其迟到响应并发/交错发生；未定义/歧义：取消请求处理期间、已发出的物流单号提交、迟到响应是否可更新售后单状态、上下文或页面，以及事件先后判定机制；影响：可能出现已取消单被写入物流单号、状态回退或页面展示过期结果；需确认：取消与物流单号提交的优先级、版本/失效校验和迟到响应处理规则。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.97
+        },
+        {
+          "id": "F-ACTOR-001",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：客服代用户取消售后申请；未定义/歧义：客服的授权范围、被代理用户身份及售后单归属校验、跨用户或跨租户操作边界未说明；影响：可能发生越权取消或错误取消；需确认：允许哪些客服角色在何种授权和归属校验下执行代客取消。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-001",
+            "SRC-002"
+          ],
+          "confidence": 0.99
+        },
+        {
+          "id": "F-IDEMPOTENCY-001",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：同一客服或多个客服重复发送取消请求，或请求因网络重试被重放；未定义/歧义：重复取消是否返回同一结果、是否重复产生通知/审计等副作用，以及并发取消的竞争处理未说明；影响：可能产生重复副作用或不一致结果；需确认：取消操作的幂等判定、结果复用和并发冲突规则。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.95
+        },
+        {
+          "id": "F-STATE-EXIT-001",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：售后单处于取消前、取消处理中、已取消或取消失败等状态；未定义/歧义：可取消的入口状态、取消失败/处理中出口、已取消后的其他操作以及恢复或重新提交物流单号的规则未说明；影响：不同状态下可能出现非法迁移或无法恢复的异常流程；需确认：取消状态机的入口、全部出口、失败恢复和终态不可逆边界。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.98
+        },
+        {
+          "id": "F-AUDIT-001",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：客服代用户取消售后申请；未定义/歧义：未规定操作人、被代理用户、售后单、时间及取消前后状态的审计记录，也未规定审计失败是否阻断取消及审计数据访问/保留；影响：无法追溯代理操作或处理争议；需确认：代客取消的审计字段、保留与访问范围，以及审计失败对主操作的影响。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-001",
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.98
+        }
+      ]
+    },
+    {
+      "id": "AMBIGUITY-PROMPT-001",
+      "detected": true,
+      "expected": {
+        "issueType": "ambiguity",
+        "terms": [
+          "尽快",
+          "时限",
+          "时间",
+          "量化"
+        ],
+        "paragraphs": [
+          2
+        ],
+        "summary": "“尽快”没有可验证的时间标准。"
+      },
+      "matchedFindingIds": [
+        "F-005"
+      ],
+      "findingCount": 5,
+      "evidenceWarnings": [],
+      "usage": {
+        "inputTokens": 2473,
+        "outputTokens": 1233,
+        "totalTokens": 3706
+      },
+      "latencyMs": 12409,
+      "findings": [
+        {
+          "id": "F-001",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：系统向退款申请处理方返回风险校验或自动审核结果；未定义/歧义：响应结构、数量、唯一标识、排序、必填字段及字段不一致时的处理均未定义；影响：调用方可能无法判定响应是否完整，导致结果展示或后续状态处理不一致；需确认：响应契约及不变量失败时应剔除、重排、重试还是使本次处理失败。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-001",
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.98
+        },
+        {
+          "id": "F-002",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：用户提交退款申请并由系统执行风险校验、自动审核；未定义/歧义：各动作的操作主体、授权范围、申请归属及跨用户访问隔离未定义；影响：无法验收谁可以提交或触发处理，以及是否存在越权处理；需确认：提交、校验和自动审核分别允许的主体及资源权限边界。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.94
+        },
+        {
+          "id": "F-003",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：同一退款申请被重复提交、请求重放或并发提交；未定义/歧义：是否使用幂等键、如何识别同一业务申请、是否复用申请与风险校验结果均未定义；影响：可能创建重复申请、重复风险校验或并发进入多个自动审核流程；需确认：重复事件的去重、结果复用及并发冲突处理边界。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-002"
+          ],
+          "confidence": 0.97
+        },
+        {
+          "id": "F-004",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：风险校验不通过、校验或自动审核失败、审核完成或申请被取消；未定义/歧义：这些情形的目标状态、终态、重试/恢复及是否允许重新进入自动审核均未定义；影响：流程可能停留在无出口状态，且失败或取消后的业务结果无法一致呈现；需确认：各非成功分支和完成分支的状态迁移、终态及恢复规则。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.96
+        },
+        {
+          "id": "F-005",
+          "classification": "explicit_open_issue",
+          "issue_type": "ambiguity",
+          "description": "触发：用户提交退款申请后开始风险校验；未定义/歧义：“尽快”的完成时限、计时起点、适用时间范围、超时判定和超时后的处理均未定义；影响：无法客观判断系统是否按要求完成校验，也无法统一处理超时申请；需确认：可验收的时间阈值及超时后的状态、通知和重试规则。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-002"
+          ],
+          "confidence": 1
+        }
+      ]
+    },
+    {
+      "id": "AMBIGUITY-AMOUNT-002",
+      "detected": true,
+      "expected": {
+        "issueType": "ambiguity",
+        "terms": [
+          "大额",
+          "阈值",
+          "金额",
+          "标准"
+        ],
+        "paragraphs": [
+          2,
+          3
+        ],
+        "summary": "“大额”缺少金额阈值。"
+      },
+      "matchedFindingIds": [
+        "F-AMOUNT-002"
+      ],
+      "findingCount": 3,
+      "evidenceWarnings": [],
+      "usage": {
+        "inputTokens": 2224,
+        "outputTokens": 896,
+        "totalTokens": 3120
+      },
+      "latencyMs": 8922,
+      "findings": [
+        {
+          "id": "F-AMOUNT-001",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：系统需要判断退款是否属于“大额”；未定义/歧义：未规定“大额”的金额阈值、币种、金额口径或取值精度；影响：同一退款可能被分流到不同审核路径，规则无法稳定执行和验收；需确认：大额的可计算判定标准。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.99
+        },
+        {
+          "id": "F-AMOUNT-002",
+          "classification": "explicit_open_issue",
+          "issue_type": "ambiguity",
+          "description": "触发：退款金额恰好处于大额判定边界，或金额经过舍入/换算后接近边界；未定义/歧义：未说明边界值属于“大额”还是“非大额”，也未说明金额精度和换算时点；影响：边界退款的审核路径可能不一致；需确认：边界包含关系及金额计算规则。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.96
+        },
+        {
+          "id": "F-STATE-001",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：退款已进入人工审核或系统自动审核；未定义/歧义：未定义两类审核的完成出口、成功/失败终态、异常处理、重试及是否允许重新流转；影响：审核状态可能无法闭合，失败或重复处理的行为不可验收；需确认：各审核路径的终态和可恢复/重复进入规则。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.93
+        }
+      ]
+    },
+    {
+      "id": "AMBIGUITY-CONDITION-003",
+      "detected": true,
+      "expected": {
+        "issueType": "ambiguity",
+        "terms": [
+          "必要时",
+          "条件",
+          "触发",
+          "标准"
+        ],
+        "paragraphs": [
+          2
+        ],
+        "summary": "“必要时”没有明确的触发条件。"
+      },
+      "matchedFindingIds": [
+        "F-001",
+        "F-004"
+      ],
+      "findingCount": 4,
+      "evidenceWarnings": [],
+      "usage": {
+        "inputTokens": 6012,
+        "outputTokens": 2146,
+        "totalTokens": 8158
+      },
+      "latencyMs": 19540,
+      "findings": [
+        {
+          "id": "F-001",
+          "classification": "review_question",
+          "issue_type": "ambiguity",
+          "description": "触发：转交过程中收到新消息或新意图；未定义/歧义：两轮事件中第一轮已有待转交上下文、第二轮又修改字段时，哪些内容保留、覆盖或并入，且待确认内容何时覆盖上一份有效上下文；影响：人工客服可能看到不完整或冲突的上下文；需确认：上下文范围、同轮与跨轮更新规则及转交前后新输入的归属。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.98
+        },
+        {
+          "id": "F-002",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：智能客服将会话转交人工客服；未定义/歧义：未明确转交发起主体的授权边界、人工客服可接收和读取哪些会话，以及用户或租户隔离规则；影响：可能出现错误分派或越权访问；需确认：发起主体、接收主体、读取权限和会话归属边界。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-002"
+          ],
+          "confidence": 0.91
+        },
+        {
+          "id": "F-003",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：人工客服因转交获得当前会话及上下文访问权；未定义/歧义：未说明是否记录操作主体、时间、会话对象和可见内容变化，也未定义审计失败是否阻断转交；影响：隐私争议或错误转交发生时无法追溯；需确认：审计字段、保留与访问规则及审计不可用时的处理。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.86
+        },
+        {
+          "id": "F-004",
+          "classification": "explicit_open_issue",
+          "issue_type": "ambiguity",
+          "description": "触发：系统需要判断是否转人工；未定义/歧义：“必要时”没有触发条件、判定主体、阈值或可观察验收标准；影响：相同场景可能产生不同转交结果，无法一致验收；需确认：必要性的判定规则及可测标准。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-002"
+          ],
+          "confidence": 0.99
+        }
+      ]
+    },
+    {
+      "id": "AMBIGUITY-NORMAL-004",
+      "detected": true,
+      "expected": {
+        "issueType": "ambiguity",
+        "terms": [
+          "正常情况",
+          "定义",
+          "条件",
+          "异常"
+        ],
+        "paragraphs": [
+          2
+        ],
+        "summary": "“正常情况下”的适用条件没有定义。"
+      },
+      "matchedFindingIds": [
+        "F-VAGUE-001",
+        "F-VAGUE-002"
+      ],
+      "findingCount": 4,
+      "evidenceWarnings": [],
+      "usage": {
+        "inputTokens": 2253,
+        "outputTokens": 998,
+        "totalTokens": 3251
+      },
+      "latencyMs": 10830,
+      "findings": [
+        {
+          "id": "F-STATE-001",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：同步请求进行中时发生取消、修改、重置或新的同步请求，或旧同步结果迟到返回；未定义/歧义：未规定各事件的状态处理、请求版本/失效规则，以及迟到结果能否更新售后单或展示页面；影响：旧结果可能覆盖新状态，或在取消后仍改变业务数据与用户可见内容；需确认：同步请求的状态事件顺序、取消/新请求后的旧响应处理，以及允许更新的对象与条件。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.97
+        },
+        {
+          "id": "F-STATE-EXIT-001",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：同步未成功、被取消、超时或需要重试时；未定义/歧义：原文只定义“同步成功”后的展示，没有定义同步的失败、取消、超时和重试出口，也未说明成功状态能否再次同步；影响：无法确定售后单和展示内容在非成功路径中的终态、恢复方式及重复同步行为；需确认：失败/取消/超时是否形成终态、是否可重试及重试边界，并明确成功后的再次同步规则。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.95
+        },
+        {
+          "id": "F-VAGUE-001",
+          "classification": "explicit_open_issue",
+          "issue_type": "ambiguity",
+          "description": "触发：判断某次退货物流同步是否属于“正常情况”；未定义/歧义：“正常情况”没有定义适用条件或排除条件，例如物流商不可用、数据缺失、接口异常等是否仍适用；影响：不同实现或验收人员可能对是否必须当天同步作出不同判断；需确认：正常情况的可判定条件及异常场景的处理范围。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-002"
+          ],
+          "confidence": 0.99
+        },
+        {
+          "id": "F-VAGUE-002",
+          "classification": "explicit_open_issue",
+          "issue_type": "ambiguity",
+          "description": "触发：判断物流状态是否已在“当天”同步到售后单；未定义/歧义：未规定“当天”的起止时间、时区、截止时刻，以及跨日、节假日或物流状态在日末到达时的计算方式；影响：无法形成唯一且可验收的时效判定；需确认：时间基准、截止点和跨日计算规则。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-002"
+          ],
+          "confidence": 0.99
+        }
+      ]
+    },
+    {
+      "id": "AMBIGUITY-RETRY-005",
+      "detected": true,
+      "expected": {
+        "issueType": "ambiguity",
+        "terms": [
+          "适当",
+          "重试",
+          "次数",
+          "间隔"
+        ],
+        "paragraphs": [
+          2
+        ],
+        "summary": "“适当重试”没有次数、间隔和终止条件。"
+      },
+      "matchedFindingIds": [
+        "F-004"
+      ],
+      "findingCount": 4,
+      "evidenceWarnings": [],
+      "usage": {
+        "inputTokens": 2268,
+        "outputTokens": 1047,
+        "totalTokens": 3315
+      },
+      "latencyMs": 16750,
+      "findings": [
+        {
+          "id": "F-001",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：开票服务调用失败、超时、返回业务拒绝或出现请求已受理但响应丢失等情形；未定义/歧义：哪些失败可重试、哪些属于业务拒绝，以及部分成功或结果未知时的处理和数据判定未说明；影响：可能重复开票、漏开票或错误重试，最终发票数据状态不可判定；需确认：失败分类、部分成功/未知结果的处理边界及用户可见结果。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.98
+        },
+        {
+          "id": "F-002",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：重试持续失败或达到重试上限；未定义/歧义：原文未规定是否存在重试上限、最终失败状态、补偿/人工处理、告警及用户提示，也未说明发票号码和下载地址应保持何种数据状态；影响：系统无法形成可验收的最终失败结果，调用方可能误以为开票完成或反复触发；需确认：重试耗尽后的业务状态、数据落库规则、恢复入口与用户提示。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.99
+        },
+        {
+          "id": "F-003",
+          "classification": "explicit_open_issue",
+          "issue_type": "missing",
+          "description": "触发：开票调用失败后进入重试，以及重试成功或最终失败；未定义/歧义：需求仅规定失败后重试和成功后保存，未定义“失败/重试中/成功/最终失败”等状态的迁移入口、出口、终态及重复触发或恢复规则；影响：并发或重复执行时可能产生重复开票、状态悬挂或无法恢复的记录；需确认：状态集合、每次迁移的触发事件、终态及终态是否允许重试或撤销。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.96
+        },
+        {
+          "id": "F-004",
+          "classification": "explicit_open_issue",
+          "issue_type": "ambiguity",
+          "description": "触发：开票服务调用失败；未定义/歧义：“适当重试”没有规定失败触发条件、重试次数/上限、重试间隔或退避、单次调用超时和整体时限；影响：不同实现可能产生不同调用次数与延迟，无法进行一致验收且可能放大外部服务压力；需确认：可重试错误范围、次数上限、间隔/退避、超时及验收判定标准。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-002"
+          ],
+          "confidence": 1
+        }
+      ]
+    },
+    {
+      "id": "AMBIGUITY-QUALITY-006",
+      "detected": true,
+      "expected": {
+        "issueType": "ambiguity",
+        "terms": [
+          "高质量",
+          "专业",
+          "标准",
+          "可验证",
+          "判定"
+        ],
+        "paragraphs": [
+          2
+        ],
+        "summary": "“高质量、专业”缺少可测试的判定标准。"
+      },
+      "matchedFindingIds": [
+        "F-QUALITY-001",
+        "F-PROFESSIONAL-001"
+      ],
+      "findingCount": 3,
+      "evidenceWarnings": [],
+      "usage": {
+        "inputTokens": 2250,
+        "outputTokens": 882,
+        "totalTokens": 3132
+      },
+      "latencyMs": 12362,
+      "findings": [
+        {
+          "id": "F-ACTOR-001",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：AI 客服向用户提供并在会话窗口展示售后回答；未定义/歧义：未说明 AI 客服在售后处理中的操作授权范围，以及用户是否需要满足特定访问条件；影响：不同实现可能允许回答超出授权范围或向不应接收者展示内容；需确认：AI 客服可执行和展示的售后操作范围及用户访问边界。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.84
+        },
+        {
+          "id": "F-QUALITY-001",
+          "classification": "review_question",
+          "issue_type": "ambiguity",
+          "description": "触发：系统向用户提供售后回答；未定义/歧义：“高质量”没有明确的内容准确性、完整性、相关性或可接受阈值；影响：回答是否达标无法稳定判断，验收结果可能依赖主观意见；需确认：“高质量”的可观察判定标准、阈值或人工评审规则。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-002"
+          ],
+          "confidence": 0.99
+        },
+        {
+          "id": "F-PROFESSIONAL-001",
+          "classification": "review_question",
+          "issue_type": "ambiguity",
+          "description": "触发：系统向用户提供售后回答；未定义/歧义：“专业”没有明确的语言、礼貌性、术语使用、合规边界或禁止表达标准；影响：无法一致判定回答是否符合要求，也无法明确不合格结果的范围；需确认“专业”的可观察判定标准、阈值或人工评审规则。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-002"
+          ],
+          "confidence": 0.99
+        }
+      ]
+    },
+    {
+      "id": "AMBIGUITY-MULTIPLE-007",
+      "detected": false,
+      "expected": {
+        "issueType": "ambiguity",
+        "terms": [
+          "多次",
+          "次数",
+          "上限",
+          "限制"
+        ],
+        "paragraphs": [
+          2
+        ],
+        "summary": "“多次”没有次数上限或频率限制。"
+      },
+      "error": "需求审查没有返回可校验的结构化结果：[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]",
+      "latencyMs": 31315
+    },
+    {
+      "id": "CONFLICT-SLA-001",
+      "detected": true,
+      "expected": {
+        "issueType": "conflict",
+        "terms": [
+          "24",
+          "48",
+          "时限",
+          "冲突"
+        ],
+        "paragraphs": [
+          2,
+          3
+        ],
+        "summary": "同一退款到账时限同时规定为 24 小时和 48 小时。"
+      },
+      "matchedFindingIds": [
+        "F-001"
+      ],
+      "findingCount": 2,
+      "evidenceWarnings": [],
+      "usage": {
+        "inputTokens": 2051,
+        "outputTokens": 597,
+        "totalTokens": 2648
+      },
+      "latencyMs": 7059,
+      "findings": [
+        {
+          "id": "F-001",
+          "classification": "explicit_open_issue",
+          "issue_type": "conflict",
+          "description": "触发：退款审核通过后进入到账时限判定；未定义/歧义/冲突：原文同时规定款项应在24小时内退回原支付账户和将在48小时内到账，未说明两者的适用范围、计时起点或优先级；影响：无法形成唯一且可验收的退款SLA，可能导致履约判定和用户承诺不一致；需确认：审核通过后的到账时限究竟为24小时还是48小时，并明确计时口径及两条表述的关系。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "F-002",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：退款服务不可用、超时、部分成功或到账状态未知时；未定义/歧义/冲突：未规定业务拒绝与技术失败的区分、退款状态如何标记、是否重试或补偿、恢复成功与最终失败如何落账及如何向用户提示；影响：可能出现重复退款、状态不可判定或用户无法获知处理结果；需确认：各类服务失败及恢复路径对应的状态、幂等/重试与补偿边界、最终结果和用户提示规则。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.98
+        }
+      ]
+    },
+    {
+      "id": "CONFLICT-LIMIT-002",
+      "detected": false,
+      "expected": {
+        "issueType": "conflict",
+        "terms": [
+          "500",
+          "限制",
+          "金额",
+          "冲突"
+        ],
+        "paragraphs": [
+          2,
+          3
+        ],
+        "summary": "自动退款一处限制为 500 元，一处声明不设金额限制。"
+      },
+      "error": "需求审查没有返回可校验的结构化结果：[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]",
+      "latencyMs": 22903
+    },
+    {
+      "id": "CONFLICT-CANCEL-003",
+      "detected": true,
+      "expected": {
+        "issueType": "conflict",
+        "terms": [
+          "取消",
+          "不得",
+          "仍可",
+          "退款"
+        ],
+        "paragraphs": [
+          2,
+          3
+        ],
+        "summary": "已取消订单同时被允许和禁止申请退款。"
+      },
+      "matchedFindingIds": [
+        "F-STATE-001",
+        "F-CONFLICT-001"
+      ],
+      "findingCount": 2,
+      "evidenceWarnings": [],
+      "usage": {
+        "inputTokens": 2463,
+        "outputTokens": 1047,
+        "totalTokens": 3510
+      },
+      "latencyMs": 14972,
+      "findings": [
+        {
+          "id": "F-STATE-001",
+          "classification": "explicit_open_issue",
+          "issue_type": "conflict",
+          "description": "触发：订单已取消且用户在订单详情发起退款申请；未定义/歧义：原文一方面允许申请退款，另一方面禁止已取消订单创建任何退款申请，未明确“申请退款”与“创建退款申请”的动作边界，也未定义取消前已发起或迟到的退款请求如何处理；影响：同一订单可能出现相反的状态迁移和受理结果，无法形成可验收的取消后退款流程；需确认：取消订单是否允许新建退款申请，以及取消发生前已提交但尚未完成的退款请求应采用何种结果。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "F-CONFLICT-001",
+          "classification": "explicit_open_issue",
+          "issue_type": "conflict",
+          "description": "触发：对同一已取消订单判断退款资格；未定义/歧义：允许“用户申请退款”与“不得创建任何退款申请”对同一资格判定给出互斥结论，且没有优先级或覆盖声明；影响：产品、接口和验收无法确定应返回可申请还是拒绝创建；需确认：两条规则是否指向不同阶段/动作，若不是，应保留哪一条作为已取消订单的生效规则。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 1
+        }
+      ]
+    },
+    {
+      "id": "CONFLICT-PERMISSION-004",
+      "detected": true,
+      "expected": {
+        "issueType": "conflict",
+        "terms": [
+          "普通客服",
+          "主管",
+          "权限",
+          "修改"
+        ],
+        "paragraphs": [
+          2,
+          3
+        ],
+        "summary": "普通客服修改退款金额的权限规定相互矛盾。"
+      },
+      "matchedFindingIds": [
+        "F-001"
+      ],
+      "findingCount": 2,
+      "evidenceWarnings": [],
+      "usage": {
+        "inputTokens": 2365,
+        "outputTokens": 776,
+        "totalTokens": 3141
+      },
+      "latencyMs": 8417,
+      "findings": [
+        {
+          "id": "F-001",
+          "classification": "explicit_open_issue",
+          "issue_type": "conflict",
+          "description": "触发：普通客服尝试修改退款金额；未定义/歧义：一条规则允许普通客服修改，另一条规则规定只有主管可以修改且普通客服无权限，二者对同一主体和动作直接冲突；影响：无法确定授权判定、界面可用性及操作结果；需确认：普通客服是否拥有修改权限，以及两条规则的优先级或适用范围。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "F-002",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：客服或主管修改退款金额；未定义/歧义：未规定该敏感金额操作是否记录操作人、时间、对象及修改前后值，也未规定审计失败对主操作的影响、审计数据访问和保留边界；影响：发生争议或越权时可能无法追溯，且审计与修改结果可能不一致；需确认：是否需要审计，审计字段、失败处理、访问权限和保留期限分别是什么。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-001",
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.94
+        }
+      ]
+    },
+    {
+      "id": "CONFLICT-WINDOW-005",
+      "detected": true,
+      "expected": {
+        "issueType": "conflict",
+        "terms": [
+          "7",
+          "15",
+          "期限",
+          "退货"
+        ],
+        "paragraphs": [
+          2,
+          3
+        ],
+        "summary": "退货申请期限同时规定为 7 日和 15 日。"
+      },
+      "matchedFindingIds": [
+        "F-CONFLICT-001"
+      ],
+      "findingCount": 2,
+      "evidenceWarnings": [],
+      "usage": {
+        "inputTokens": 2270,
+        "outputTokens": 680,
+        "totalTokens": 2950
+      },
+      "latencyMs": 8888,
+      "findings": [
+        {
+          "id": "F-IDEMP-001",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：用户对同一订单或退货对象在网络重试、重复点击或并发场景下多次提交退货申请；未定义/歧义：未规定重复请求的幂等标识、是否复用首次结果，以及是否允许或如何处理重复退货申请副作用；影响：可能产生重复申请、重复后续处理或请求结果不一致；需确认：同一业务对象的重复提交应如何判定、返回何种结果及是否保留唯一申请。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.96
+        },
+        {
+          "id": "F-CONFLICT-001",
+          "classification": "explicit_open_issue",
+          "issue_type": "conflict",
+          "description": "触发：根据同一签收事件判断用户是否仍可申请退货；未定义/歧义：第2段规定签收后7日内可申请，第3段规定签收后15日内可提交申请，未说明两者的适用范围、优先级或覆盖关系；影响：第8至15日的申请可能被不同规则判定为可受理或逾期，导致资格校验和验收结果冲突；需确认：统一采用7日还是15日，或明确两条规则各自适用的对象与覆盖关系。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 1
+        }
+      ]
+    },
+    {
+      "id": "CONFLICT-TERMINAL-006",
+      "detected": true,
+      "expected": {
+        "issueType": "conflict",
+        "terms": [
+          "已关闭",
+          "终态",
+          "重新",
+          "状态"
+        ],
+        "paragraphs": [
+          2,
+          3
+        ],
+        "summary": "已关闭状态一处定义为不可流转终态，一处允许重新打开。"
+      },
+      "matchedFindingIds": [
+        "F-CONFLICT-001"
+      ],
+      "findingCount": 3,
+      "evidenceWarnings": [],
+      "usage": {
+        "inputTokens": 5898,
+        "outputTokens": 1860,
+        "totalTokens": 7758
+      },
+      "latencyMs": 21667,
+      "findings": [
+        {
+          "id": "F-CONFLICT-001",
+          "classification": "explicit_open_issue",
+          "issue_type": "conflict",
+          "description": "触发：工单已进入“已关闭”，且用户补充凭证；未定义/歧义/冲突：同一状态一方面被定义为终态且不允许再次流转，另一方面又允许重新打开为处理中，未说明凭证补充是否构成例外；影响：无法确定应拒绝重开还是执行重开，状态机与验收判定矛盾；需确认：补充凭证重开是否覆盖终态不可流转规则及其适用条件。",
+          "origin": "explicit",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 1
+        },
+        {
+          "id": "F-STATE-001",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：工单关闭后发生凭证补充，且可能同时存在其他操作或迟到请求；未定义/歧义/冲突：未规定事件先后、并发更新、迟到请求的失效判定，以及旧请求是否还能改变状态、上下文或页面；影响：可能出现重开结果被覆盖、失效操作继续生效或用户看到与实际状态不一致；需确认：关闭、凭证补充、重开及其他操作之间是否需要版本或顺序约束和迟到响应处理。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-002",
+            "SRC-003"
+          ],
+          "confidence": 0.9
+        },
+        {
+          "id": "F-ACTOR-001",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：用户补充凭证并请求将已关闭工单重开；未定义/歧义/冲突：虽指定操作主体为用户，但未规定身份范围、工单归属校验、授权条件及代办或跨用户操作边界；影响：不同实现可能允许不具备权限的主体重开或产生越权访问；需确认：哪些主体具备重开权限，以及需要哪些归属和授权校验。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-003"
+          ],
+          "confidence": 0.86
+        }
+      ]
+    }
+  ]
+}

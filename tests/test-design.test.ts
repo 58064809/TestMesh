@@ -27,6 +27,15 @@ const baseline = BaselineSnapshotSchema.parse({
 });
 
 describe("test model evidence normalization", () => {
+  it("accepts exactly the requirement contract asset emitted by a frozen baseline", () => {
+    const contract = {
+      sourceFileId: "ATT-1", filename: "contract.yaml", sha256: "a".repeat(64), format: "openapi",
+      entries: [{ kind: "operation", name: "GET /orders", pointer: "/paths/~1orders/get", value: {} }],
+    };
+    expect(BaselineSnapshotSchema.parse({ ...baseline, contracts: [contract] })).toMatchObject({ contracts: [contract] });
+    expect(BaselineSnapshotSchema.safeParse({ ...baseline, contracts: [{ ...contract, entries: [{ kind: "invented" }] }] }).success).toBe(false);
+  });
+
   it("maps baseline trace IDs to their original source evidence IDs", () => {
     expect(normalizeEvidenceSourceRefs(["REQ-001", "STATE-001", "SRC-001"], baseline)).toEqual(["SRC-001"]);
   });

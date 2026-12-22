@@ -1,5 +1,31 @@
 # TestMesh 新主线开发任务
 
+## QF01 — 八部分质量能力收口
+
+| 任务 | 内容 | 验收结果 | 状态 |
+|---|---|---|---|
+| QF01-01 | 现状、缺口、依赖和证据分类盘点 | 已形成 QF01 单一路径排期；明确已实现/受控演示/未落地 | 已完成 |
+| QF01-02 | 在线 Test Model/Condition/Case 生成可靠性 | 固定回归集、失败分层、3 次重复、无静默参考兜底 | 进行中 |
+| QF01-03 | 五级覆盖与 OPA 门禁 | 设计/样本/映射/执行/Eval 分开统计并可下钻 | 进行中 |
+| QF01-04 | OpenAPI/YAML/GitHub MCP 候选 Registry | 多来源去重、commit/SHA 追溯、人工批准后才可执行 | 已规划 |
+| QF01-05 | 数据工厂核心 | 模板、账号、前置状态、隔离、清理、敏感数据边界 | 已规划 |
+| QF01-06 | 全量 AI TestCase → Dataset → YAML → Experiment | 每条 AI 用例有唯一场景和真实运行证据 | 已规划 |
+| QF01-07 | RAG 检索标注与评测 | Recall@K、MRR、nDCG、零结果与跨项目泄漏 | 已规划 |
+| QF01-08 | 三层质量 CI/CD 与缺陷回流 | Target/TestMesh/Evaluator 分层门禁和回归样本闭环 | 已规划 |
+
+详细范围与退出标准见 `docs/PHASES/QF01.md`。QF01-02/03 是当前允许推进的工作包；后续任务不得越过依赖提前标记完成。
+
+## 2026-11-17 PE01 — Prompt、Skills 与 Rules 工程化
+
+| 任务 | 内容 | 验收结果 | 状态 |
+| --- | --- | --- | --- |
+| PE01-01 | 调研 Agent Skills 市场、开放规范和现有运行时 | 采用 Agent Skills + Deep Agents；拒绝许可证、厂商绑定或重复运行时不适配项 | 已完成 |
+| PE01-02 | 统一 Prompt Package | 五个语义阶段装配 Prompt/Schema/Rules/Skills，记录版本和 SHA-256 | 已完成 |
+| PE01-03 | Rules 分层 | 平台不变量进入短 Rules；专业方法进入 Skills；业务规则仍来自 Approved Baseline；硬约束由代码 Gate 执行 | 已完成 |
+| PE01-04 | 补齐专项 Skills | RAG 测试、Evaluator 设计、Agent 安全、证据化失败诊断按证据选择 | 已完成 |
+| PE01-05 | 构建与可观测 | 三类 Skill 根目录进入 dist；Package 哈希写入 Phoenix metadata；统一 Registry API 可查询 | 已完成 |
+| PE01-06 | Skill/Prompt 回归评测 | 12 条路由正反例已同步 Phoenix，exact match/Precision/Recall 均为 1；有/无 Skill Outcome Experiment 待运行 | 部分完成 |
+
 ## 2026-10-16 QM01 — 项目质量管理与 Testing for AI
 
 | 任务 | 内容 | 验收结果 | 状态 |

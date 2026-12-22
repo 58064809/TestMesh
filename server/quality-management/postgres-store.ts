@@ -187,6 +187,15 @@ export class QualityManagementPostgresStore {
     return this.gate(result.rows[0]);
   }
 
+  async getGate(id: string): Promise<ReleaseGateRecord> {
+    const result = await this.pool.query(
+      `SELECT * FROM ${this.schema}.release_gate_evaluations WHERE id = $1`,
+      [id],
+    );
+    if (result.rowCount !== 1) throw new Error(`准入评估 ${id} 不存在`);
+    return this.gate(result.rows[0]);
+  }
+
   async listGates(projectId: string): Promise<ReleaseGateRecord[]> {
     const result = await this.pool.query(
       `SELECT * FROM ${this.schema}.release_gate_evaluations WHERE project_id = $1 ORDER BY evaluated_at DESC`, [projectId],
@@ -216,6 +225,15 @@ export class QualityManagementPostgresStore {
       [id, plan.id, plan.projectId, input.sourceType, input.sourceId, input.title, input.rootCauseCategory,
         input.action, input.owner, input.dueDate || null],
     );
+    return this.improvement(result.rows[0]);
+  }
+
+  async getImprovement(id: string): Promise<ImprovementActionRecord> {
+    const result = await this.pool.query(
+      `SELECT * FROM ${this.schema}.quality_improvement_actions WHERE id = $1`,
+      [id],
+    );
+    if (result.rowCount !== 1) throw new Error(`改进项 ${id} 不存在`);
     return this.improvement(result.rows[0]);
   }
 

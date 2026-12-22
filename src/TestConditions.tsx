@@ -1,7 +1,8 @@
 import { CheckCircleOutlined, PartitionOutlined } from "@ant-design/icons";
-import { Alert, App as AntdApp, Button, Card, Collapse, Descriptions, Empty, Flex, Input, Space, Tag, Typography } from "antd";
+import { Alert, App as AntdApp, Button, Card, Collapse, Descriptions, Empty, Flex, Space, Tag, Typography } from "antd";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ApprovedTestConditionVersion, TestConditionSetRecord } from "./types";
+import { useSessionUser } from "./auth-context";
 
 const { Paragraph, Text } = Typography;
 
@@ -18,10 +19,11 @@ export default function TestConditions({ baselineId, approvedTestModelVersionId,
   onChange?: (approvedVersionId?: string) => void;
 }) {
   const { message } = AntdApp.useApp();
+  const sessionUser = useSessionUser();
+  const canApprove = sessionUser?.role === "admin" || sessionUser?.role === "approver";
   const [sets, setSets] = useState<TestConditionSetRecord[]>([]);
   const [versions, setVersions] = useState<ApprovedTestConditionVersion[]>([]);
   const [loading, setLoading] = useState(false);
-  const [approvedBy, setApprovedBy] = useState("");
   const [error, setError] = useState("");
 
   const refresh = useCallback(async () => {
@@ -53,10 +55,10 @@ export default function TestConditions({ baselineId, approvedTestModelVersionId,
   }
 
   async function approve() {
-    if (!current || !approvedBy.trim()) return;
+    if (!current) return;
     setLoading(true); setError("");
     try {
-      const version = await readJson<{ id: string }>(await fetch(`/api/test-conditions/${encodeURIComponent(current.id)}/approve`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ approvedBy }) }));
+      const version = await readJson<{ id: string }>(await fetch(`/api/test-conditions/${encodeURIComponent(current.id)}/approve`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({}) }));
       await refresh(); onChange?.(version.id);
       message.success("测试条件版本已批准");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "测试条件批准失败"); }
@@ -89,7 +91,7 @@ export default function TestConditions({ baselineId, approvedTestModelVersionId,
           ]} />,
         }))} />
       </Card>
-      {current.status === "draft" && <Card size="small"><Flex justify="flex-end" gap={8} wrap><Input placeholder="批准人" value={approvedBy} onChange={(event) => setApprovedBy(event.target.value)} style={{ width: 240 }} /><Button type="primary" icon={<CheckCircleOutlined />} loading={loading} disabled={!approvedBy.trim()} onClick={() => void approve()}>批准测试条件</Button></Flex></Card>}
+      {current.status === "draft" && <Card size="small"><Flex justify="flex-end" gap={8} wrap>{canApprove ? <Button type="primary" icon={<CheckCircleOutlined />} loading={loading} onClick={() => void approve()}>批准测试条件</Button> : <Tag>需要 approver 权限</Tag>}</Flex></Card>}
       {approved && <Alert type="success" showIcon message={`Approved TestCondition v${approved.record.version} 已就绪`} description={`批准人：${approved.record.approvedBy}；后续 TestCase 只能引用这一冻结版本。`} />}
     </>}
   </Space>;

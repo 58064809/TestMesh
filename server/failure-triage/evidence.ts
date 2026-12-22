@@ -1,4 +1,14 @@
 import type { DomainStore } from "../store.js";
+import type { ApiStepExecutionResultV2 } from "../api-testing-v2/runner.js";
+import {
+  REDACTED_PLACEHOLDER,
+  isSensitiveKey,
+  redactHeaders,
+} from "../api-testing-v2/schema.js";
+import type {
+  ApiV2ContractRunRecord,
+  ApiV2RunRecord,
+} from "../api-testing-v2/store.js";
 import type { FailureDiagnosisContext, FailureDiagnosisRequest, FailureEvidence, FailureRunOption } from "./schema.js";
 import type { ApiYamlFailureRun } from "./postgres-store.js";
 
@@ -86,6 +96,236 @@ export function buildFailureEvidence(store: DomainStore, input: FailureDiagnosis
   if (input.runKind === "api_schema") appendSchemaRun(store, input.runId, evidence);
   if (input.runKind === "api_scenario") appendScenarioRun(store, input.runId, evidence);
   if (input.runKind === "ui") appendUiRun(store, input.runId, evidence);
+  return evidence;
+}
+
+function redactUrlQueryParams(text: string): string {
+  return text
+    .replace(
+      /(https?:\/\/)([^:@/\s'"]+:[^@/\s'"]+)(@)/gi,
+      `$1${REDACTED_PLACEHOLDER}$3`,
+    )
+    .replace(
+      /([?&])([A-Za-z0-9_.-]+)=([^&#\s'"`]+)/g,
+      (match, sep: string, paramName: string) =>
+        isSensitiveKey(paramName) ? `${sep}${paramName}=${REDACTED_PLACEHOLDER}` : match,
+    );
+}
+
+function redactTextSecrets(text: string): string {
+  let out = redactUrlQueryParams(text);
+  // 1. CLI header flags: -H / --header (quoted)
+  out = out.replace(
+    /((?:^|\s)(?:-H|--header)(?:\s+|=))(['"])([^:'"\r\n]+)(:\s*)([^'"\r\n]*)\2/gi,
+    (match, prefix: string, quote: string, headerName: string, colon: string) =>
+      isSensitiveKey(headerName)
+        ? `${prefix}${quote}${headerName}${colon}${REDACTED_PLACEHOLDER}${quote}`
+        : match,
+  );
+  // 2. CLI credential flags: -u / --user / --auth (quoted & unquoted)
+  out = out
+    .replace(
+      /((?:^|\s)(?:-u|--user|--auth)(?:\s+|=))(['"])([^'"\r\n]+)\2/gi,
+      `$1$2${REDACTED_PLACEHOLDER}$2`,
+    )
+    .replace(
+      /((?:^|\s)(?:-u|--user|--auth)(?:\s+|=))(?!['"])([^\s'"\r\n]+)/gi,
+      `$1${REDACTED_PLACEHOLDER}`,
+    );
+  // 3. Standalone Header-Name: value lines (e.g. raw HTTP request/response)
+  out = out.replace(
+    /^([A-Za-z][A-Za-z0-9_-]*)(:\s*)([^\r\n]+)$/gm,
+    (match, headerName: string, colon: string) =>
+      isSensitiveKey(headerName) ? `${headerName}${colon}${REDACTED_PLACEHOLDER}` : match,
+  );
+  // 4. Inline Header-Name: value occurrences in runner logs / error text
+  out = out.replace(
+    /((?:^|[\r\n\s])([A-Za-z][A-Za-z0-9_-]+):\s+)(?:Bearer\s+|Basic\s+)?[^\r\n'"]+/gi,
+    (match, prefix: string, headerName: string) =>
+      isSensitiveKey(headerName) ? `${prefix}${REDACTED_PLACEHOLDER}` : match,
+  );
+  // 5. Standalone Bearer / Basic tokens
+  out = out.replace(
+    /\b((?:Bearer|Basic)\s+)(?!\*\*\*REDACTED\*\*\*)[^\s'"`,;]+/gi,
+    `$1${REDACTED_PLACEHOLDER}`,
+  );
+  return out;
+}
+
+function redactUnknownDeep(value: unknown, seen = new Set<object>()): unknown {
+  if (typeof value === "string") {
+    return redactTextSecrets(value);
+  }
+  if (!value || typeof value !== "object") {
+    return value;
+  }
+  if (seen.has(value)) {
+    return "[Circular]";
+  }
+  seen.add(value);
+  if (Array.isArray(value)) {
+    return value.map((item) => redactUnknownDeep(item, seen));
+  }
+  const out: Record<string, unknown> = {};
+  for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+    out[key] = isSensitiveKey(key) ? REDACTED_PLACEHOLDER : redactUnknownDeep(child, seen);
+  }
+  return out;
+}
+
+function buildRedactedCurl(step: ApiStepExecutionResultV2, fallbackBaseUrl: string): string {
+  const method = (step.method || "GET").toUpperCase();
+  const url = redactTextSecrets(step.resolvedUrl || fallbackBaseUrl);
+  const parts = [`curl -X ${method}`];
+  const safeHeaders = step.requestHeaders ? redactHeaders(step.requestHeaders) : {};
+  for (const [key, value] of Object.entries(safeHeaders)) {
+    parts.push(`-H ${JSON.stringify(`${key}: ${value}`)}`);
+  }
+  if (step.requestBody !== undefined && step.requestBody !== null) {
+    const safeBody = redactUnknownDeep(step.requestBody);
+    const serialized = typeof safeBody === "string" ? safeBody : JSON.stringify(safeBody);
+    parts.push(`--data ${JSON.stringify(serialized)}`);
+  }
+  parts.push(JSON.stringify(url));
+  return parts.join(" ");
+}
+
+export function buildApiV2ScenarioFailureEvidence(run: ApiV2RunRecord): FailureEvidence[] {
+  const evidence: FailureEvidence[] = [
+    {
+      id: "EVD-RUN-SUMMARY",
+      category: "test_run",
+      title: "API v2 场景 TestRun 摘要",
+      locator: `api_v2_scenario:${run.id}`,
+      direct: true,
+      content: bounded(
+        redactUnknownDeep({
+          scenarioId: run.scenarioId,
+          lineageId: run.lineageId,
+          scenarioVersion: run.scenarioVersion,
+          scenarioName: run.scenarioName,
+          runMode: run.runMode,
+          targetBaseUrl: run.targetBaseUrl,
+          status: run.status,
+          passedCases: run.passedCases,
+          failedCases: run.failedCases,
+          passedSteps: run.passedSteps,
+          failedSteps: run.failedSteps,
+          totalHttpRequests: run.totalHttpRequests,
+          durationMs: run.durationMs,
+          error: run.error,
+          dataCases: run.dataCases,
+          startedAt: run.startedAt,
+          finishedAt: run.finishedAt,
+        }),
+      ),
+    },
+  ];
+  run.items
+    .filter((item) => item.status === "failed" || item.status === "error")
+    .slice(0, 50)
+    .forEach((step, index) => {
+      evidence.push({
+        id: `EVD-API-V2-STEP-${index + 1}`,
+        category: "assertion",
+        title: `${step.stepName} 执行失败`,
+        locator: `api_v2_scenario:${run.id}:step:${index + 1}`,
+        direct: true,
+        content: bounded(
+          redactUnknownDeep({
+            stepName: step.stepName,
+            kind: step.kind,
+            dataCaseName: step.dataCaseName,
+            method: step.method,
+            resolvedUrl: step.resolvedUrl,
+            requestHeaders: step.requestHeaders ? redactHeaders(step.requestHeaders) : undefined,
+            requestBody: step.requestBody,
+            statusCode: step.statusCode,
+            responseHeaders: step.responseHeaders ? redactHeaders(step.responseHeaders) : undefined,
+            responseBodyPreview: step.responseBodyPreview,
+            durationMs: step.durationMs,
+            status: step.status,
+            error: step.error,
+            assertions: step.assertions,
+            captures: step.captures,
+            curl: step.kind === "request" ? buildRedactedCurl(step, run.targetBaseUrl) : undefined,
+          }),
+        ),
+      });
+    });
+  return evidence;
+}
+
+export function buildApiV2ContractFailureEvidence(run: ApiV2ContractRunRecord): FailureEvidence[] {
+  const evidence: FailureEvidence[] = [
+    {
+      id: "EVD-RUN-SUMMARY",
+      category: "test_run",
+      title: "API v2 契约 TestRun 摘要",
+      locator: `api_v2_contract:${run.id}`,
+      direct: true,
+      content: bounded(
+        redactUnknownDeep({
+          specId: run.specId,
+          specName: run.specName,
+          specRevision: run.specRevision,
+          runMode: run.runMode,
+          targetBaseUrl: run.targetBaseUrl,
+          status: run.status,
+          passedChecks: run.passedChecks,
+          failedChecks: run.failedChecks,
+          durationMs: run.durationMs,
+          error: run.error,
+          startedAt: run.startedAt,
+          finishedAt: run.finishedAt,
+        }),
+      ),
+    },
+  ];
+  run.items
+    .filter((item) => item.status !== "passed")
+    .slice(0, 50)
+    .forEach((item, index) => {
+      evidence.push({
+        id: `EVD-API-V2-CONTRACT-${index + 1}`,
+        category: "assertion",
+        title: `${item.operation} 契约校验失败`,
+        locator: `api_v2_contract:${run.id}:item:${index + 1}`,
+        direct: true,
+        content: bounded(
+          redactUnknownDeep({
+            testCaseId: item.testCaseId,
+            operation: item.operation,
+            method: item.method,
+            path: item.path,
+            status: item.status,
+            durationMs: item.durationMs,
+            failureType: item.failureType,
+            checks: item.checks,
+            request: item.request,
+            response: item.response,
+            reproduction: item.reproduction,
+            detail: item.detail,
+          }),
+        ),
+      });
+    });
+  const rawRunnerOutput =
+    typeof run.summary?.runnerOutput === "string"
+      ? run.summary.runnerOutput
+      : typeof run.summary?.runner_output === "string"
+        ? run.summary.runner_output
+        : "";
+  if (rawRunnerOutput.trim()) {
+    evidence.push({
+      id: "EVD-RUNNER",
+      category: "runner",
+      title: "Schemathesis (API v2) Runner 输出",
+      locator: `api_v2_contract:${run.id}:runner`,
+      direct: false,
+      content: bounded(redactTextSecrets(rawRunnerOutput)),
+    });
+  }
   return evidence;
 }
 

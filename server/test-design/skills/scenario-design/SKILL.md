@@ -1,6 +1,9 @@
 ---
 name: scenario-design
 description: 使用 Cucumber/Gherkin 把业务规则表达为可执行规格。
+metadata:
+  version: "1.0.0"
+  author: TestMesh
 ---
 
 # 场景设计

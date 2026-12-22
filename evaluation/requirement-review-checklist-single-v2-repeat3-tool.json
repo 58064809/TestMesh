@@ -1,0 +1,840 @@
+{
+  "schemaVersion": "requirement-review-observed-comparison/v1",
+  "benchmark": {
+    "name": "智能导购 PRD V1.1 需求审查候选金标",
+    "version": "1.0.0-candidate",
+    "status": "pending-human-approval",
+    "limitations": [
+      "条目来自当前人工对比与外部 AI 分析，只是候选评审集，未经产品、研发和测试共同批准前不能作为正式准入金标。",
+      "当前集合用于比较直接原文审查与 TestMesh 独立审查的相对能力，不声称覆盖 PRD 的全部潜在问题。",
+      "Precision 需要对模型全部报告逐条人工判定；本文件只能计算候选问题召回、分类、证据形式和已知误报抑制。"
+    ]
+  },
+  "directBaseline": {
+    "name": "用户提供的原文直喂模型观察基线",
+    "version": "1.0.0-observed",
+    "limitations": [
+      "这是一次已观察输出的结构化转录，不是重复调用模型得到的统计结论。",
+      "条目仍需随候选金标一起完成人工裁决。",
+      "直喂输出没有 TestMesh source_refs，因此不能证明工程化证据追溯质量。"
+    ],
+    "evaluation": {
+      "expectedCount": 13,
+      "reportedCount": 13,
+      "detectedIds": [
+        "SS-EXPLICIT-SESSION-EXPIRY",
+        "SS-EXPLICIT-ERROR-CODE",
+        "SS-REVIEW-STRICT-PRICE",
+        "SS-REVIEW-LIGHT-SYNONYMS",
+        "SS-REVIEW-CLARIFICATION-UPDATE",
+        "SS-CONDITIONAL-LATE-RESPONSE",
+        "SS-REVIEW-MORE-RESULTS",
+        "SS-REVIEW-INVALID-CANDIDATES",
+        "SS-REVIEW-RESPONSE-CONSISTENCY",
+        "SS-EXPLICIT-COLOR-CATALOG",
+        "SS-EXPLICIT-CARD-INTERACTION",
+        "SS-EXPLICIT-PRICE-UI",
+        "SS-EXPLICIT-PERFORMANCE-SLA"
+      ],
+      "missedIds": [],
+      "knownFalsePositiveIds": [],
+      "unjudgedFindingIds": [],
+      "unjudgedCount": 0,
+      "recall": 1,
+      "classificationAccuracy": 1,
+      "evidenceValidity": 0.7692307692307693,
+      "knownFalsePositiveRate": 0
+    },
+    "findings": [
+      {
+        "id": "DIRECT-01",
+        "classification": "review_question",
+        "issue_type": "ambiguity",
+        "description": "超过、低于等严格价格边界表达没有定义，可能违反价格硬约束。",
+        "origin": "inferred",
+        "source_refs": [],
+        "confidence": 0.9
+      },
+      {
+        "id": "DIRECT-02",
+        "classification": "review_question",
+        "issue_type": "ambiguity",
+        "description": "轻量和轻一点等同义表达是否统一映射为 85g 不明确。",
+        "origin": "inferred",
+        "source_refs": [],
+        "confidence": 0.85
+      },
+      {
+        "id": "DIRECT-03",
+        "classification": "review_question",
+        "issue_type": "missing",
+        "description": "澄清期间修改其他条件时的上下文处理未定义。",
+        "origin": "inferred",
+        "source_refs": [],
+        "confidence": 0.95
+      },
+      {
+        "id": "DIRECT-04",
+        "classification": "conditional_risk",
+        "issue_type": "missing",
+        "description": "查询中取消或连续输入时，迟到的旧结果可能覆盖最新状态，处理规则缺失。",
+        "origin": "inferred",
+        "source_refs": [],
+        "confidence": 0.95
+      },
+      {
+        "id": "DIRECT-05",
+        "classification": "review_question",
+        "issue_type": "ambiguity",
+        "description": "全部候选违反硬约束时应进入 FAILED 还是 NO_RESULT 不明确。",
+        "origin": "inferred",
+        "source_refs": [],
+        "confidence": 0.95
+      },
+      {
+        "id": "DIRECT-06",
+        "classification": "review_question",
+        "issue_type": "missing",
+        "description": "用户追问还有吗时，重复商品去重和翻页规则未定义。",
+        "origin": "inferred",
+        "source_refs": [],
+        "confidence": 0.95
+      },
+      {
+        "id": "DIRECT-07",
+        "classification": "review_question",
+        "issue_type": "missing",
+        "description": "商品响应 total 与 products 数量、重复ID和排序不一致时的处理策略未定义。",
+        "origin": "inferred",
+        "source_refs": [],
+        "confidence": 0.95
+      },
+      {
+        "id": "DIRECT-08",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "description": "规范颜色目录来源和颜色字典维护方式待确认。",
+        "origin": "explicit",
+        "source_refs": [],
+        "confidence": 0.99
+      },
+      {
+        "id": "DIRECT-09",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "description": "会话过期时间和过期后的上下文恢复行为待确认。",
+        "origin": "explicit",
+        "source_refs": [],
+        "confidence": 0.99
+      },
+      {
+        "id": "DIRECT-10",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "description": "商品服务错误码映射和可重试类型待确认。",
+        "origin": "explicit",
+        "source_refs": [],
+        "confidence": 0.99
+      },
+      {
+        "id": "DIRECT-11",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "description": "商品卡片点击目的地和库存展示方式待确认。",
+        "origin": "explicit",
+        "source_refs": [],
+        "confidence": 0.99
+      },
+      {
+        "id": "DIRECT-12",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "description": "价格小数录入方式和解释文案待确认。",
+        "origin": "explicit",
+        "source_refs": [],
+        "confidence": 0.99
+      },
+      {
+        "id": "DIRECT-13",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "description": "性能 SLA、响应时间和负载目标尚未制定。",
+        "origin": "explicit",
+        "source_refs": [],
+        "confidence": 0.99
+      }
+    ]
+  },
+  "reviewed": {
+    "evaluation": {
+      "expectedCount": 13,
+      "reportedCount": 16,
+      "detectedIds": [
+        "SS-EXPLICIT-SESSION-EXPIRY",
+        "SS-EXPLICIT-ERROR-CODE",
+        "SS-REVIEW-STRICT-PRICE",
+        "SS-REVIEW-LIGHT-SYNONYMS",
+        "SS-REVIEW-CLARIFICATION-UPDATE",
+        "SS-CONDITIONAL-LATE-RESPONSE",
+        "SS-REVIEW-MORE-RESULTS",
+        "SS-REVIEW-INVALID-CANDIDATES",
+        "SS-REVIEW-RESPONSE-CONSISTENCY",
+        "SS-EXPLICIT-COLOR-CATALOG",
+        "SS-EXPLICIT-CARD-INTERACTION",
+        "SS-EXPLICIT-PRICE-UI",
+        "SS-EXPLICIT-PERFORMANCE-SLA"
+      ],
+      "missedIds": [],
+      "knownFalsePositiveIds": [],
+      "unjudgedFindingIds": [
+        "REVIEW-001",
+        "REVIEW-007",
+        "REVIEW-012"
+      ],
+      "unjudgedCount": 3,
+      "recall": 1,
+      "classificationAccuracy": 1,
+      "evidenceValidity": 1,
+      "knownFalsePositiveRate": 0
+    },
+    "usage": {
+      "inputTokens": 19784,
+      "outputTokens": 2540,
+      "totalTokens": 22324
+    },
+    "latencyMs": 24144,
+    "evidenceWarnings": [
+      {
+        "findingId": "F-LANG-001",
+        "invalidSourceRefs": [
+          "SRC-057"
+        ]
+      }
+    ],
+    "loadedRules": [
+      {
+        "libraryVersion": "1.0.0",
+        "rules": [
+          {
+            "id": "CHK-LANG-001",
+            "name": "数值比较语义闭包",
+            "category": "boundary",
+            "severity": "P1",
+            "applicability": {
+              "any_terms": [
+                "价格",
+                "金额",
+                "数量",
+                "重量",
+                "长度",
+                "比例",
+                "阈值",
+                "上限",
+                "下限"
+              ]
+            },
+            "review_questions": [
+              "小于、至多/不超过、小于等于、等于、大于等于、至少/以上、严格大于的语义是否分别确定？",
+              "开闭区间、精度、舍入与范围校验的先后顺序是否确定？"
+            ],
+            "finding_requirements": [
+              "关联具体数值规则",
+              "指出边界值结果差异",
+              "回查全文反证"
+            ],
+            "version": "1.0.0",
+            "matched_terms": [
+              "价格",
+              "金额",
+              "数量",
+              "重量",
+              "比例",
+              "阈值",
+              "上限",
+              "下限"
+            ]
+          },
+          {
+            "id": "CHK-LANG-002",
+            "name": "自然语言表达覆盖",
+            "category": "ambiguity",
+            "severity": "P1",
+            "applicability": {
+              "any_terms": [
+                "自然语言",
+                "表达",
+                "识别",
+                "意图",
+                "语义",
+                "同义词",
+                "别名"
+              ]
+            },
+            "review_questions": [
+              "示例短语是否被错误当成完整受控词典？",
+              "同义、近义、程度变化和相对表达是否有词表或澄清策略？"
+            ],
+            "finding_requirements": [
+              "关联示例短语与结构化值",
+              "不自行扩展词典",
+              "每个参数或语义主题分别生成 Finding"
+            ],
+            "version": "1.0.0",
+            "matched_terms": [
+              "自然语言",
+              "表达",
+              "识别",
+              "意图",
+              "语义",
+              "同义词",
+              "别名"
+            ]
+          },
+          {
+            "id": "CHK-NFR-001",
+            "name": "非功能验收闭合",
+            "category": "testability",
+            "severity": "P1",
+            "applicability": {
+              "any_terms": [
+                "性能",
+                "SLA",
+                "响应时间",
+                "响应时长",
+                "吞吐量",
+                "并发",
+                "容量",
+                "可靠性",
+                "可观察性",
+                "日志"
+              ]
+            },
+            "review_questions": [
+              "每个被提及的非功能维度是否有量化门槛、明确排除或明确待办？",
+              "延期事项是否被正确登记为显式开放问题？"
+            ],
+            "finding_requirements": [
+              "逐个维度判断",
+              "不用主观分数替代门槛",
+              "暂不制定或另行评审必须登记 Finding 而不是 closed"
+            ],
+            "version": "1.0.0",
+            "matched_terms": [
+              "性能",
+              "SLA",
+              "响应时长",
+              "吞吐量",
+              "并发",
+              "日志"
+            ]
+          },
+          {
+            "id": "CHK-STATE-001",
+            "name": "状态事件与迟到响应",
+            "category": "state_transition",
+            "severity": "P1",
+            "applicability": {
+              "any_terms": [
+                "状态",
+                "查询中",
+                "处理中",
+                "取消",
+                "终止",
+                "重新开始",
+                "异步",
+                "请求标识"
+              ]
+            },
+            "review_questions": [
+              "每个可接收输入的状态对取消、修改、重置和新请求如何处理？",
+              "旧请求迟到时是否允许更新状态、上下文或页面？"
+            ],
+            "finding_requirements": [
+              "给出状态与事件顺序",
+              "说明失效或版本机制缺口",
+              "区分确定缺口与条件风险"
+            ],
+            "version": "1.0.0",
+            "matched_terms": [
+              "状态",
+              "查询中",
+              "取消",
+              "终止",
+              "重新开始",
+              "请求标识"
+            ]
+          },
+          {
+            "id": "CHK-CONTRACT-001",
+            "name": "过滤与复核后的结果分区",
+            "category": "exception_recovery",
+            "severity": "P1",
+            "applicability": {
+              "any_terms": [
+                "过滤",
+                "复核",
+                "候选",
+                "商品",
+                "查询结果",
+                "硬约束"
+              ]
+            },
+            "review_questions": [
+              "处理后零个、部分、全部元素存活时的终态是否分别确定？",
+              "工具原始返回空数组与非空候选被复核后全部淘汰，是否有不同且确定的分类？",
+              "技术成功、业务无结果和数据异常是否可能被混同？"
+            ],
+            "finding_requirements": [
+              "枚举零部分全部存活",
+              "指出终态或提示差异",
+              "回查异常规则"
+            ],
+            "version": "1.0.0",
+            "matched_terms": [
+              "过滤",
+              "复核",
+              "候选",
+              "商品",
+              "查询结果",
+              "硬约束"
+            ]
+          },
+          {
+            "id": "CHK-CONTRACT-002",
+            "name": "响应交叉字段不变量",
+            "category": "interface_contract",
+            "severity": "P1",
+            "applicability": {
+              "any_terms": [
+                "接口",
+                "工具",
+                "响应",
+                "total",
+                "products",
+                "limit",
+                "排序",
+                "唯一"
+              ]
+            },
+            "review_questions": [
+              "总数、数组长度、limit、唯一 ID、排序和必填字段是否相互一致？",
+              "不变量失败时是剔除、重排、重试还是失败？"
+            ],
+            "finding_requirements": [
+              "给出可复现的不一致响应",
+              "说明对状态或展示的影响",
+              "不把实现惯例当需求答案"
+            ],
+            "version": "1.0.0",
+            "matched_terms": [
+              "接口",
+              "工具",
+              "响应",
+              "total",
+              "products",
+              "limit",
+              "排序",
+              "唯一"
+            ]
+          },
+          {
+            "id": "CHK-CONTEXT-001",
+            "name": "澄清与上下文更新",
+            "category": "context_management",
+            "severity": "P1",
+            "applicability": {
+              "any_terms": [
+                "多轮",
+                "上下文",
+                "澄清",
+                "待确认",
+                "条件更新",
+                "条件清除"
+              ]
+            },
+            "review_questions": [
+              "澄清期间修改其他字段、新意图或连续输入时如何合并？",
+              "待确认内容何时覆盖上一份有效上下文？"
+            ],
+            "finding_requirements": [
+              "给出两轮以上事件序列",
+              "区分有效与待确认状态",
+              "指出覆盖或保留差异"
+            ],
+            "version": "1.0.0",
+            "matched_terms": [
+              "多轮",
+              "上下文",
+              "澄清",
+              "待确认"
+            ]
+          },
+          {
+            "id": "CHK-CONTINUE-001",
+            "name": "继续获取结果的分页与去重",
+            "category": "data_consistency",
+            "severity": "P2",
+            "applicability": {
+              "any_terms": [
+                "还有吗",
+                "继续",
+                "重新推荐",
+                "下一页",
+                "更多",
+                "分页",
+                "去重"
+              ]
+            },
+            "review_questions": [
+              "后续请求是否排除已展示实体，去重范围是什么？",
+              "没有游标或 offset 时如何获得下一批结果，无更多数据时如何分类？"
+            ],
+            "finding_requirements": [
+              "区分重新执行与继续获取",
+              "关联数量和去重语义",
+              "说明无更多数据的终态"
+            ],
+            "version": "1.0.0",
+            "matched_terms": [
+              "还有吗",
+              "继续",
+              "重新推荐"
+            ]
+          }
+        ]
+      }
+    ],
+    "ruleCoverage": [
+      {
+        "rule_id": "CHK-LANG-001",
+        "disposition": "finding",
+        "finding_ids": [
+          "F-LANG-001"
+        ],
+        "rationale": "价格和重量多数闭区间及舍入规则已给出，但严格不等比较、舍入后是否越界及部分更新后的边界校验顺序未完整确定。",
+        "source_refs": [
+          "SRC-021",
+          "SRC-022",
+          "SRC-014"
+        ]
+      },
+      {
+        "rule_id": "CHK-LANG-002",
+        "disposition": "finding",
+        "finding_ids": [
+          "F-LANG-002"
+        ],
+        "rationale": "若干受控表达已有明确转换或澄清策略，但“等价的明确商品名称”等识别范围及未列出的自然语言同义表达没有完整词表或统一处置边界。",
+        "source_refs": [
+          "SRC-017",
+          "SRC-021",
+          "SRC-022",
+          "SRC-023",
+          "SRC-024"
+        ]
+      },
+      {
+        "rule_id": "CHK-NFR-001",
+        "disposition": "finding",
+        "finding_ids": [
+          "F-NFR-001"
+        ],
+        "rationale": "正式响应时长、吞吐量和并发 SLA 明确暂不制定并另行评审，因此不能视为已闭合的验收要求。",
+        "source_refs": [
+          "SRC-030"
+        ]
+      },
+      {
+        "rule_id": "CHK-STATE-001",
+        "disposition": "finding",
+        "finding_ids": [
+          "F-STATE-001",
+          "F-STATE-002"
+        ],
+        "rationale": "状态流转覆盖正常查询、取消和重置，但未规定 SEARCHING 中取消/新消息的请求撤销、迟到响应丢弃及页面更新；请求标识仅用于定位，未规定其失效判定。",
+        "source_refs": [
+          "SRC-029",
+          "SRC-006",
+          "SRC-015",
+          "SRC-014"
+        ]
+      },
+      {
+        "rule_id": "CHK-CONTRACT-001",
+        "disposition": "finding",
+        "finding_ids": [
+          "F-CONTRACT-001"
+        ],
+        "rationale": "原始空集合有 NO_RESULT 规则，非空结果被复核后全部剔除则同时存在“剔除违规商品”“必要时查询失败”和正常无结果语义，未明确终态与用户提示。",
+        "source_refs": [
+          "SRC-011",
+          "SRC-014",
+          "SRC-028",
+          "SRC-029"
+        ]
+      },
+      {
+        "rule_id": "CHK-CONTRACT-002",
+        "disposition": "finding",
+        "finding_ids": [
+          "F-CONTRACT-002"
+        ],
+        "rationale": "文档规定 ID 唯一、排序和 total 含义，但未规定 total 与 products 长度不一致、重复 ID、返回顺序违反请求排序或关键字段/score组合不变量时的统一处置。",
+        "source_refs": [
+          "SRC-011",
+          "SRC-013",
+          "SRC-109"
+        ]
+      },
+      {
+        "rule_id": "CHK-CONTEXT-001",
+        "disposition": "finding",
+        "finding_ids": [
+          "F-CONTEXT-001"
+        ],
+        "rationale": "待确认条件不得覆盖有效上下文且澄清回答后重新校验已确定，但澄清期间收到新的修改、撤销、重置或连续多条输入时的合并顺序和哪些输入作答未定义。",
+        "source_refs": [
+          "SRC-005",
+          "SRC-006",
+          "SRC-029"
+        ]
+      },
+      {
+        "rule_id": "CHK-CONTINUE-001",
+        "disposition": "finding",
+        "finding_ids": [
+          "F-CONTINUE-001"
+        ],
+        "rationale": "“还有吗”仅规定上下文足够时可继续，但没有分页游标、排除已展示商品、跨轮去重范围及无更多结果的终态/提示；重新推荐又明确是重新查询，二者语义未闭合。",
+        "source_refs": [
+          "SRC-017",
+          "SRC-020",
+          "SRC-006",
+          "SRC-011"
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "id": "REVIEW-001",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "origin": "explicit",
+        "description": "V1.1为评审稿，新增的参数组更新、排序并列、响应数据异常、取消后重新推荐等细化处理在评审完成前不得视为已批准上线规则；需确认评审结论及生效范围。",
+        "source_refs": [
+          "SRC-001",
+          "SRC-031"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "REVIEW-002",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "origin": "explicit",
+        "description": "同一有效会话的具体过期时间和过期后的上下文处理策略未定义。",
+        "source_refs": [
+          "SRC-032"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "REVIEW-003",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "origin": "explicit",
+        "description": "规范颜色目录由商品主数据统一提供，还是由导购服务维护同步副本，尚未确定。",
+        "source_refs": [
+          "SRC-032"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "REVIEW-004",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "origin": "explicit",
+        "description": "商品服务错误码到“可重试”“参数错误”“鉴权失败”“业务拒绝”等类别的映射尚未确定。",
+        "source_refs": [
+          "SRC-032"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "REVIEW-005",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "origin": "explicit",
+        "description": "商品卡片点击目的地及库存件数是否展示尚未由交互稿确定。",
+        "source_refs": [
+          "SRC-032"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "REVIEW-006",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "origin": "explicit",
+        "description": "价格小数输入的前端录入方式和解释文案尚未统一，尽管业务计算已规定统一到分。",
+        "source_refs": [
+          "SRC-032"
+        ],
+        "confidence": 0.99
+      },
+      {
+        "id": "REVIEW-007",
+        "classification": "explicit_open_issue",
+        "issue_type": "ambiguity",
+        "origin": "explicit",
+        "description": "“推荐理由简要”“增加简短说明”等文案长度和展示边界未定义，可能导致不同实现对“简短”的解释不一致。",
+        "source_refs": [
+          "SRC-012",
+          "SRC-015"
+        ],
+        "confidence": 0.92
+      },
+      {
+        "id": "REVIEW-008",
+        "classification": "review_question",
+        "issue_type": "ambiguity",
+        "description": "触发：用户使用严格小于/严格大于表达，或输入金额经第三位及以后四舍五入后落在边界附近，或仅修改价格/重量一侧边界；未定义/歧义：严格比较词的映射、舍入发生在范围校验前还是后，以及舍入后区间反向或越界时的处理未完整规定；影响：边界商品是否可推荐及是否进入澄清可能产生不同结果；需确认：补齐各比较词的开闭语义、标准化与范围校验顺序及部分更新后的统一校验规则。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-021",
+          "SRC-022"
+        ],
+        "confidence": 0.88
+      },
+      {
+        "id": "REVIEW-009",
+        "classification": "review_question",
+        "issue_type": "ambiguity",
+        "description": "触发：用户使用未列入示例的商品别名、价格/重量程度词或颜色/品牌近义表达；未定义/歧义：文档要求识别等价商品名称但未给出完整受控词表，部分参数仅对少数短语规定转换，其余表达的识别与澄清边界不一致；影响：同一自然语言可能被错误映射、遗漏条件或被不一致地要求澄清；需确认：各参数的受控表达范围及未命中时的统一处理。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-017",
+          "SRC-021",
+          "SRC-022",
+          "SRC-023",
+          "SRC-024"
+        ],
+        "confidence": 0.8
+      },
+      {
+        "id": "REVIEW-010",
+        "classification": "explicit_open_issue",
+        "issue_type": "missing",
+        "description": "触发：上线验收或容量评估涉及响应时长、吞吐量和并发；未定义/歧义：本期明确暂不制定正式响应时长、吞吐量与并发 SLA，性能目标另行评审；影响：这些非功能维度无法形成当前版本的量化验收门槛，规模极值和并发承载也缺少承诺边界；需确认：是否纳入本期，以及对应指标、测量口径和生效版本。",
+        "origin": "explicit",
+        "source_refs": [
+          "SRC-030"
+        ],
+        "confidence": 1
+      },
+      {
+        "id": "REVIEW-011",
+        "classification": "conditional_risk",
+        "issue_type": "missing",
+        "description": "触发：SEARCHING 期间用户取消、重置、修改条件或发起新推荐；未定义/歧义：未规定是否取消在途请求、如何阻止旧请求继续写入状态/上下文/页面，以及取消后迟到响应如何失效；影响：旧结果可能覆盖新会话状态、错误展示或触发重复推荐；需确认：查询请求的取消/版本校验、迟到响应丢弃条件及页面更新规则。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-029",
+          "SRC-006",
+          "SRC-015",
+          "SRC-014"
+        ],
+        "confidence": 0.97
+      },
+      {
+        "id": "REVIEW-012",
+        "classification": "conditional_risk",
+        "issue_type": "missing",
+        "description": "触发：同一会话在查询中连续提交多条消息；未定义/歧义：未规定消息串行化、排队或并行处理及每条消息对应哪一份有效上下文；影响：条件合并顺序、请求参数和最终响应可能不确定，导致非幂等的重复或过期结果；需确认：连续输入的排序、并发处理和最终响应归属规则。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-006",
+          "SRC-029",
+          "SRC-014"
+        ],
+        "confidence": 0.9
+      },
+      {
+        "id": "REVIEW-013",
+        "classification": "review_question",
+        "issue_type": "ambiguity",
+        "description": "触发：工具返回非空候选但复核后全部因硬约束、状态或关键字段不合格而被淘汰；未定义/歧义：文档同时要求剔除违规商品、结果不足时展示合格数量，并在结果不可信时按查询失败，但未明确该场景是 NO_RESULT 还是 FAILED；影响：用户提示、会话终态和后续重试/调整入口可能不同；需确认：全部复核淘汰按业务无结果还是数据异常处理，并区分关键字段缺失与业务条件不匹配。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-011",
+          "SRC-014",
+          "SRC-028",
+          "SRC-029"
+        ],
+        "confidence": 0.95
+      },
+      {
+        "id": "REVIEW-014",
+        "classification": "review_question",
+        "issue_type": "missing",
+        "description": "触发：成功响应的 total 与 products 数组不一致、出现重复 product_id、数组顺序违反请求排序，或默认排序所需字段缺失；未定义/歧义：除关键字段缺失的一般处理外，未规定这些交叉字段不变量失败时剔除、重排、重试还是整体失败；影响：数量、稳定排序、去重和卡片展示可能不满足验收且难以区分正常结果与数据异常；需确认：各类响应不一致的优先级、终态和用户可见提示。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-011",
+          "SRC-013",
+          "SRC-014"
+        ],
+        "confidence": 0.93
+      },
+      {
+        "id": "REVIEW-015",
+        "classification": "review_question",
+        "issue_type": "missing",
+        "description": "触发：系统处于 NEED_CLARIFICATION 时，用户先发送新的条件修改、撤销/重置或连续发送多条消息；未定义/歧义：文档只规定回答澄清后回到 VALIDATING，未规定新输入是否回答原问题、替换待确认值、作为新轮处理或按顺序合并；影响：待确认条件与有效上下文可能错配，造成错误覆盖、错误查询或澄清循环；需确认：澄清期间输入的队列、优先级、覆盖和重置语义。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-005",
+          "SRC-006",
+          "SRC-029"
+        ],
+        "confidence": 0.94
+      },
+      {
+        "id": "REVIEW-016",
+        "classification": "review_question",
+        "issue_type": "missing",
+        "description": "触发：用户在已展示结果后说“还有吗”或要求继续获取；未定义/歧义：未规定分页游标或偏移、是否排除本会话已展示商品、去重跨轮范围以及无更多商品时的状态；且“重新推荐”明确保留条件并重新查询，不能直接替代继续获取语义；影响：系统可能重复推荐、无法稳定取得下一批或把无更多数据误报为无结果/新推荐；需确认：继续获取的分页协议、去重范围和无更多结果分类。",
+        "origin": "inferred",
+        "source_refs": [
+          "SRC-017",
+          "SRC-020",
+          "SRC-006",
+          "SRC-011"
+        ],
+        "confidence": 0.96
+      }
+    ]
+  },
+  "gate": {
+    "passed": false,
+    "decision": "requires-human-adjudication",
+    "checks": {
+      "adjudicationComplete": false,
+      "recallNotWorse": true,
+      "classificationNotWorse": true,
+      "completeCandidateRecall": true,
+      "evidenceStrictlyBetter": true,
+      "knownFalsePositivesNotWorse": true,
+      "noKnownFalsePositive": true
+    },
+    "costs": {
+      "directTokens": 0,
+      "reviewedTokens": 22324,
+      "tokenRatio": null,
+      "directLatencyMs": 0,
+      "reviewedLatencyMs": 24144,
+      "latencyRatio": null
+    }
+  },
+  "decision": "requires-human-adjudication"
+}

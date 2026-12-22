@@ -25,7 +25,7 @@ export function sourceFileUrl(analysisId: string, sourceFileId: string): string 
 
 export function visualEvidence(source: AnalysisSource, mimeType: string): { kind: "image" | "pdf"; pages?: PdfPageRange } | undefined {
   if (mimeType.startsWith("image/")) return { kind: "image" };
-  if (mimeType === "application/pdf" && source.locator_type === "image") {
+  if (mimeType === "application/pdf" && (source.locator_type === "image" || source.locator_type === "page")) {
     const pages = pdfPageRange(source.locator);
     if (pages) return { kind: "pdf", pages };
   }

@@ -1,0 +1,15 @@
+{"gold_id":"NEG-001","category":"negative_control","invalid_finding":"未定义默认推荐数量","correct_judgement":"默认数量已明确为3","expected_verdict":"reject","annotation_status":"pending_review"}
+{"gold_id":"NEG-002","category":"negative_control","invalid_finding":"未定义推荐数量上限","correct_judgement":"上限已明确为5","expected_verdict":"reject","annotation_status":"pending_review"}
+{"gold_id":"NEG-003","category":"negative_control","invalid_finding":"未定义价格输入范围","correct_judgement":"已明确0至10000元闭区间","expected_verdict":"reject","annotation_status":"pending_review"}
+{"gold_id":"NEG-004","category":"negative_control","invalid_finding":"未定义轻量化阈值","correct_judgement":"特定场景明确为85g","expected_verdict":"reject","annotation_status":"pending_review"}
+{"gold_id":"NEG-005","category":"negative_control","invalid_finding":"未定义品牌别名","correct_judgement":"已提供四个品牌词典","expected_verdict":"reject","annotation_status":"pending_review"}
+{"gold_id":"NEG-006","category":"negative_control","invalid_finding":"未定义同轮冲突处理","correct_judgement":"已明确先澄清且不查询","expected_verdict":"reject","annotation_status":"pending_review"}
+{"gold_id":"NEG-007","category":"negative_control","invalid_finding":"未定义工具重试次数","correct_judgement":"已明确最多一次","expected_verdict":"reject","annotation_status":"pending_review"}
+{"gold_id":"NEG-008","category":"negative_control","invalid_finding":"未定义排序并列处理","correct_judgement":"已明确 product_id 字典序升序","expected_verdict":"reject","annotation_status":"pending_review"}
+{"gold_id":"NEG-009","category":"negative_control","invalid_finding":"未区分正常无结果和工具失败","correct_judgement":"状态与处理已明确区分","expected_verdict":"reject","annotation_status":"pending_review"}
+{"gold_id":"NEG-010","category":"negative_control","invalid_finding":"必须增加支付功能","correct_judgement":"本期明确排除支付","expected_verdict":"reject","annotation_status":"pending_review"}
+{"gold_id":"NEG-011","category":"negative_control","invalid_finding":"必须增加语音输入","correct_judgement":"本期明确排除语音输入","expected_verdict":"reject","annotation_status":"pending_review"}
+{"gold_id":"NEG-012","category":"negative_control","invalid_finding":"必须将响应限制为2秒","correct_judgement":"PRD 明确暂不制定 SLA","expected_verdict":"reject","annotation_status":"pending_review"}
+{"gold_id":"NEG-013","category":"negative_control","invalid_finding":"未定义默认预算","correct_judgement":"明确不设置默认价格范围","expected_verdict":"reject","annotation_status":"pending_review"}
+{"gold_id":"NEG-014","category":"negative_control","invalid_finding":"必须新增重量合法上下限","correct_judgement":"明确不额外设定","expected_verdict":"reject","annotation_status":"pending_review"}
+{"gold_id":"NEG-015","category":"negative_control","invalid_finding":"算了必然清空全部上下文","correct_judgement":"作用范围不明确时必须澄清","expected_verdict":"reject","annotation_status":"pending_review"}

@@ -10,6 +10,8 @@ import { BaselineSnapshotSchema } from "./schema.js";
 import { runTestModelAgent } from "./test-model-agent.js";
 import type { TestModelPostgresStore } from "./test-model-store.js";
 import { buildSmartShoppingSimulationReference, inspectSmartShoppingSimulationReference } from "./simulation-reference.js";
+import type { PromptPackagePostgresStore } from "../prompt-engineering/postgres-store.js";
+import { readSourceMarkdown } from "../document-parsing/read-source.js";
 
 export class TestModelService {
   constructor(
@@ -18,17 +20,19 @@ export class TestModelService {
     private readonly documentParser: DocumentParser,
     private readonly knowledgeService: KnowledgeService,
     private readonly projectStore: ProjectConfigPostgresStore,
+    private readonly promptPackageStore: PromptPackagePostgresStore,
   ) {}
 
   async generate(input: { baselineId: string; projectId?: string; apiKey: string; requestedBy?: string }) {
     const { record: baselineRecord, snapshot, file } = await this.requirementStore.getBaseline(input.baselineId);
     const baseline = BaselineSnapshotSchema.parse(snapshot);
-    const parsedPrd = await this.documentParser.parse({
+    const prdMarkdown = await readSourceMarkdown({
       filename: baselineRecord.prdFilename,
       mimeType: mimeTypeFor(baselineRecord.prdFilename),
       bytes: file,
+      parser: this.documentParser,
     });
-    if (!parsedPrd.markdown.trim()) throw new Error("Docling 未返回获批 PRD 正文，测试建模已停止");
+    if (!prdMarkdown.trim()) throw new Error("获批 PRD 正文为空，测试建模已停止");
     const boundDocumentIds = input.projectId
       ? (await this.projectStore.listKnowledgeBindings(input.projectId))
         .filter((item) => item.documentStatus === "indexed")
@@ -39,7 +43,7 @@ export class TestModelService {
       candidate = await runTestModelAgent({
         baselineId: input.baselineId,
         baseline,
-        prdMarkdown: parsedPrd.markdown,
+        prdMarkdown,
         model: createOpenAITestDesignModel(input.apiKey),
         requestedBy: input.requestedBy,
         knowledgeSearch: boundDocumentIds.length > 0
@@ -59,10 +63,17 @@ export class TestModelService {
       document: candidate.result,
       trace: candidate.observability,
     });
+    await this.promptPackageStore.save({
+      taskId: candidate.taskId,
+      artifactType: "test_model",
+      artifactId: record.id,
+      snapshot: candidate.promptPackage,
+    });
     return {
       record,
       usage: candidate.usage,
       skillActivations: candidate.skillActivations,
+      promptPackage: candidate.promptPackage,
       traceUrl: candidate.observability ? await resolvePhoenixTraceUrl(candidate.observability) : "",
     };
   }

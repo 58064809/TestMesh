@@ -1,0 +1,669 @@
+{
+  "source": {
+    "path": "tests/fixtures/equipcare-public-prd-holdout.md",
+    "sha256": "72d0860a3d229914b4288ddf5f06e12d7253358887bc05b27c9396af25bc1b7a",
+    "paragraphCount": 72
+  },
+  "benchmark": {
+    "name": "EquipCare 公开 PRD 跨业务留出审查集",
+    "version": "1.0.0-candidate-frozen-2026-11-23",
+    "status": "pending-human-approval",
+    "limitations": [
+      "原文来自公开仓库 Leterhong/EquipCare，固定提交 cba58fd0022d80a3f43436bbecb39b543c739984，SHA-256 为 72d0860a3d229914b4288ddf5f06e12d7253358887bc05b27c9396af25bc1b7a。",
+      "候选金标在任何 TestMesh 或直喂模型运行前由工程侧独立审阅并冻结，但尚未经设备运维领域产品、研发和测试共同批准。",
+      "本次只提供 PRD；文档引用但未提供的状态机、接口和架构文档可能回答部分问题，因此相关项应视为待核对，而不是确认缺陷。",
+      "公开 PRD 可能由 AI 辅助生成，本留出集只能证明跨业务迁移表现，不能替代企业真实项目盲测。"
+    ]
+  },
+  "configuration": {
+    "repeatCount": 1,
+    "maxTokens": 6000,
+    "reasoningEffort": "low",
+    "sameModelAndOutputBudget": false,
+    "skipDirect": true
+  },
+  "directRuns": [],
+  "testmeshRuns": [
+    {
+      "run": 1,
+      "evaluation": {
+        "expectedCount": 12,
+        "reportedCount": 22,
+        "detectedIds": [
+          "EC-STATE-OVERDUE-EXIT",
+          "EC-RULE-MEDIUM-ANOMALY",
+          "EC-RULE-MERGE-TARGET",
+          "EC-DATA-REJECT-COUNT",
+          "EC-SLA-WARN-PERCENT",
+          "EC-PERMISSION-EQUIP-ADMIN-SCOPE"
+        ],
+        "missedIds": [
+          "EC-CONFLICT-NUMBER-RANGE",
+          "EC-STATE-CANCEL-SOURCES",
+          "EC-RULE-CANCEL-EQUIPMENT-STATE",
+          "EC-SLA-ZERO-DENOMINATOR",
+          "EC-HEALTH-WINDOW-SCOPE",
+          "EC-NFR-MEASUREMENT"
+        ],
+        "knownFalsePositiveIds": [],
+        "unjudgedFindingIds": [
+          "F-002",
+          "F-003",
+          "F-004",
+          "F-005",
+          "F-006",
+          "F-007",
+          "F-008",
+          "F-009",
+          "F-010",
+          "F-012",
+          "F-013",
+          "F-014",
+          "F-015",
+          "F-016",
+          "F-017",
+          "F-020"
+        ],
+        "unjudgedCount": 16,
+        "recall": 0.5,
+        "classificationAccuracy": 1,
+        "evidenceValidity": 1,
+        "knownFalsePositiveRate": 0
+      },
+      "usage": {
+        "inputTokens": 27071,
+        "outputTokens": 5090,
+        "totalTokens": 32161
+      },
+      "latencyMs": 47260,
+      "evidenceWarnings": [],
+      "loadedRuleIds": [
+        "CHK-LANG-001",
+        "CHK-NFR-001",
+        "CHK-STATE-001",
+        "CHK-CONTRACT-001",
+        "CHK-CONTRACT-002",
+        "CHK-CONTINUE-001",
+        "CHK-ACTOR-001",
+        "CHK-FAILURE-001",
+        "CHK-IDEMPOTENCY-001",
+        "CHK-STATE-EXIT-001",
+        "CHK-AUDIT-001",
+        "CHK-VAGUE-001",
+        "CHK-CONFLICT-001",
+        "CHK-TIMING-001",
+        "CHK-INPUT-001",
+        "CHK-DECISION-COVERAGE-001",
+        "CHK-RELATION-CARDINALITY-001",
+        "CHK-METRIC-FORMULA-001",
+        "CHK-FIELD-REUSE-001",
+        "CHK-DATA-SCOPE-001"
+      ],
+      "ruleCoverage": [
+        {
+          "rule_id": "CHK-LANG-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-001"
+          ],
+          "rationale": "部分边界已明确（如 NUMBER 闭区间、TEXT 长度、评分范围），但 SLA warn_percent 的剩余时间计算基准、故障描述“≥10 字”的字符口径，以及健康分统计结果的精度/舍入未完全确定。",
+          "source_refs": [
+            "SRC-027",
+            "SRC-035",
+            "SRC-047",
+            "SRC-050"
+          ]
+        },
+        {
+          "rule_id": "CHK-NFR-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-002"
+          ],
+          "rationale": "性能、并发、恢复、兼容性等有门槛，但“功能100%可用”“不出现状态错乱”“5分钟内恢复”的验收范围、测量方法和数据损失口径未定义。",
+          "source_refs": [
+            "SRC-060"
+          ]
+        },
+        {
+          "rule_id": "CHK-STATE-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-003",
+            "F-004"
+          ],
+          "rationale": "工单接单并发有条件更新，部分异步重算有页面可见要求；但巡检提交期间取消/报废、草稿过期、异步健康分迟到更新以及取消后的页面上下文没有统一失效规则。",
+          "source_refs": [
+            "SRC-031",
+            "SRC-033",
+            "SRC-051",
+            "SRC-069"
+          ]
+        },
+        {
+          "rule_id": "CHK-CONTRACT-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-005"
+          ],
+          "rationale": "分析空数据明确为空数组，但异常转单、手工追加到已有工单、过滤后无可用设备与异常池关闭后的结果分类没有分别定义技术成功、业务无结果和数据异常。",
+          "source_refs": [
+            "SRC-029",
+            "SRC-033",
+            "SRC-035",
+            "SRC-053"
+          ]
+        },
+        {
+          "rule_id": "CHK-CONTRACT-002",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-006"
+          ],
+          "rationale": "文档规定单页最多100条及部分唯一约束，但列表响应的 total、数组长度、分页游标/offset、排序稳定性、最近3条工单重复ID及字段缺失时的处理未定义。",
+          "source_refs": [
+            "SRC-025",
+            "SRC-031",
+            "SRC-053",
+            "SRC-060"
+          ]
+        },
+        {
+          "rule_id": "CHK-CONTINUE-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-007"
+          ],
+          "rationale": "仅说明分页强制和单页上限，没有规定继续加载/翻页时的游标或offset、跨页去重、排序锚点及无更多数据的分类。",
+          "source_refs": [
+            "SRC-053",
+            "SRC-060"
+          ]
+        },
+        {
+          "rule_id": "CHK-ACTOR-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-008"
+          ],
+          "rationale": "大部分动作有角色约束，但“异常池由管理员人工决定转单或关闭”、手工报修追加已有工单、备件退料和盘点冲正的具体主体及代操作边界未完整规定。",
+          "source_refs": [
+            "SRC-033",
+            "SRC-035",
+            "SRC-041",
+            "SRC-045",
+            "SRC-065"
+          ]
+        },
+        {
+          "rule_id": "CHK-FAILURE-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-009"
+          ],
+          "rationale": "通知失败有FAILED与补偿重试规则，事务失败也有回滚规则；但Redis、定时任务、文件上传、异步健康分重算和补偿最终失败时的业务状态、重试上限及用户提示未定义。",
+          "source_refs": [
+            "SRC-031",
+            "SRC-033",
+            "SRC-039",
+            "SRC-051",
+            "SRC-057"
+          ]
+        },
+        {
+          "rule_id": "CHK-IDEMPOTENCY-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-010"
+          ],
+          "rationale": "异常来源工单有 anomaly_id 唯一索引，任务有业务唯一约束；但手工报修、派单/转派、备件出库、退料冲正、消息补偿和重复按钮提交没有幂等键或结果复用规则。",
+          "source_refs": [
+            "SRC-031",
+            "SRC-033",
+            "SRC-035",
+            "SRC-037",
+            "SRC-045"
+          ]
+        },
+        {
+          "rule_id": "CHK-STATE-EXIT-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-011",
+            "F-012"
+          ],
+          "rationale": "巡检任务明确列出 SUBMITTED、OVERDUE、CANCELLED，但未完整定义 SUBMITTED 到 COMPLETED 的触发/出口以及 OVERDUE 与主状态的并存和退出；工单矩阵也未说明被禁用维修人、通知最终失败等异常状态出口。",
+          "source_refs": [
+            "SRC-031",
+            "SRC-037",
+            "SRC-069"
+          ]
+        },
+        {
+          "rule_id": "CHK-AUDIT-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-013"
+          ],
+          "rationale": "通用审计字段和保留期已定义，但权限变更、金额/成本、库存调整与冲正、强制转派、代理验收等敏感操作的前后值和关联对象是否必须记录未明确。",
+          "source_refs": [
+            "SRC-045",
+            "SRC-055",
+            "SRC-057",
+            "SRC-069"
+          ]
+        },
+        {
+          "rule_id": "CHK-VAGUE-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-014"
+          ],
+          "rationale": "“友好提示”“提示原因”“页面刷新可见”“技能标签”等可观察结果缺少统一的内容或时限标准，验收无法仅依据原文判定。",
+          "source_refs": [
+            "SRC-025",
+            "SRC-037",
+            "SRC-045",
+            "SRC-051"
+          ]
+        },
+        {
+          "rule_id": "CHK-CONFLICT-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-015"
+          ],
+          "rationale": "VERIFIER 的角色定义限定为待验收工单与历史验收记录，但数据范围矩阵写为全部只读，功能矩阵又允许设备台账、备件和流水查询，未声明各矩阵的优先级。",
+          "source_refs": [
+            "SRC-016",
+            "SRC-065",
+            "SRC-067"
+          ]
+        },
+        {
+          "rule_id": "CHK-TIMING-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-016"
+          ],
+          "rationale": "健康分异步重算、消息补偿、每日汇总和定时扫描均有触发频率或重试描述，但未定义异步完成时限、连续失败升级、最终不可达时的状态与用户可见标识。",
+          "source_refs": [
+            "SRC-033",
+            "SRC-043",
+            "SRC-047",
+            "SRC-051",
+            "SRC-057"
+          ]
+        },
+        {
+          "rule_id": "CHK-INPUT-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-017"
+          ],
+          "rationale": "多个字段有长度和枚举约束，但故障类型字典空值/停用值、cycle_config 各字段边界、异常描述空白字符、退料数量与冲正数量的合法范围未完整定义。",
+          "source_refs": [
+            "SRC-027",
+            "SRC-029",
+            "SRC-031",
+            "SRC-035",
+            "SRC-045"
+          ]
+        },
+        {
+          "rule_id": "CHK-DECISION-COVERAGE-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-018"
+          ],
+          "rationale": "转单规则覆盖直接转单、累计升级和LOW不转单，但MEDIUM且auto_work_order=0、异常等级被累计升级同时已有同fault_type工单、人工关闭后再次转单等组合的唯一处理顺序未定义。",
+          "source_refs": [
+            "SRC-027",
+            "SRC-033"
+          ]
+        },
+        {
+          "rule_id": "CHK-RELATION-CARDINALITY-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-019"
+          ],
+          "rationale": "同设备可存在多个未完结工单或多个相同fault_type候选，但合并规则只说挂到“已有工单”，未定义目标选择、多个候选的优先级及追加后异常与工单聚合状态。",
+          "source_refs": [
+            "SRC-033",
+            "SRC-035"
+          ]
+        },
+        {
+          "rule_id": "CHK-METRIC-FORMULA-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-020"
+          ],
+          "rationale": "SLA达成率和MTTR给出基本公式，但零分母、取消工单/转派工单/驳回工单的归属、跨月完结时间归属、按角色与班组的分组口径未定义。",
+          "source_refs": [
+            "SRC-011",
+            "SRC-047",
+            "SRC-053",
+            "SRC-072"
+          ]
+        },
+        {
+          "rule_id": "CHK-FIELD-REUSE-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-021"
+          ],
+          "rationale": "reject_count 同时用于维修人拒接升级和验收驳回计数，但未说明是否为同一字段、是否共同触发升级或仅分别统计，可能导致阈值和绩效统计语义混用。",
+          "source_refs": [
+            "SRC-037",
+            "SRC-041"
+          ]
+        },
+        {
+          "rule_id": "CHK-DATA-SCOPE-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-022"
+          ],
+          "rationale": "EQUIP_ADMIN 的角色定义允许全量或部门范围，而数据范围矩阵固定写全部；多角色权限虽取并集，却未规定数据范围按并集、最宽范围还是最窄范围计算。",
+          "source_refs": [
+            "SRC-016",
+            "SRC-055",
+            "SRC-067"
+          ]
+        }
+      ],
+      "findings": [
+        {
+          "id": "F-001",
+          "classification": "review_question",
+          "issue_type": "ambiguity",
+          "description": "触发：执行边界值校验、SLA预警或统计健康分；未定义/歧义：剩余时间≤warn_percent的计算基准、中文字符长度口径及健康分小数舍入未统一；影响：边界记录可能得到不同告警、校验或分级结果；需确认：比较精度、时间基准、字符计数和舍入规则。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-027",
+            "SRC-035",
+            "SRC-047",
+            "SRC-050"
+          ],
+          "confidence": 0.94
+        },
+        {
+          "id": "F-002",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：进行性能、并发、恢复和无AI依赖验收；未定义/歧义：P95测试负载、状态错乱判定、恢复后的数据损失范围及“100%可用”的功能清单未定义；影响：同一实现可能被不同验收方式判定；需确认：各非功能指标的测试口径和排除项。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-060"
+          ],
+          "confidence": 0.91
+        },
+        {
+          "id": "F-003",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：巡检提交、取消或设备报废并发发生；未定义/歧义：提交中的任务被取消或设备转为SCRAPPED时，提交是否失效、部分数据是否保留及页面如何刷新未定义；影响：可能产生已提交记录与取消/报废状态不一致；需确认：事件顺序、版本校验和最终用户可见状态。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-031",
+            "SRC-033"
+          ],
+          "confidence": 0.9
+        },
+        {
+          "id": "F-004",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：草稿TTL过期或异步健康分重算晚于页面刷新；未定义/歧义：过期草稿、迟到重算结果是否丢弃、覆盖新结果或提示用户未定义；影响：用户可能看到过期数据或无法判断提交是否完整；需确认：版本/时间戳校验和迟到结果处理。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-031",
+            "SRC-051"
+          ],
+          "confidence": 0.88
+        },
+        {
+          "id": "F-005",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：异常转单、手工追加或统计查询无候选结果；未定义/歧义：原始空集合、候选经复核全部淘汰、部分合并成功和数据异常没有分别定义终态与提示；影响：技术成功可能被误显示为无数据或业务失败；需确认：各结果分类和响应契约。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-029",
+            "SRC-033",
+            "SRC-035",
+            "SRC-053"
+          ],
+          "confidence": 0.9
+        },
+        {
+          "id": "F-006",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：返回最近工单、分页列表或分析数据；未定义/歧义：total与数组长度、排序稳定性、重复ID、字段缺失和超过limit时的处理未定义；影响：前端分页、展示和审计结果可能不一致；需确认：响应不变量及违反时的失败/剔除规则。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-025",
+            "SRC-053",
+            "SRC-060"
+          ],
+          "confidence": 0.87
+        },
+        {
+          "id": "F-007",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：用户继续获取列表下一批结果；未定义/歧义：游标或offset、跨页去重、排序锚点以及无更多数据与查询成功空结果的区别未定义；影响：重复展示或漏项；需确认：继续获取协议和终态分类。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-053",
+            "SRC-060"
+          ],
+          "confidence": 0.91
+        },
+        {
+          "id": "F-008",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：管理员关闭异常、追加异常到已有工单、维修人退料或执行库存冲正；未定义/歧义：具体操作主体、是否允许代理及跨责任范围授权未完整定义；影响：同一业务动作可能被错误角色执行或无法审计；需确认：每个动作的角色、数据范围和代理规则。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-033",
+            "SRC-035",
+            "SRC-041",
+            "SRC-045",
+            "SRC-065"
+          ],
+          "confidence": 0.89
+        },
+        {
+          "id": "F-009",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：Redis、定时任务、文件上传、异步重算或补偿任务失败；未定义/歧义：重试边界、最终失败状态、人工恢复入口和用户提示未定义；影响：业务数据可能已成功但派生数据、附件、消息或健康分不可判定；需确认：依赖失败后的状态、补偿和告警策略。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-031",
+            "SRC-033",
+            "SRC-039",
+            "SRC-051",
+            "SRC-057"
+          ],
+          "confidence": 0.92
+        },
+        {
+          "id": "F-010",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：重复点击、网络重放或并发提交手工报修、派单、出库、退料或冲正；未定义/歧义：除异常工单外没有幂等键、重复请求响应复用或副作用去重规则；影响：可能产生重复派单、流水、通知或状态日志；需确认：各写操作的幂等范围和重复结果。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-033",
+            "SRC-035",
+            "SRC-037",
+            "SRC-045"
+          ],
+          "confidence": 0.93
+        },
+        {
+          "id": "F-011",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：巡检任务进入SUBMITTED或被系统置为OVERDUE；未定义/歧义：SUBMITTED到COMPLETED的触发者/时机，以及OVERDUE是否独立状态、如何回到主流程未定义；影响：任务可能停留在无出口状态，逾期统计和完成统计不一致；需确认：完整状态图和并存字段语义。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-031"
+          ],
+          "confidence": 0.96
+        },
+        {
+          "id": "F-012",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：通知、补偿或维修人账号状态发生变化；未定义/歧义：通知最终失败、维修人被禁用或转派失败时工单是否停留原状态、回派单池或进入异常状态未定义；影响：非终态工单可能无可执行出口；需确认：失败状态及恢复动作。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-037",
+            "SRC-069"
+          ],
+          "confidence": 0.86
+        },
+        {
+          "id": "F-013",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：权限、库存、金额相关配置或代理性质操作；未定义/歧义：前后值、关联工单/备件、调整原因等是否纳入审计未定义；影响：无法追溯敏感变更及责任归属；需确认：敏感操作的审计字段和访问范围。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-045",
+            "SRC-055",
+            "SRC-057",
+            "SRC-069"
+          ],
+          "confidence": 0.9
+        },
+        {
+          "id": "F-014",
+          "classification": "review_question",
+          "issue_type": "ambiguity",
+          "description": "触发：系统提示“友好提示”“提示原因”或异步结果“页面刷新可见”；未定义/歧义：提示内容、错误码、展示时限和数据刷新保证未定义；影响：验收无法客观判断用户是否得到正确反馈；需确认：可测的提示与可见性契约。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-025",
+            "SRC-037",
+            "SRC-045",
+            "SRC-051"
+          ],
+          "confidence": 0.93
+        },
+        {
+          "id": "F-015",
+          "classification": "review_question",
+          "issue_type": "conflict",
+          "description": "触发：VERIFIER访问设备、工单、异常或备件数据；未定义/歧义/冲突：角色定义限定为待验收工单与历史验收记录，但数据范围矩阵规定全部只读，功能矩阵又开放多类查询；影响：同一VERIFIER的可见数据不一致；需确认：按业务对象分别确定优先规则。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-016",
+            "SRC-065",
+            "SRC-067"
+          ],
+          "confidence": 0.98
+        },
+        {
+          "id": "F-016",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：消息补偿、健康分异步重算或每日任务延迟；未定义/歧义：完成时限、重试上限、升级对象和最终失败的用户可见状态未定义；影响：业务闭环和页面数据新鲜度无法验收；需确认：各异步流程的时限与失败出口。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-033",
+            "SRC-043",
+            "SRC-047",
+            "SRC-051",
+            "SRC-057"
+          ],
+          "confidence": 0.91
+        },
+        {
+          "id": "F-017",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：提交周期、异常、故障或库存操作输入；未定义/歧义：停用字典值、空白描述、cycle_config缺字段、退料/冲正数量等输入的处理未完整规定；影响：同一输入可能被接受、拒绝或产生错误库存；需确认：必填、格式、正数范围和未知值策略。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-029",
+            "SRC-031",
+            "SRC-035",
+            "SRC-045"
+          ],
+          "confidence": 0.9
+        },
+        {
+          "id": "F-018",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：异常等级、auto_work_order、24小时累计次数和已有工单条件组合；未定义/歧义：MEDIUM且不自动转单、累计升级与同fault_type合并、人工关闭后再次转单的优先顺序未定义；影响：同一异常可能同时得到转单、登记或合并等不同结果；需确认：决策优先级与兜底规则。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-027",
+            "SRC-033"
+          ],
+          "confidence": 0.97
+        },
+        {
+          "id": "F-019",
+          "classification": "review_question",
+          "issue_type": "ambiguity",
+          "description": "触发：同设备存在两个以上未完结且fault_type相同的工单；未定义/歧义：新异常应挂接哪一张工单、是否允许多个合并目标以及合并后设备状态和异常列表如何聚合未定义；影响：关联关系和维修责任可能不一致；需确认：目标选择优先级与多关联处理。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-033",
+            "SRC-035"
+          ],
+          "confidence": 0.96
+        },
+        {
+          "id": "F-020",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：计算SLA达成率、MTTR或按角色/月份报表；未定义/歧义：零分母、取消工单、转派/驳回归属、跨月按创建或完结时间归属未定义；影响：同一数据集会得到不同指标，无法稳定验收；需确认：分母、去重对象和时间归属。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-011",
+            "SRC-047",
+            "SRC-053",
+            "SRC-072"
+          ],
+          "confidence": 0.96
+        },
+        {
+          "id": "F-021",
+          "classification": "review_question",
+          "issue_type": "ambiguity",
+          "description": "触发：维修人拒接或验收驳回；未定义/歧义：两处都使用reject_count，但是否共享计数、是否共同触发“≥3次”升级及绩效统计未定义；影响：升级通知和质量统计可能被另一类驳回事件错误触发；需确认计数器的独立性和统计口径。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-037",
+            "SRC-041"
+          ],
+          "confidence": 0.97
+        },
+        {
+          "id": "F-022",
+          "classification": "review_question",
+          "issue_type": "conflict",
+          "description": "触发：EQUIP_ADMIN查询或多角色用户访问数据；未定义/歧义/冲突：角色表允许EQUIP_ADMIN全量或部门范围，数据矩阵写全量；权限表规定角色权限取并集，但未规定数据范围合并方式；影响：部门管理员或多角色用户可能越权查看设备、工单和库存；需确认范围优先级。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-016",
+            "SRC-055",
+            "SRC-067"
+          ],
+          "confidence": 0.98
+        }
+      ]
+    }
+  ]
+}

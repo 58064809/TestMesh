@@ -1,0 +1,2567 @@
+{
+  "source": {
+    "path": "tests/fixtures/equipcare-public-prd-holdout.md",
+    "sha256": "72d0860a3d229914b4288ddf5f06e12d7253358887bc05b27c9396af25bc1b7a",
+    "paragraphCount": 72
+  },
+  "benchmark": {
+    "name": "EquipCare 公开 PRD 跨业务留出审查集",
+    "version": "1.0.0-candidate-frozen-2026-11-23",
+    "status": "pending-human-approval",
+    "limitations": [
+      "原文来自公开仓库 Leterhong/EquipCare，固定提交 cba58fd0022d80a3f43436bbecb39b543c739984，SHA-256 为 72d0860a3d229914b4288ddf5f06e12d7253358887bc05b27c9396af25bc1b7a。",
+      "候选金标在任何 TestMesh 或直喂模型运行前由工程侧独立审阅并冻结，但尚未经设备运维领域产品、研发和测试共同批准。",
+      "本次只提供 PRD；文档引用但未提供的状态机、接口和架构文档可能回答部分问题，因此相关项应视为待核对，而不是确认缺陷。",
+      "公开 PRD 可能由 AI 辅助生成，本留出集只能证明跨业务迁移表现，不能替代企业真实项目盲测。"
+    ]
+  },
+  "configuration": {
+    "repeatCount": 1,
+    "maxTokens": 6000,
+    "reasoningEffort": "low",
+    "sameModelAndOutputBudget": false,
+    "skipDirect": true
+  },
+  "directRuns": [],
+  "testmeshRuns": [
+    {
+      "run": 1,
+      "evaluation": {
+        "expectedCount": 12,
+        "reportedCount": 18,
+        "detectedIds": [
+          "EC-RULE-MERGE-TARGET",
+          "EC-DATA-REJECT-COUNT",
+          "EC-HEALTH-WINDOW-SCOPE"
+        ],
+        "missedIds": [
+          "EC-CONFLICT-NUMBER-RANGE",
+          "EC-STATE-OVERDUE-EXIT",
+          "EC-STATE-CANCEL-SOURCES",
+          "EC-RULE-MEDIUM-ANOMALY",
+          "EC-RULE-CANCEL-EQUIPMENT-STATE",
+          "EC-SLA-WARN-PERCENT",
+          "EC-SLA-ZERO-DENOMINATOR",
+          "EC-PERMISSION-EQUIP-ADMIN-SCOPE",
+          "EC-NFR-MEASUREMENT"
+        ],
+        "knownFalsePositiveIds": [],
+        "unjudgedFindingIds": [
+          "F-001",
+          "F-003",
+          "F-004",
+          "F-005",
+          "F-006",
+          "F-007",
+          "F-008",
+          "F-009",
+          "F-010",
+          "F-011",
+          "F-012",
+          "F-013",
+          "F-014",
+          "F-016",
+          "F-018"
+        ],
+        "unjudgedCount": 15,
+        "recall": 0.25,
+        "classificationAccuracy": 1,
+        "evidenceValidity": 1,
+        "knownFalsePositiveRate": 0
+      },
+      "usage": {
+        "inputTokens": 17100,
+        "outputTokens": 4461,
+        "totalTokens": 21561
+      },
+      "latencyMs": 60311,
+      "evidenceWarnings": [],
+      "loadedRuleIds": [
+        "CHK-LANG-001",
+        "CHK-NFR-001",
+        "CHK-STATE-001",
+        "CHK-CONTRACT-001",
+        "CHK-CONTRACT-002",
+        "CHK-CONTINUE-001",
+        "CHK-ACTOR-001",
+        "CHK-FAILURE-001",
+        "CHK-IDEMPOTENCY-001",
+        "CHK-STATE-EXIT-001",
+        "CHK-AUDIT-001",
+        "CHK-VAGUE-001",
+        "CHK-CONFLICT-001",
+        "CHK-TIMING-001",
+        "CHK-INPUT-001",
+        "CHK-DECISION-COVERAGE-001",
+        "CHK-RELATION-CARDINALITY-001",
+        "CHK-METRIC-FORMULA-001",
+        "CHK-FIELD-REUSE-001",
+        "CHK-DATA-SCOPE-001"
+      ],
+      "ruleAssociations": [
+        {
+          "rule_id": "CHK-LANG-001",
+          "source_refs": [
+            "SRC-027",
+            "SRC-025",
+            "SRC-037",
+            "SRC-043",
+            "SRC-045",
+            "SRC-011",
+            "SRC-031",
+            "SRC-002"
+          ],
+          "scores": [
+            {
+              "source_ref": "SRC-027",
+              "score": 12,
+              "matched_signals": [
+                "长度",
+                "至少",
+                "关联"
+              ]
+            },
+            {
+              "source_ref": "SRC-025",
+              "score": 10,
+              "matched_signals": [
+                "金额"
+              ]
+            },
+            {
+              "source_ref": "SRC-037",
+              "score": 10,
+              "matched_signals": [
+                "阈值"
+              ]
+            },
+            {
+              "source_ref": "SRC-043",
+              "score": 10,
+              "matched_signals": [
+                "数量"
+              ]
+            },
+            {
+              "source_ref": "SRC-045",
+              "score": 10,
+              "matched_signals": [
+                "数量"
+              ]
+            },
+            {
+              "source_ref": "SRC-011",
+              "score": 3,
+              "matched_signals": [
+                "至少",
+                "分别",
+                "关联"
+              ]
+            },
+            {
+              "source_ref": "SRC-031",
+              "score": 3,
+              "matched_signals": [
+                "数值",
+                "至少",
+                "范围"
+              ]
+            },
+            {
+              "source_ref": "SRC-002",
+              "score": 1,
+              "matched_signals": [
+                "范围"
+              ]
+            }
+          ]
+        },
+        {
+          "rule_id": "CHK-NFR-001",
+          "source_refs": [
+            "SRC-060",
+            "SRC-033",
+            "SRC-011",
+            "SRC-041",
+            "SRC-057",
+            "SRC-031",
+            "SRC-039",
+            "SRC-053"
+          ],
+          "scores": [
+            {
+              "source_ref": "SRC-060",
+              "score": 31,
+              "matched_signals": [
+                "性能",
+                "并发",
+                "日志",
+                "功能"
+              ]
+            },
+            {
+              "source_ref": "SRC-033",
+              "score": 22,
+              "matched_signals": [
+                "SLA",
+                "日志",
+                "登记",
+                "必须"
+              ]
+            },
+            {
+              "source_ref": "SRC-011",
+              "score": 21,
+              "matched_signals": [
+                "SLA",
+                "日志",
+                "量化"
+              ]
+            },
+            {
+              "source_ref": "SRC-041",
+              "score": 21,
+              "matched_signals": [
+                "SLA",
+                "并发",
+                "验收"
+              ]
+            },
+            {
+              "source_ref": "SRC-057",
+              "score": 21,
+              "matched_signals": [
+                "SLA",
+                "日志",
+                "验收"
+              ]
+            },
+            {
+              "source_ref": "SRC-031",
+              "score": 12,
+              "matched_signals": [
+                "SLA",
+                "判断",
+                "必须"
+              ]
+            },
+            {
+              "source_ref": "SRC-039",
+              "score": 12,
+              "matched_signals": [
+                "SLA",
+                "验收",
+                "必须"
+              ]
+            },
+            {
+              "source_ref": "SRC-053",
+              "score": 12,
+              "matched_signals": [
+                "SLA",
+                "验收",
+                "必须"
+              ]
+            }
+          ]
+        },
+        {
+          "rule_id": "CHK-STATE-001",
+          "source_refs": [
+            "SRC-031",
+            "SRC-041",
+            "SRC-035",
+            "SRC-065",
+            "SRC-060",
+            "SRC-037",
+            "SRC-055",
+            "SRC-023"
+          ],
+          "scores": [
+            {
+              "source_ref": "SRC-031",
+              "score": 23,
+              "matched_signals": [
+                "状态",
+                "取消",
+                "允许"
+              ]
+            },
+            {
+              "source_ref": "SRC-041",
+              "score": 23,
+              "matched_signals": [
+                "状态",
+                "异步",
+                "更新",
+                "条件"
+              ]
+            },
+            {
+              "source_ref": "SRC-035",
+              "score": 22,
+              "matched_signals": [
+                "状态",
+                "取消"
+              ]
+            },
+            {
+              "source_ref": "SRC-065",
+              "score": 22,
+              "matched_signals": [
+                "状态",
+                "取消"
+              ]
+            },
+            {
+              "source_ref": "SRC-060",
+              "score": 16,
+              "matched_signals": [
+                "状态",
+                "响应",
+                "请求",
+                "更新",
+                "版本",
+                "条件"
+              ]
+            },
+            {
+              "source_ref": "SRC-037",
+              "score": 15,
+              "matched_signals": [
+                "状态",
+                "响应",
+                "允许",
+                "更新",
+                "条件"
+              ]
+            },
+            {
+              "source_ref": "SRC-055",
+              "score": 15,
+              "matched_signals": [
+                "状态",
+                "修改",
+                "请求",
+                "失效",
+                "条件"
+              ]
+            },
+            {
+              "source_ref": "SRC-023",
+              "score": 14,
+              "matched_signals": [
+                "状态",
+                "修改",
+                "允许",
+                "失效"
+              ]
+            }
+          ]
+        },
+        {
+          "rule_id": "CHK-CONTRACT-001",
+          "source_refs": [
+            "SRC-060",
+            "SRC-053",
+            "SRC-037",
+            "SRC-017",
+            "SRC-023",
+            "SRC-025",
+            "SRC-029",
+            "SRC-035"
+          ],
+          "scores": [
+            {
+              "source_ref": "SRC-060",
+              "score": 16,
+              "matched_signals": [
+                "过滤",
+                "全部",
+                "业务",
+                "数据",
+                "异常",
+                "枚举"
+              ]
+            },
+            {
+              "source_ref": "SRC-053",
+              "score": 15,
+              "matched_signals": [
+                "过滤",
+                "返回",
+                "业务",
+                "数据",
+                "异常"
+              ]
+            },
+            {
+              "source_ref": "SRC-037",
+              "score": 14,
+              "matched_signals": [
+                "硬约束",
+                "返回",
+                "业务",
+                "异常",
+                "提示"
+              ]
+            },
+            {
+              "source_ref": "SRC-017",
+              "score": 10,
+              "matched_signals": [
+                "硬约束"
+              ]
+            },
+            {
+              "source_ref": "SRC-023",
+              "score": 6,
+              "matched_signals": [
+                "返回",
+                "业务",
+                "数据",
+                "异常",
+                "枚举",
+                "提示"
+              ]
+            },
+            {
+              "source_ref": "SRC-025",
+              "score": 5,
+              "matched_signals": [
+                "返回",
+                "业务",
+                "数据",
+                "异常",
+                "提示"
+              ]
+            },
+            {
+              "source_ref": "SRC-029",
+              "score": 5,
+              "matched_signals": [
+                "结果",
+                "成功",
+                "业务",
+                "异常",
+                "提示"
+              ]
+            },
+            {
+              "source_ref": "SRC-035",
+              "score": 5,
+              "matched_signals": [
+                "全部",
+                "返回",
+                "业务",
+                "异常",
+                "提示"
+              ]
+            }
+          ]
+        },
+        {
+          "rule_id": "CHK-CONTRACT-002",
+          "source_refs": [
+            "SRC-037",
+            "SRC-043",
+            "SRC-055",
+            "SRC-060",
+            "SRC-035",
+            "SRC-031",
+            "SRC-033",
+            "SRC-011"
+          ],
+          "scores": [
+            {
+              "source_ref": "SRC-037",
+              "score": 25,
+              "matched_signals": [
+                "接口",
+                "响应",
+                "id",
+                "状态",
+                "展示",
+                "影响"
+              ]
+            },
+            {
+              "source_ref": "SRC-043",
+              "score": 23,
+              "matched_signals": [
+                "接口",
+                "唯一",
+                "展示",
+                "实现"
+              ]
+            },
+            {
+              "source_ref": "SRC-055",
+              "score": 23,
+              "matched_signals": [
+                "接口",
+                "唯一",
+                "id",
+                "状态"
+              ]
+            },
+            {
+              "source_ref": "SRC-060",
+              "score": 23,
+              "matched_signals": [
+                "接口",
+                "响应",
+                "id",
+                "状态"
+              ]
+            },
+            {
+              "source_ref": "SRC-035",
+              "score": 22,
+              "matched_signals": [
+                "接口",
+                "唯一",
+                "状态"
+              ]
+            },
+            {
+              "source_ref": "SRC-031",
+              "score": 15,
+              "matched_signals": [
+                "唯一",
+                "id",
+                "失败",
+                "状态",
+                "展示"
+              ]
+            },
+            {
+              "source_ref": "SRC-033",
+              "score": 15,
+              "matched_signals": [
+                "唯一",
+                "id",
+                "失败",
+                "状态",
+                "实现"
+              ]
+            },
+            {
+              "source_ref": "SRC-011",
+              "score": 13,
+              "matched_signals": [
+                "响应",
+                "一致",
+                "状态"
+              ]
+            }
+          ]
+        },
+        {
+          "rule_id": "CHK-CONTINUE-001",
+          "source_refs": [
+            "SRC-031",
+            "SRC-043",
+            "SRC-060",
+            "SRC-041",
+            "SRC-055",
+            "SRC-025",
+            "SRC-029",
+            "SRC-011"
+          ],
+          "scores": [
+            {
+              "source_ref": "SRC-031",
+              "score": 14,
+              "matched_signals": [
+                "继续",
+                "展示",
+                "范围",
+                "执行"
+              ]
+            },
+            {
+              "source_ref": "SRC-043",
+              "score": 13,
+              "matched_signals": [
+                "继续",
+                "展示",
+                "数量"
+              ]
+            },
+            {
+              "source_ref": "SRC-060",
+              "score": 12,
+              "matched_signals": [
+                "分页",
+                "请求",
+                "数据"
+              ]
+            },
+            {
+              "source_ref": "SRC-041",
+              "score": 11,
+              "matched_signals": [
+                "继续"
+              ]
+            },
+            {
+              "source_ref": "SRC-055",
+              "score": 4,
+              "matched_signals": [
+                "请求",
+                "范围",
+                "数据",
+                "重新"
+              ]
+            },
+            {
+              "source_ref": "SRC-025",
+              "score": 3,
+              "matched_signals": [
+                "展示",
+                "数据",
+                "执行"
+              ]
+            },
+            {
+              "source_ref": "SRC-029",
+              "score": 3,
+              "matched_signals": [
+                "结果",
+                "重新",
+                "执行"
+              ]
+            },
+            {
+              "source_ref": "SRC-011",
+              "score": 2,
+              "matched_signals": [
+                "执行",
+                "关联"
+              ]
+            }
+          ]
+        },
+        {
+          "rule_id": "CHK-ACTOR-001",
+          "source_refs": [
+            "SRC-065",
+            "SRC-055",
+            "SRC-016",
+            "SRC-039",
+            "SRC-023",
+            "SRC-033",
+            "SRC-057",
+            "SRC-003"
+          ],
+          "scores": [
+            {
+              "source_ref": "SRC-065",
+              "score": 66,
+              "matched_signals": [
+                "用户",
+                "角色",
+                "权限",
+                "操作",
+                "提交",
+                "申请",
+                "审批",
+                "取消"
+              ]
+            },
+            {
+              "source_ref": "SRC-055",
+              "score": 55,
+              "matched_signals": [
+                "用户",
+                "角色",
+                "权限",
+                "自己",
+                "修改",
+                "动作"
+              ]
+            },
+            {
+              "source_ref": "SRC-016",
+              "score": 52,
+              "matched_signals": [
+                "管理员",
+                "角色",
+                "权限",
+                "自己",
+                "提交"
+              ]
+            },
+            {
+              "source_ref": "SRC-039",
+              "score": 42,
+              "matched_signals": [
+                "角色",
+                "操作",
+                "提交",
+                "申请"
+              ]
+            },
+            {
+              "source_ref": "SRC-023",
+              "score": 34,
+              "matched_signals": [
+                "角色",
+                "权限",
+                "修改",
+                "具体"
+              ]
+            },
+            {
+              "source_ref": "SRC-033",
+              "score": 34,
+              "matched_signals": [
+                "管理员",
+                "角色",
+                "提交",
+                "边界",
+                "创建",
+                "动作"
+              ]
+            },
+            {
+              "source_ref": "SRC-057",
+              "score": 34,
+              "matched_signals": [
+                "角色",
+                "操作",
+                "修改",
+                "动作"
+              ]
+            },
+            {
+              "source_ref": "SRC-003",
+              "score": 33,
+              "matched_signals": [
+                "用户",
+                "角色",
+                "权限"
+              ]
+            }
+          ]
+        },
+        {
+          "rule_id": "CHK-FAILURE-001",
+          "source_refs": [
+            "SRC-033",
+            "SRC-031",
+            "SRC-057",
+            "SRC-037",
+            "SRC-060",
+            "SRC-003",
+            "SRC-013",
+            "SRC-023"
+          ],
+          "scores": [
+            {
+              "source_ref": "SRC-033",
+              "score": 26,
+              "matched_signals": [
+                "失败",
+                "重试",
+                "成功",
+                "状态",
+                "补偿",
+                "业务",
+                "判定"
+              ]
+            },
+            {
+              "source_ref": "SRC-031",
+              "score": 24,
+              "matched_signals": [
+                "服务",
+                "失败",
+                "状态",
+                "提示",
+                "业务"
+              ]
+            },
+            {
+              "source_ref": "SRC-057",
+              "score": 24,
+              "matched_signals": [
+                "失败",
+                "超时",
+                "成功",
+                "不可",
+                "业务"
+              ]
+            },
+            {
+              "source_ref": "SRC-037",
+              "score": 23,
+              "matched_signals": [
+                "接口",
+                "超时",
+                "状态",
+                "提示",
+                "业务"
+              ]
+            },
+            {
+              "source_ref": "SRC-060",
+              "score": 16,
+              "matched_signals": [
+                "接口",
+                "依赖",
+                "恢复",
+                "不可",
+                "状态",
+                "业务",
+                "数据"
+              ]
+            },
+            {
+              "source_ref": "SRC-003",
+              "score": 15,
+              "matched_signals": [
+                "接口",
+                "状态",
+                "用户",
+                "业务",
+                "数据",
+                "技术"
+              ]
+            },
+            {
+              "source_ref": "SRC-013",
+              "score": 15,
+              "matched_signals": [
+                "服务",
+                "外部",
+                "依赖",
+                "不可",
+                "状态",
+                "数据"
+              ]
+            },
+            {
+              "source_ref": "SRC-023",
+              "score": 15,
+              "matched_signals": [
+                "服务",
+                "不可",
+                "状态",
+                "提示",
+                "业务",
+                "数据"
+              ]
+            }
+          ]
+        },
+        {
+          "rule_id": "CHK-IDEMPOTENCY-001",
+          "source_refs": [
+            "SRC-033",
+            "SRC-057",
+            "SRC-031",
+            "SRC-065",
+            "SRC-023",
+            "SRC-041",
+            "SRC-027",
+            "SRC-047"
+          ],
+          "scores": [
+            {
+              "source_ref": "SRC-033",
+              "score": 39,
+              "matched_signals": [
+                "重复",
+                "提交",
+                "消息",
+                "同一",
+                "业务",
+                "产生",
+                "状态",
+                "唯一",
+                "自动",
+                "保证"
+              ]
+            },
+            {
+              "source_ref": "SRC-057",
+              "score": 33,
+              "matched_signals": [
+                "点击",
+                "请求",
+                "消息",
+                "结果",
+                "业务"
+              ]
+            },
+            {
+              "source_ref": "SRC-031",
+              "score": 26,
+              "matched_signals": [
+                "重复",
+                "提交",
+                "业务",
+                "产生",
+                "状态",
+                "唯一"
+              ]
+            },
+            {
+              "source_ref": "SRC-065",
+              "score": 22,
+              "matched_signals": [
+                "提交",
+                "消息",
+                "状态"
+              ]
+            },
+            {
+              "source_ref": "SRC-023",
+              "score": 16,
+              "matched_signals": [
+                "重复",
+                "并发",
+                "业务",
+                "状态",
+                "唯一",
+                "编号"
+              ]
+            },
+            {
+              "source_ref": "SRC-041",
+              "score": 16,
+              "matched_signals": [
+                "提交",
+                "并发",
+                "同一",
+                "业务",
+                "状态",
+                "保证"
+              ]
+            },
+            {
+              "source_ref": "SRC-027",
+              "score": 15,
+              "matched_signals": [
+                "重复",
+                "业务",
+                "状态",
+                "自动",
+                "保证"
+              ]
+            },
+            {
+              "source_ref": "SRC-047",
+              "score": 14,
+              "matched_signals": [
+                "消息",
+                "结果",
+                "业务",
+                "状态",
+                "自动"
+              ]
+            }
+          ]
+        },
+        {
+          "rule_id": "CHK-STATE-EXIT-001",
+          "source_refs": [
+            "SRC-033",
+            "SRC-031",
+            "SRC-035",
+            "SRC-065",
+            "SRC-011",
+            "SRC-029",
+            "SRC-037",
+            "SRC-041"
+          ],
+          "scores": [
+            {
+              "source_ref": "SRC-033",
+              "score": 52,
+              "matched_signals": [
+                "状态",
+                "进入",
+                "成功",
+                "失败",
+                "关闭"
+              ]
+            },
+            {
+              "source_ref": "SRC-031",
+              "score": 43,
+              "matched_signals": [
+                "状态",
+                "进入",
+                "失败",
+                "取消",
+                "允许"
+              ]
+            },
+            {
+              "source_ref": "SRC-035",
+              "score": 32,
+              "matched_signals": [
+                "状态",
+                "进入",
+                "取消",
+                "关联"
+              ]
+            },
+            {
+              "source_ref": "SRC-065",
+              "score": 31,
+              "matched_signals": [
+                "状态",
+                "关闭",
+                "取消"
+              ]
+            },
+            {
+              "source_ref": "SRC-011",
+              "score": 23,
+              "matched_signals": [
+                "状态",
+                "进入",
+                "目标",
+                "关联"
+              ]
+            },
+            {
+              "source_ref": "SRC-029",
+              "score": 22,
+              "matched_signals": [
+                "状态",
+                "成功",
+                "重新"
+              ]
+            },
+            {
+              "source_ref": "SRC-037",
+              "score": 22,
+              "matched_signals": [
+                "状态",
+                "进入",
+                "允许"
+              ]
+            },
+            {
+              "source_ref": "SRC-041",
+              "score": 22,
+              "matched_signals": [
+                "状态",
+                "进入",
+                "触发"
+              ]
+            }
+          ]
+        },
+        {
+          "rule_id": "CHK-AUDIT-001",
+          "source_refs": [
+            "SRC-025",
+            "SRC-065",
+            "SRC-016",
+            "SRC-035",
+            "SRC-045",
+            "SRC-013",
+            "SRC-023",
+            "SRC-031"
+          ],
+          "scores": [
+            {
+              "source_ref": "SRC-025",
+              "score": 45,
+              "matched_signals": [
+                "管理员",
+                "金额",
+                "权限",
+                "敏感",
+                "时间",
+                "数据"
+              ]
+            },
+            {
+              "source_ref": "SRC-065",
+              "score": 36,
+              "matched_signals": [
+                "审批",
+                "权限",
+                "取消",
+                "操作",
+                "审计",
+                "配置",
+                "记录",
+                "数据"
+              ]
+            },
+            {
+              "source_ref": "SRC-016",
+              "score": 25,
+              "matched_signals": [
+                "管理员",
+                "权限",
+                "审计",
+                "配置",
+                "记录",
+                "数据"
+              ]
+            },
+            {
+              "source_ref": "SRC-035",
+              "score": 24,
+              "matched_signals": [
+                "权限",
+                "取消",
+                "记录",
+                "时间",
+                "信息"
+              ]
+            },
+            {
+              "source_ref": "SRC-045",
+              "score": 23,
+              "matched_signals": [
+                "审批",
+                "修改",
+                "记录",
+                "失败",
+                "影响"
+              ]
+            },
+            {
+              "source_ref": "SRC-013",
+              "score": 22,
+              "matched_signals": [
+                "审批",
+                "权限",
+                "数据"
+              ]
+            },
+            {
+              "source_ref": "SRC-023",
+              "score": 22,
+              "matched_signals": [
+                "权限",
+                "修改",
+                "数据"
+              ]
+            },
+            {
+              "source_ref": "SRC-031",
+              "score": 22,
+              "matched_signals": [
+                "管理员",
+                "取消",
+                "记录",
+                "失败"
+              ]
+            }
+          ]
+        },
+        {
+          "rule_id": "CHK-VAGUE-001",
+          "source_refs": [
+            "SRC-045",
+            "SRC-033",
+            "SRC-039",
+            "SRC-041",
+            "SRC-055",
+            "SRC-057",
+            "SRC-002",
+            "SRC-003"
+          ],
+          "scores": [
+            {
+              "source_ref": "SRC-045",
+              "score": 11,
+              "matched_signals": [
+                "友好",
+                "不可"
+              ]
+            },
+            {
+              "source_ref": "SRC-033",
+              "score": 4,
+              "matched_signals": [
+                "条件",
+                "次数",
+                "判定",
+                "人工"
+              ]
+            },
+            {
+              "source_ref": "SRC-039",
+              "score": 3,
+              "matched_signals": [
+                "人工",
+                "验收",
+                "不可"
+              ]
+            },
+            {
+              "source_ref": "SRC-041",
+              "score": 3,
+              "matched_signals": [
+                "触发",
+                "条件",
+                "验收"
+              ]
+            },
+            {
+              "source_ref": "SRC-055",
+              "score": 3,
+              "matched_signals": [
+                "条件",
+                "范围",
+                "不可"
+              ]
+            },
+            {
+              "source_ref": "SRC-057",
+              "score": 3,
+              "matched_signals": [
+                "验收",
+                "不可",
+                "结果"
+              ]
+            },
+            {
+              "source_ref": "SRC-002",
+              "score": 2,
+              "matched_signals": [
+                "评审",
+                "范围"
+              ]
+            },
+            {
+              "source_ref": "SRC-003",
+              "score": 2,
+              "matched_signals": [
+                "标准",
+                "验收"
+              ]
+            }
+          ]
+        },
+        {
+          "rule_id": "CHK-CONFLICT-001",
+          "source_refs": [
+            "SRC-053",
+            "SRC-031",
+            "SRC-043",
+            "SRC-018",
+            "SRC-037",
+            "SRC-039",
+            "SRC-069",
+            "SRC-045"
+          ],
+          "scores": [
+            {
+              "source_ref": "SRC-053",
+              "score": 42,
+              "matched_signals": [
+                "必须",
+                "不得",
+                "所有",
+                "限制",
+                "状态",
+                "权限"
+              ]
+            },
+            {
+              "source_ref": "SRC-031",
+              "score": 32,
+              "matched_signals": [
+                "必须",
+                "允许",
+                "所有",
+                "状态",
+                "至少"
+              ]
+            },
+            {
+              "source_ref": "SRC-043",
+              "score": 31,
+              "matched_signals": [
+                "不得",
+                "只能",
+                "允许",
+                "条件"
+              ]
+            },
+            {
+              "source_ref": "SRC-018",
+              "score": 30,
+              "matched_signals": [
+                "必须",
+                "不得",
+                "所有"
+              ]
+            },
+            {
+              "source_ref": "SRC-037",
+              "score": 23,
+              "matched_signals": [
+                "必须",
+                "允许",
+                "同一",
+                "状态",
+                "条件"
+              ]
+            },
+            {
+              "source_ref": "SRC-039",
+              "score": 21,
+              "matched_signals": [
+                "必须",
+                "只能",
+                "至少"
+              ]
+            },
+            {
+              "source_ref": "SRC-069",
+              "score": 21,
+              "matched_signals": [
+                "允许",
+                "终态",
+                "状态"
+              ]
+            },
+            {
+              "source_ref": "SRC-045",
+              "score": 20,
+              "matched_signals": [
+                "只能",
+                "允许"
+              ]
+            }
+          ]
+        },
+        {
+          "rule_id": "CHK-TIMING-001",
+          "source_refs": [
+            "SRC-041",
+            "SRC-057",
+            "SRC-051",
+            "SRC-033",
+            "SRC-047",
+            "SRC-053",
+            "SRC-035",
+            "SRC-003"
+          ],
+          "scores": [
+            {
+              "source_ref": "SRC-041",
+              "score": 16,
+              "matched_signals": [
+                "异步",
+                "状态",
+                "sla",
+                "验收",
+                "业务",
+                "可见"
+              ]
+            },
+            {
+              "source_ref": "SRC-057",
+              "score": 14,
+              "matched_signals": [
+                "异步",
+                "sla",
+                "验收",
+                "业务"
+              ]
+            },
+            {
+              "source_ref": "SRC-051",
+              "score": 11,
+              "matched_signals": [
+                "异步"
+              ]
+            },
+            {
+              "source_ref": "SRC-033",
+              "score": 7,
+              "matched_signals": [
+                "人工",
+                "判定",
+                "升级",
+                "状态",
+                "sla",
+                "登记",
+                "业务"
+              ]
+            },
+            {
+              "source_ref": "SRC-047",
+              "score": 6,
+              "matched_signals": [
+                "时限",
+                "升级",
+                "状态",
+                "sla",
+                "业务",
+                "影响"
+              ]
+            },
+            {
+              "source_ref": "SRC-053",
+              "score": 6,
+              "matched_signals": [
+                "完成",
+                "状态",
+                "sla",
+                "验收",
+                "业务",
+                "用户"
+              ]
+            },
+            {
+              "source_ref": "SRC-035",
+              "score": 5,
+              "matched_signals": [
+                "完成",
+                "状态",
+                "sla",
+                "关联",
+                "业务"
+              ]
+            },
+            {
+              "source_ref": "SRC-003",
+              "score": 4,
+              "matched_signals": [
+                "状态",
+                "验收",
+                "业务",
+                "用户"
+              ]
+            }
+          ]
+        },
+        {
+          "rule_id": "CHK-INPUT-001",
+          "source_refs": [
+            "SRC-025",
+            "SRC-035",
+            "SRC-037",
+            "SRC-029",
+            "SRC-031",
+            "SRC-039",
+            "SRC-027",
+            "SRC-041"
+          ],
+          "scores": [
+            {
+              "source_ref": "SRC-025",
+              "score": 41,
+              "matched_signals": [
+                "原因",
+                "名称",
+                "金额",
+                "字段",
+                "业务"
+              ]
+            },
+            {
+              "source_ref": "SRC-035",
+              "score": 33,
+              "matched_signals": [
+                "选择",
+                "原因",
+                "描述",
+                "关联",
+                "业务"
+              ]
+            },
+            {
+              "source_ref": "SRC-037",
+              "score": 24,
+              "matched_signals": [
+                "选择",
+                "原因",
+                "允许",
+                "影响",
+                "业务"
+              ]
+            },
+            {
+              "source_ref": "SRC-029",
+              "score": 23,
+              "matched_signals": [
+                "选择",
+                "描述",
+                "影响",
+                "业务"
+              ]
+            },
+            {
+              "source_ref": "SRC-031",
+              "score": 23,
+              "matched_signals": [
+                "填写",
+                "描述",
+                "允许",
+                "历史",
+                "业务"
+              ]
+            },
+            {
+              "source_ref": "SRC-039",
+              "score": 23,
+              "matched_signals": [
+                "填写",
+                "原因",
+                "完整性",
+                "业务",
+                "验收"
+              ]
+            },
+            {
+              "source_ref": "SRC-027",
+              "score": 14,
+              "matched_signals": [
+                "字段",
+                "长度",
+                "历史",
+                "关联",
+                "业务"
+              ]
+            },
+            {
+              "source_ref": "SRC-041",
+              "score": 12,
+              "matched_signals": [
+                "原因",
+                "业务",
+                "验收"
+              ]
+            }
+          ]
+        },
+        {
+          "rule_id": "CHK-DECISION-COVERAGE-001",
+          "source_refs": [
+            "SRC-033",
+            "SRC-023",
+            "SRC-035",
+            "SRC-037",
+            "SRC-029",
+            "SRC-039",
+            "SRC-041",
+            "SRC-053"
+          ],
+          "scores": [
+            {
+              "source_ref": "SRC-033",
+              "score": 56,
+              "matched_signals": [
+                "条件",
+                "且",
+                "或",
+                "等级",
+                "分支",
+                "决策",
+                "优先",
+                "唯一",
+                "存在",
+                "重复"
+              ]
+            },
+            {
+              "source_ref": "SRC-023",
+              "score": 45,
+              "matched_signals": [
+                "且",
+                "或",
+                "枚举",
+                "分支",
+                "唯一",
+                "存在",
+                "具体",
+                "重复"
+              ]
+            },
+            {
+              "source_ref": "SRC-035",
+              "score": 42,
+              "matched_signals": [
+                "或",
+                "等级",
+                "类型",
+                "分支",
+                "唯一",
+                "存在"
+              ]
+            },
+            {
+              "source_ref": "SRC-037",
+              "score": 42,
+              "matched_signals": [
+                "条件",
+                "且",
+                "或",
+                "分支",
+                "存在"
+              ]
+            },
+            {
+              "source_ref": "SRC-029",
+              "score": 31,
+              "matched_signals": [
+                "或",
+                "策略",
+                "分支",
+                "结果"
+              ]
+            },
+            {
+              "source_ref": "SRC-039",
+              "score": 31,
+              "matched_signals": [
+                "或",
+                "类型",
+                "分支",
+                "至少"
+              ]
+            },
+            {
+              "source_ref": "SRC-041",
+              "score": 31,
+              "matched_signals": [
+                "条件",
+                "或",
+                "分支"
+              ]
+            },
+            {
+              "source_ref": "SRC-053",
+              "score": 30,
+              "matched_signals": [
+                "或",
+                "类型",
+                "分支"
+              ]
+            }
+          ]
+        },
+        {
+          "rule_id": "CHK-RELATION-CARDINALITY-001",
+          "source_refs": [
+            "SRC-033",
+            "SRC-035",
+            "SRC-011",
+            "SRC-037",
+            "SRC-027",
+            "SRC-039",
+            "SRC-041",
+            "SRC-067"
+          ],
+          "scores": [
+            {
+              "source_ref": "SRC-033",
+              "score": 44,
+              "matched_signals": [
+                "合并",
+                "追加",
+                "已存在",
+                "同一",
+                "唯一",
+                "状态"
+              ]
+            },
+            {
+              "source_ref": "SRC-035",
+              "score": 36,
+              "matched_signals": [
+                "追加",
+                "关联",
+                "已存在",
+                "选择",
+                "唯一",
+                "状态",
+                "聚合"
+              ]
+            },
+            {
+              "source_ref": "SRC-011",
+              "score": 14,
+              "matched_signals": [
+                "关联",
+                "目标",
+                "状态",
+                "至少"
+              ]
+            },
+            {
+              "source_ref": "SRC-037",
+              "score": 14,
+              "matched_signals": [
+                "同一",
+                "选择",
+                "操作",
+                "允许",
+                "状态"
+              ]
+            },
+            {
+              "source_ref": "SRC-027",
+              "score": 13,
+              "matched_signals": [
+                "关联",
+                "状态",
+                "至少"
+              ]
+            },
+            {
+              "source_ref": "SRC-039",
+              "score": 13,
+              "matched_signals": [
+                "追加",
+                "操作",
+                "至少"
+              ]
+            },
+            {
+              "source_ref": "SRC-041",
+              "score": 11,
+              "matched_signals": [
+                "同一",
+                "状态"
+              ]
+            },
+            {
+              "source_ref": "SRC-067",
+              "score": 11,
+              "matched_signals": [
+                "关联"
+              ]
+            }
+          ]
+        },
+        {
+          "rule_id": "CHK-METRIC-FORMULA-001",
+          "source_refs": [
+            "SRC-053",
+            "SRC-011",
+            "SRC-049",
+            "SRC-047",
+            "SRC-031",
+            "SRC-041",
+            "SRC-072",
+            "SRC-050"
+          ],
+          "scores": [
+            {
+              "source_ref": "SRC-053",
+              "score": 56,
+              "matched_signals": [
+                "达成率",
+                "完成率",
+                "平均",
+                "统计",
+                "指标",
+                "时间",
+                "状态",
+                "过滤",
+                "数据",
+                "返回"
+              ]
+            },
+            {
+              "source_ref": "SRC-011",
+              "score": 35,
+              "matched_signals": [
+                "达成率",
+                "统计",
+                "指标",
+                "时间",
+                "状态",
+                "分别",
+                "关联"
+              ]
+            },
+            {
+              "source_ref": "SRC-049",
+              "score": 21,
+              "matched_signals": [
+                "公式",
+                "统计"
+              ]
+            },
+            {
+              "source_ref": "SRC-047",
+              "score": 14,
+              "matched_signals": [
+                "达成率",
+                "时间",
+                "状态",
+                "数据",
+                "结果"
+              ]
+            },
+            {
+              "source_ref": "SRC-031",
+              "score": 11,
+              "matched_signals": [
+                "统计",
+                "状态"
+              ]
+            },
+            {
+              "source_ref": "SRC-041",
+              "score": 11,
+              "matched_signals": [
+                "统计",
+                "状态"
+              ]
+            },
+            {
+              "source_ref": "SRC-072",
+              "score": 11,
+              "matched_signals": [
+                "平均",
+                "周期"
+              ]
+            },
+            {
+              "source_ref": "SRC-050",
+              "score": 10,
+              "matched_signals": [
+                "统计"
+              ]
+            }
+          ]
+        },
+        {
+          "rule_id": "CHK-FIELD-REUSE-001",
+          "source_refs": [
+            "SRC-041",
+            "SRC-057",
+            "SRC-037",
+            "SRC-033",
+            "SRC-065",
+            "SRC-053",
+            "SRC-039",
+            "SRC-016"
+          ],
+          "scores": [
+            {
+              "source_ref": "SRC-041",
+              "score": 37,
+              "matched_signals": [
+                "count",
+                "累计",
+                "驳回",
+                "流程",
+                "状态",
+                "同一",
+                "业务",
+                "更新",
+                "触发",
+                "统计"
+              ]
+            },
+            {
+              "source_ref": "SRC-057",
+              "score": 33,
+              "matched_signals": [
+                "count",
+                "驳回",
+                "计数",
+                "业务",
+                "错误"
+              ]
+            },
+            {
+              "source_ref": "SRC-037",
+              "score": 26,
+              "matched_signals": [
+                "count",
+                "拒接",
+                "流程",
+                "状态",
+                "同一",
+                "业务",
+                "更新",
+                "升级"
+              ]
+            },
+            {
+              "source_ref": "SRC-033",
+              "score": 25,
+              "matched_signals": [
+                "次数",
+                "累计",
+                "流程",
+                "状态",
+                "同一",
+                "业务",
+                "升级"
+              ]
+            },
+            {
+              "source_ref": "SRC-065",
+              "score": 22,
+              "matched_signals": [
+                "拒接",
+                "驳回",
+                "状态",
+                "数据"
+              ]
+            },
+            {
+              "source_ref": "SRC-053",
+              "score": 16,
+              "matched_signals": [
+                "计数",
+                "状态",
+                "时间",
+                "业务",
+                "统计",
+                "数据"
+              ]
+            },
+            {
+              "source_ref": "SRC-039",
+              "score": 13,
+              "matched_signals": [
+                "累计",
+                "流程",
+                "业务",
+                "数据"
+              ]
+            },
+            {
+              "source_ref": "SRC-016",
+              "score": 11,
+              "matched_signals": [
+                "驳回",
+                "数据"
+              ]
+            }
+          ]
+        },
+        {
+          "rule_id": "CHK-DATA-SCOPE-001",
+          "source_refs": [
+            "SRC-055",
+            "SRC-016",
+            "SRC-065",
+            "SRC-053",
+            "SRC-003",
+            "SRC-023",
+            "SRC-062",
+            "SRC-025"
+          ],
+          "scores": [
+            {
+              "source_ref": "SRC-055",
+              "score": 96,
+              "matched_signals": [
+                "数据范围",
+                "全量",
+                "本部门",
+                "下级",
+                "SELF",
+                "DEPT",
+                "ALL",
+                "权限",
+                "角色",
+                "数据",
+                "范围",
+                "用户",
+                "部门"
+              ]
+            },
+            {
+              "source_ref": "SRC-016",
+              "score": 46,
+              "matched_signals": [
+                "数据范围",
+                "全量",
+                "权限",
+                "角色",
+                "数据",
+                "范围",
+                "部门",
+                "配置"
+              ]
+            },
+            {
+              "source_ref": "SRC-065",
+              "score": 36,
+              "matched_signals": [
+                "DEPT",
+                "权限",
+                "角色",
+                "数据",
+                "功能",
+                "用户",
+                "配置"
+              ]
+            },
+            {
+              "source_ref": "SRC-053",
+              "score": 35,
+              "matched_signals": [
+                "全量",
+                "权限",
+                "角色",
+                "数据",
+                "计算",
+                "用户"
+              ]
+            },
+            {
+              "source_ref": "SRC-003",
+              "score": 25,
+              "matched_signals": [
+                "权限",
+                "角色",
+                "数据",
+                "矩阵",
+                "用户"
+              ]
+            },
+            {
+              "source_ref": "SRC-023",
+              "score": 24,
+              "matched_signals": [
+                "权限",
+                "角色",
+                "数据",
+                "场景"
+              ]
+            },
+            {
+              "source_ref": "SRC-062",
+              "score": 24,
+              "matched_signals": [
+                "权限",
+                "角色",
+                "矩阵",
+                "用户"
+              ]
+            },
+            {
+              "source_ref": "SRC-025",
+              "score": 23,
+              "matched_signals": [
+                "权限",
+                "角色",
+                "数据"
+              ]
+            }
+          ]
+        }
+      ],
+      "ruleCoverage": [
+        {
+          "rule_id": "CHK-LANG-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-001"
+          ],
+          "rationale": "健康分公式产生小数，但分级区间以整数样式表达，89至90及其他非整数边界的归属、舍入和展示未确定。",
+          "source_refs": [
+            "SRC-050",
+            "SRC-051"
+          ]
+        },
+        {
+          "rule_id": "CHK-NFR-001",
+          "disposition": "closed",
+          "finding_ids": [],
+          "rationale": "性能、并发、安全、可用性、兼容性、部署和无 AI 依赖均给出了可验收门槛或明确范围。",
+          "source_refs": [
+            "SRC-060"
+          ]
+        },
+        {
+          "rule_id": "CHK-STATE-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-002"
+          ],
+          "rationale": "巡检任务允许 OVERDUE 后继续执行，工单和异步健康分也存在状态更新，但取消、重置或旧异步计算到达后的版本失效规则未统一定义。",
+          "source_refs": [
+            "SRC-031",
+            "SRC-033",
+            "SRC-041",
+            "SRC-049"
+          ]
+        },
+        {
+          "rule_id": "CHK-CONTRACT-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-003"
+          ],
+          "rationale": "异常转单和过滤后的结果未明确区分工具或查询原始空集合、候选全部被复核淘汰、部分存活及数据异常时的业务终态和用户提示。",
+          "source_refs": [
+            "SRC-033",
+            "SRC-053"
+          ]
+        },
+        {
+          "rule_id": "CHK-CONTRACT-002",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-004"
+          ],
+          "rationale": "统一 Result 结构已定义，但列表响应的 total、数组长度、分页上限、唯一 ID、排序及字段不变量，以及不变量失败时的处理未定义。",
+          "source_refs": [
+            "SRC-053",
+            "SRC-060"
+          ]
+        },
+        {
+          "rule_id": "CHK-CONTINUE-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-005"
+          ],
+          "rationale": "需求提及分页和列表展示，但未规定继续获取结果时如何排除已展示实体、游标或 offset 语义，以及无更多数据的分类。",
+          "source_refs": [
+            "SRC-053",
+            "SRC-060"
+          ]
+        },
+        {
+          "rule_id": "CHK-ACTOR-001",
+          "disposition": "closed",
+          "finding_ids": [],
+          "rationale": "主要读取、创建、修改、派单、验收、取消和强制转派主体均由角色矩阵及流程规则明确。",
+          "source_refs": [
+            "SRC-016",
+            "SRC-018",
+            "SRC-035",
+            "SRC-037",
+            "SRC-041",
+            "SRC-065",
+            "SRC-069"
+          ]
+        },
+        {
+          "rule_id": "CHK-FAILURE-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-006"
+          ],
+          "rationale": "通知失败有明确补偿规则，但定时任务、Redis 草稿、异步健康重算、审计队列和外部文件处理的超时、部分失败、重试上限及最终业务状态未统一定义。",
+          "source_refs": [
+            "SRC-031",
+            "SRC-033",
+            "SRC-039",
+            "SRC-049",
+            "SRC-057"
+          ]
+        },
+        {
+          "rule_id": "CHK-IDEMPOTENCY-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-007"
+          ],
+          "rationale": "异常转单和任务生成有幂等约束，但手工报修、派单/转派、库存流水、验收和通知重放的幂等键及重复副作用规则未完整定义。",
+          "source_refs": [
+            "SRC-029",
+            "SRC-033",
+            "SRC-037",
+            "SRC-041",
+            "SRC-045"
+          ]
+        },
+        {
+          "rule_id": "CHK-STATE-EXIT-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-008"
+          ],
+          "rationale": "工单状态矩阵给出主要迁移，但 SUSPENDED 的恢复失败、验收提交后的出口、异常人工关闭与转单后的关联状态，以及取消后设备原状态恢复失败情形未完整定义。",
+          "source_refs": [
+            "SRC-033",
+            "SRC-035",
+            "SRC-039",
+            "SRC-041",
+            "SRC-069"
+          ]
+        },
+        {
+          "rule_id": "CHK-AUDIT-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-009"
+          ],
+          "rationale": "金额、库存、权限、角色和代理性质操作均具有敏感性，但审计字段未规定关键对象、前后值及审计写入失败是否阻断主操作。",
+          "source_refs": [
+            "SRC-016",
+            "SRC-045",
+            "SRC-055",
+            "SRC-057"
+          ]
+        },
+        {
+          "rule_id": "CHK-VAGUE-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-010"
+          ],
+          "rationale": "库存不足提示要求“友好”，但未定义可验收的内容、格式或最小信息集合。",
+          "source_refs": [
+            "SRC-045"
+          ]
+        },
+        {
+          "rule_id": "CHK-CONFLICT-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-011"
+          ],
+          "rationale": "同一维修中工单的转派权限在流程中允许 ADMIN 强制转派，而功能矩阵仅 ADMIN 拥有 force-transfer；EQUIP_ADMIN 的一般转派规则与维修中转派限制未明确覆盖关系，主体权限边界存在歧义。",
+          "source_refs": [
+            "SRC-037",
+            "SRC-065",
+            "SRC-069"
+          ]
+        },
+        {
+          "rule_id": "CHK-TIMING-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-012"
+          ],
+          "rationale": "健康分异步重算要求页面刷新可见，但未定义完成时限、超时判定、失败后的状态或用户提示。",
+          "source_refs": [
+            "SRC-041",
+            "SRC-049",
+            "SRC-051"
+          ]
+        },
+        {
+          "rule_id": "CHK-INPUT-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-013"
+          ],
+          "rationale": "周期 JSON、故障类型、异常描述、维修摘要、拒接/挂起/取消原因及“其他”更正内容的必填、长度、格式、未知值和空白处理未全部确定。",
+          "source_refs": [
+            "SRC-029",
+            "SRC-031",
+            "SRC-035",
+            "SRC-037",
+            "SRC-039",
+            "SRC-041"
+          ]
+        },
+        {
+          "rule_id": "CHK-DECISION-COVERAGE-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-014"
+          ],
+          "rationale": "转单规则同时依赖 is_abnormal、等级、auto_work_order、24 小时累计次数和已有工单 fault_type；累计升级与已有工单合并、低等级人工关闭、同等级不同故障类型等组合的唯一处理顺序未明确。",
+          "source_refs": [
+            "SRC-027",
+            "SRC-033",
+            "SRC-035"
+          ]
+        },
+        {
+          "rule_id": "CHK-RELATION-CARDINALITY-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-015"
+          ],
+          "rationale": "一个设备可存在多个历史异常并挂接工单，需求未明确同一异常可否关联多个工单、追加异常时工单选择规则及合并后的异常和工单聚合统计口径。",
+          "source_refs": [
+            "SRC-033",
+            "SRC-035",
+            "SRC-053"
+          ]
+        },
+        {
+          "rule_id": "CHK-METRIC-FORMULA-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-016"
+          ],
+          "rationale": "SLA 达成率明确了分子分母，但按角色、等级、月份的归属、零完结工单、跨月完结和迟到数据处理未定义；健康分和 MTTR 也未规定空集合及时间归属细节。",
+          "source_refs": [
+            "SRC-047",
+            "SRC-050",
+            "SRC-053",
+            "SRC-072"
+          ]
+        },
+        {
+          "rule_id": "CHK-FIELD-REUSE-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-017"
+          ],
+          "rationale": "reject_count 同时用于验收驳回绩效语义和派单拒接升级语义，文档未明确是否为独立计数及各自统计、升级触发范围。",
+          "source_refs": [
+            "SRC-037",
+            "SRC-041"
+          ]
+        },
+        {
+          "rule_id": "CHK-DATA-SCOPE-001",
+          "disposition": "finding",
+          "finding_ids": [
+            "F-018"
+          ],
+          "rationale": "权限取并集已确定，但多角色用户的数据范围是并集、交集还是按最高范围计算未定义；例如 SELF 与 ALL/DEPT 并存时可见设备、工单和审计数据不同。",
+          "source_refs": [
+            "SRC-055",
+            "SRC-067"
+          ]
+        }
+      ],
+      "findings": [
+        {
+          "id": "F-001",
+          "classification": "review_question",
+          "issue_type": "ambiguity",
+          "description": "触发：健康分按公式计算出非整数值并进行等级判定；未定义/歧义：分级区间未说明舍入方式，且 89.x、74.x 等边界没有唯一归属；影响：同一健康分可能得到不同等级和高危清单结果；需确认：分级使用原始值还是舍入值，并明确全部开闭区间。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-050",
+            "SRC-051"
+          ],
+          "confidence": 0.97
+        },
+        {
+          "id": "F-002",
+          "classification": "conditional_risk",
+          "issue_type": "ambiguity",
+          "description": "触发：任务逾期后仍可执行，工单完成或任务提交又会异步重算健康分；未定义/歧义：取消、修改、重新提交或旧异步结果到达时，旧事件是否仍可更新状态、上下文或页面未定义；影响：迟到响应可能覆盖新状态或产生过期健康分；需确认：事件版本、失效条件及页面更新规则。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-031",
+            "SRC-033",
+            "SRC-049"
+          ],
+          "confidence": 0.9
+        },
+        {
+          "id": "F-003",
+          "classification": "review_question",
+          "issue_type": "ambiguity",
+          "description": "触发：查询或处理结果为空、候选经复核被淘汰或仅部分存活；未定义/歧义：原始空集合、全部淘汰、部分存活和数据异常未分别规定终态与提示；影响：业务无结果可能被误报为技术成功或数据异常；需确认：四类结果的状态、错误码和用户呈现。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-033",
+            "SRC-053"
+          ],
+          "confidence": 0.91
+        },
+        {
+          "id": "F-004",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：列表接口返回分页数据；未定义/歧义：total、数组长度、limit、唯一 ID、排序和必填字段之间的不变量，以及响应不一致时剔除、重排、重试还是失败未定义；影响：前端分页和业务展示可能不一致；需确认：响应契约及异常处理。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-053",
+            "SRC-060"
+          ],
+          "confidence": 0.95
+        },
+        {
+          "id": "F-005",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：列表按页返回并允许继续查看结果；未定义/歧义：后续请求是否排除已展示实体、去重范围、游标或 offset 机制及无更多数据分类未定义；影响：继续查看可能重复推荐或遗漏结果；需确认：继续获取与重新查询的语义及终态。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-053",
+            "SRC-060"
+          ],
+          "confidence": 0.94
+        },
+        {
+          "id": "F-006",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：定时任务、Redis 草稿、异步健康计算、文件上传或审计队列失败、超时或部分成功；未定义/歧义：重试边界、补偿方式、最终失败状态和用户提示未统一规定；影响：业务数据可能处于不可判定状态或出现静默丢失；需确认：各依赖失败后的业务状态与恢复规则。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-031",
+            "SRC-033",
+            "SRC-039",
+            "SRC-049",
+            "SRC-057"
+          ],
+          "confidence": 0.89
+        },
+        {
+          "id": "F-007",
+          "classification": "conditional_risk",
+          "issue_type": "missing",
+          "description": "触发：相同请求重放、双击提交、网络重试或回调重复到达；未定义/歧义：除异常转单和任务唯一约束外，手工报修、派单、库存流水、验收和通知的幂等键及结果复用未定义；影响：可能重复建单、扣库存、发通知或产生竞争状态；需确认：各写操作的幂等范围和重复响应。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-029",
+            "SRC-033",
+            "SRC-037",
+            "SRC-041",
+            "SRC-045"
+          ],
+          "confidence": 0.92
+        },
+        {
+          "id": "F-008",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：工单处于挂起、待验收、取消或异常人工处置状态；未定义/歧义：SUSPENDED 的失败恢复、提交验收后的状态出口、异常关闭与转单关联状态及取消恢复设备原状态失败处理未完整定义；影响：非终态可能无可执行出口，或设备状态与工单状态不一致；需确认：完整迁移表和失败补偿。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-033",
+            "SRC-035",
+            "SRC-039",
+            "SRC-041",
+            "SRC-069"
+          ],
+          "confidence": 0.9
+        },
+        {
+          "id": "F-009",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：库存、金额、权限、角色或代理性质操作发生变更；未定义/歧义：审计未要求对象标识、前后值，也未明确审计写入失败是否阻断主操作；影响：敏感变更无法完整追溯，且审计与业务结果可能分离；需确认：审计字段、保留访问规则及失败策略。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-016",
+            "SRC-045",
+            "SRC-055",
+            "SRC-057"
+          ],
+          "confidence": 0.93
+        },
+        {
+          "id": "F-010",
+          "classification": "review_question",
+          "issue_type": "ambiguity",
+          "description": "触发：库存出库失败向用户提示库存不足；未定义/歧义：提示要求“友好”，但未定义可测内容和最小字段；影响：验收无法一致判断提示是否满足要求；需确认：提示至少应包含哪些业务信息及展示规范。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-045"
+          ],
+          "confidence": 0.99
+        },
+        {
+          "id": "F-011",
+          "classification": "review_question",
+          "issue_type": "conflict",
+          "description": "触发：维修中工单发生转派；未定义/歧义/冲突：流程要求维修中转派需 ADMIN，功能矩阵把强制转派单独授予 ADMIN，但一般转派由 EQUIP_ADMIN/ADMIN 共同承担，未明确 EQUIP_ADMIN 在维修中是否绝对禁止；影响：同一操作可能产生不同授权结果；需确认维修中转派的唯一授权规则。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-037",
+            "SRC-065",
+            "SRC-069"
+          ],
+          "confidence": 0.94
+        },
+        {
+          "id": "F-012",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：工单完结或巡检提交后异步重算健康分；未定义/歧义：完成时限、超时判定、失败状态及用户可见提示未定义；影响：页面“实时性”和验收结果不可测；需确认异步计算 SLA 与超时后的状态出口。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-041",
+            "SRC-049",
+            "SRC-051"
+          ],
+          "confidence": 0.96
+        },
+        {
+          "id": "F-013",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：用户配置周期、故障、异常、维修或操作原因字段；未定义/歧义：JSON 结构、长度、格式、空白、未知枚举和“其他”自定义输入规则未全部确定；影响：同一输入可能被不同实现接受或拒绝；需确认各字段的输入契约。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-029",
+            "SRC-031",
+            "SRC-035",
+            "SRC-037",
+            "SRC-039",
+            "SRC-041"
+          ],
+          "confidence": 0.93
+        },
+        {
+          "id": "F-014",
+          "classification": "review_question",
+          "issue_type": "ambiguity",
+          "description": "触发：异常同时满足直接转单、累计升级、已有工单合并或低等级不转单条件；未定义/歧义：规则优先级及组合结果未定义，例如累计升级后是否先按同 fault_type 合并、不同 fault_type 是否新建工单；影响：同一异常可能产生不同等级、工单和通知结果；需确认决策顺序及所有组合的唯一结果。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-027",
+            "SRC-033",
+            "SRC-035"
+          ],
+          "confidence": 0.95
+        },
+        {
+          "id": "F-015",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：一个设备存在多个异常和未完结工单，或新异常追加到已有工单；未定义/歧义：异常与工单的多对一/多对多关联、目标工单选择及合并后的统计聚合规则未定义；影响：工单详情、异常池和分析数据可能不一致；需确认关联基数与聚合口径。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-033",
+            "SRC-035",
+            "SRC-053"
+          ],
+          "confidence": 0.91
+        },
+        {
+          "id": "F-016",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：按角色、等级、月份统计 SLA，且计算 MTTR、健康分和趋势；未定义/歧义：角色归属、跨月完结、零完结工单、迟到数据和空集合返回未定义；影响：同一期间指标可能因口径不同而不同；需确认分子、分母、时间归属和空集合语义。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-047",
+            "SRC-050",
+            "SRC-053",
+            "SRC-072"
+          ],
+          "confidence": 0.94
+        },
+        {
+          "id": "F-017",
+          "classification": "review_question",
+          "issue_type": "ambiguity",
+          "description": "触发：维修人员拒接派单或验收驳回；未定义/歧义：两种事件均使用 reject_count，但未说明是否独立计数及各自用于升级、绩效或统计；影响：拒接达到 3 次的升级和验收质量统计可能互相污染；需确认计数语义和字段分离规则。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-037",
+            "SRC-041"
+          ],
+          "confidence": 0.97
+        },
+        {
+          "id": "F-018",
+          "classification": "review_question",
+          "issue_type": "missing",
+          "description": "触发：同一用户同时拥有 SELF、DEPT 或 ALL 等多个角色范围；未定义/歧义：功能权限虽取并集，但数据范围取并集、交集还是最高范围未定义；影响：同一用户可见设备、工单和流水范围不确定；需确认多角色数据范围合并优先级。",
+          "origin": "inferred",
+          "source_refs": [
+            "SRC-055",
+            "SRC-067"
+          ],
+          "confidence": 0.98
+        }
+      ]
+    }
+  ]
+}

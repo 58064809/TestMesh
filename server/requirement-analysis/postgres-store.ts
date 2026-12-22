@@ -1,7 +1,9 @@
 import { createHash, randomUUID } from "node:crypto";
 import type pg from "pg";
 import { RequirementAnalysisSchema, type RequirementAnalysis } from "./schema.js";
+import { decisionEntries, decisionErrors, decisionPolicy } from "./decision-policy.js";
 import type { SourceFile } from "./sources.js";
+import { RequirementRuntimeEvidenceSchema, type RequirementRuntimeEvidence } from "./execution-evidence.js";
 
 export type AnalysisReviewStatus = "accepted" | "rejected" | "merged" | "clarify";
 export type AnalysisIssueType = "missing" | "ambiguity" | "conflict";
@@ -15,6 +17,7 @@ export interface AnalysisReviewInput {
   mergeInto: string;
   decision: string;
   decisionBy: string;
+  verificationPlan?: string;
   prdRevision: string;
   amendment?: { description: string; sourceRefs: string[] };
 }
@@ -37,6 +40,7 @@ export interface RequirementAnalysisRecord {
   traceProvider: string;
   traceProjectName: string;
   traceId: string;
+  projectId: string;
 }
 
 export interface RequirementBaselineRecord {
@@ -52,6 +56,18 @@ export interface RequirementBaselineRecord {
 }
 
 type Queryable = Pick<pg.Pool, "query"> | Pick<pg.PoolClient, "query">;
+
+type EvidenceItem = RequirementAnalysis["actors"][number];
+
+function mergeEvidence<T extends EvidenceItem>(item: T, merged: { item: EvidenceItem }[]) {
+  const sources = [item, ...merged.map((entry) => entry.item)];
+  const knowledge = [...new Set(sources.flatMap((source) => source.knowledge_refs ?? []))];
+  return {
+    ...item,
+    source_refs: [...new Set(sources.flatMap((source) => source.source_refs))],
+    ...(knowledge.length ? { knowledge_refs: knowledge } : {}),
+  };
+}
 
 export class RequirementAnalysisPostgresStore {
   private readonly schema: string;
@@ -80,6 +96,11 @@ export class RequirementAnalysisPostgresStore {
     await this.pool.query(`ALTER TABLE ${this.schema}.requirement_analyses ADD COLUMN IF NOT EXISTS trace_provider TEXT NOT NULL DEFAULT ''`);
     await this.pool.query(`ALTER TABLE ${this.schema}.requirement_analyses ADD COLUMN IF NOT EXISTS trace_project_name TEXT NOT NULL DEFAULT ''`);
     await this.pool.query(`ALTER TABLE ${this.schema}.requirement_analyses ADD COLUMN IF NOT EXISTS trace_id TEXT NOT NULL DEFAULT ''`);
+    await this.pool.query(`ALTER TABLE ${this.schema}.requirement_analyses ADD COLUMN IF NOT EXISTS execution_json JSONB`);
+    await this.pool.query(`ALTER TABLE ${this.schema}.requirement_analyses ADD COLUMN IF NOT EXISTS project_id TEXT NOT NULL DEFAULT ''`);
+    await this.pool.query(`UPDATE ${this.schema}.requirement_analyses
+      SET project_id = COALESCE(execution_json #>> '{project,id}', '')
+      WHERE project_id = '' AND execution_json #>> '{project,id}' IS NOT NULL`);
     await this.pool.query(`
       CREATE TABLE IF NOT EXISTS ${this.schema}.analysis_source_files (
         analysis_id TEXT NOT NULL REFERENCES ${this.schema}.requirement_analyses(id) ON DELETE CASCADE,
@@ -88,11 +109,13 @@ export class RequirementAnalysisPostgresStore {
         mime_type TEXT NOT NULL,
         sha256 TEXT NOT NULL,
         provenance TEXT NOT NULL,
+        origin_json JSONB,
         file_bytes BYTEA NOT NULL,
         stored_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         PRIMARY KEY (analysis_id, source_file_id)
       )
     `);
+    await this.pool.query(`ALTER TABLE ${this.schema}.analysis_source_files ADD COLUMN IF NOT EXISTS origin_json JSONB`);
     await this.pool.query(`
       CREATE TABLE IF NOT EXISTS ${this.schema}.analysis_review_events (
         sequence BIGSERIAL PRIMARY KEY,
@@ -109,6 +132,10 @@ export class RequirementAnalysisPostgresStore {
         prd_revision TEXT NOT NULL,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
+    `);
+    await this.pool.query(`
+      ALTER TABLE ${this.schema}.analysis_review_events
+      ADD COLUMN IF NOT EXISTS verification_plan TEXT NOT NULL DEFAULT ''
     `);
     await this.pool.query(`
       CREATE INDEX IF NOT EXISTS analysis_review_events_latest
@@ -152,6 +179,7 @@ export class RequirementAnalysisPostgresStore {
     model: string;
     sources: SourceFile[];
     trace?: { provider: "phoenix"; projectName: string; traceId: string };
+    runtimeEvidence?: RequirementRuntimeEvidence;
   }): Promise<RequirementAnalysisRecord> {
     const document = RequirementAnalysisSchema.parse(input.document);
     const sourceIds = new Set(input.sources.map((source) => source.id));
@@ -168,19 +196,21 @@ export class RequirementAnalysisPostgresStore {
       const inserted = await client.query(
         `INSERT INTO ${this.schema}.requirement_analyses
           (id, task_id, artifact_id, summary, model, status, document_json,
-           trace_provider, trace_project_name, trace_id)
-         VALUES ($1, $2, $3, $4, $5, 'candidate', $6, $7, $8, $9)
+           trace_provider, trace_project_name, trace_id, execution_json, project_id)
+         VALUES ($1, $2, $3, $4, $5, 'candidate', $6, $7, $8, $9, $10, $11)
          RETURNING *`,
         [
           id, input.taskId, input.artifactId, document.summary?.description ?? "", input.model, document,
           input.trace?.provider ?? "", input.trace?.projectName ?? "", input.trace?.traceId ?? "",
+          input.runtimeEvidence ? RequirementRuntimeEvidenceSchema.parse(input.runtimeEvidence) : null,
+          input.runtimeEvidence?.project?.id ?? "",
         ],
       );
       for (const source of input.sources) {
         await client.query(
           `INSERT INTO ${this.schema}.analysis_source_files
-            (analysis_id, source_file_id, filename, mime_type, sha256, provenance, file_bytes)
-           VALUES ($1, $2, $3, $4, $5, 'at_analysis', $6)`,
+            (analysis_id, source_file_id, filename, mime_type, sha256, provenance, file_bytes, origin_json)
+           VALUES ($1, $2, $3, $4, $5, 'at_analysis', $6, $7)`,
           [
             id,
             source.id,
@@ -188,6 +218,7 @@ export class RequirementAnalysisPostgresStore {
             source.mimeType,
             createHash("sha256").update(source.buffer).digest("hex"),
             source.buffer,
+            source.origin ?? { provider: "manual_upload", mode: "live" },
           ],
         );
       }
@@ -216,11 +247,82 @@ export class RequirementAnalysisPostgresStore {
     };
   }
 
+  async findAnalysisByTask(taskId: string): Promise<RequirementAnalysisRecord | undefined> {
+    const result = await this.pool.query(`SELECT * FROM ${this.schema}.requirement_analyses WHERE task_id = $1`, [taskId]);
+    return result.rows[0] ? this.parseAnalysisRow(result.rows[0]) : undefined;
+  }
+
   async listAnalyses(): Promise<RequirementAnalysisRecord[]> {
     const result = await this.pool.query(
       `SELECT * FROM ${this.schema}.requirement_analyses ORDER BY created_at DESC`,
     );
     return result.rows.map((row) => this.parseAnalysisRow(row));
+  }
+
+  async listAnalysesPage(input: {
+    limit: number;
+    offset: number;
+    search?: string;
+    status?: "candidate" | "reviewing" | "baselined";
+    projectId?: string;
+    allowedProjectIds?: string[];
+  }): Promise<{ records: RequirementAnalysisRecord[]; documents: Map<string, RequirementAnalysis>; total: number }> {
+    if (input.allowedProjectIds && input.allowedProjectIds.length === 0) {
+      return { records: [], documents: new Map(), total: 0 };
+    }
+    const values: unknown[] = [];
+    const conditions: string[] = [];
+    if (input.search?.trim()) {
+      values.push(`%${input.search.trim()}%`);
+      conditions.push(`summary ILIKE $${values.length}`);
+    }
+    if (input.status) {
+      values.push(input.status);
+      conditions.push(`status = $${values.length}`);
+    }
+    if (input.projectId?.trim()) {
+      values.push(input.projectId.trim());
+      conditions.push(`project_id = $${values.length}`);
+    }
+    if (input.allowedProjectIds) {
+      values.push(input.allowedProjectIds);
+      conditions.push(`project_id = ANY($${values.length}::text[])`);
+    }
+    const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+    const countResult = await this.pool.query(
+      `SELECT COUNT(*)::int AS total FROM ${this.schema}.requirement_analyses ${where}`,
+      values,
+    );
+    values.push(input.limit, input.offset);
+    const result = await this.pool.query(
+      `SELECT * FROM ${this.schema}.requirement_analyses ${where}
+       ORDER BY created_at DESC LIMIT $${values.length - 1} OFFSET $${values.length}`,
+      values,
+    );
+    return {
+      records: result.rows.map((row) => this.parseAnalysisRow(row)),
+      documents: new Map(result.rows.map((row) => [String(row.id), RequirementAnalysisSchema.parse(row.document_json)])),
+      total: Number(countResult.rows[0]?.total ?? 0),
+    };
+  }
+
+  async listLatestReviewStatuses(analysisIds: string[]): Promise<Map<string, Map<string, AnalysisReviewStatus>>> {
+    if (analysisIds.length === 0) return new Map();
+    const result = await this.pool.query(
+      `SELECT DISTINCT ON (analysis_id, item_id) analysis_id, item_id, status
+       FROM ${this.schema}.analysis_review_events
+       WHERE analysis_id = ANY($1::text[])
+       ORDER BY analysis_id, item_id, sequence DESC`,
+      [analysisIds],
+    );
+    const grouped = new Map<string, Map<string, AnalysisReviewStatus>>();
+    for (const row of result.rows) {
+      const analysisId = String(row.analysis_id);
+      const statuses = grouped.get(analysisId) ?? new Map<string, AnalysisReviewStatus>();
+      statuses.set(String(row.item_id), row.status as AnalysisReviewStatus);
+      grouped.set(analysisId, statuses);
+    }
+    return grouped;
   }
 
   async listSourceFiles(analysisId: string): Promise<Array<{
@@ -230,10 +332,11 @@ export class RequirementAnalysisPostgresStore {
     sha256: string;
     provenance: string;
     storedAt: string;
+    origin: SourceFile["origin"];
   }>> {
     await this.getAnalysis(analysisId);
     const result = await this.pool.query(
-      `SELECT source_file_id, filename, mime_type, sha256, provenance, stored_at
+      `SELECT source_file_id, filename, mime_type, sha256, provenance, stored_at, origin_json
        FROM ${this.schema}.analysis_source_files
        WHERE analysis_id = $1 ORDER BY stored_at, source_file_id`,
       [analysisId],
@@ -245,7 +348,19 @@ export class RequirementAnalysisPostgresStore {
       sha256: String(row.sha256),
       provenance: String(row.provenance),
       storedAt: this.iso(row.stored_at),
+      origin: (row.origin_json ?? { provider: "manual_upload", mode: "live" }) as SourceFile["origin"],
     }));
+  }
+
+  async getRuntimeEvidence(analysisId: string): Promise<RequirementRuntimeEvidence | null> {
+    const result = await this.pool.query(
+      `SELECT execution_json FROM ${this.schema}.requirement_analyses WHERE id = $1`,
+      [analysisId],
+    );
+    if (result.rowCount !== 1) throw new Error(`分析结果 ${analysisId} 不存在`);
+    return result.rows[0].execution_json
+      ? RequirementRuntimeEvidenceSchema.parse(result.rows[0].execution_json)
+      : null;
   }
 
   async getSourceFile(analysisId: string, sourceFileId: string): Promise<{
@@ -311,7 +426,7 @@ export class RequirementAnalysisPostgresStore {
     if (!current) throw new Error(`分析条目 ${itemId} 不存在`);
     const normalized: AnalysisReviewInput = input.status === "accepted"
       ? { ...input }
-      : { ...input, decision: "", decisionBy: "", prdRevision: "" };
+      : { ...input, decision: "", decisionBy: "", verificationPlan: "", prdRevision: "" };
     if (normalized.status === "merged") {
       const target = items.find(({ item }) => item.id === normalized.mergeInto);
       if (!target || target.item.id === itemId || target.section !== current.section) {
@@ -320,22 +435,13 @@ export class RequirementAnalysisPostgresStore {
     } else if (normalized.mergeInto) {
       throw new Error("只有合并条目才能填写目标");
     }
-    if (current.section === "open_questions") {
-      if (normalized.status === "accepted" && !normalized.issueType) {
-        throw new Error("请明确待确认问题是缺失、歧义还是冲突");
-      }
-      if (normalized.decision && (!normalized.decisionBy.trim() || !normalized.prdRevision.trim())) {
-        throw new Error("评审决策需要决策人和 PRD 修订标识");
-      }
-    } else if (normalized.issueType || normalized.decision || normalized.decisionBy || normalized.prdRevision) {
-      throw new Error("问题类型与会议决策只填写在待确认问题上");
-    }
     const values = {
       ...normalized,
       reviewer: normalized.reviewer.trim(),
       reason: normalized.reason.trim(),
       decision: normalized.decision.trim(),
       decisionBy: normalized.decisionBy.trim(),
+      verificationPlan: normalized.verificationPlan?.trim() ?? "",
       prdRevision: normalized.prdRevision.trim(),
     };
     const sourceIds = new Set(document.sources.map((source) => source.id));
@@ -356,6 +462,12 @@ export class RequirementAnalysisPostgresStore {
       await client.query("BEGIN");
       const locked = await client.query(`SELECT status FROM ${this.schema}.requirement_analyses WHERE id = $1 FOR UPDATE`, [analysisId]);
       if (locked.rowCount !== 1 || locked.rows[0].status === "baselined") throw new Error("此分析已建立基线，不能人工修正");
+      if (values.status === "accepted" || values.status === "rejected") {
+        const reviews = await this.latestReviews(client, analysisId);
+        const { item, merged } = decisionEntries(document.open_questions, reviews).find((entry) => entry.item.id === itemId)!;
+        const errors = decisionErrors(decisionPolicy(item, values.issueType, merged), values);
+        if (Object.keys(errors).length) throw new Error(Object.values(errors).join("，"));
+      }
       if (changed) {
         await client.query(
           `UPDATE ${this.schema}.requirement_analyses SET document_json = $2, summary = $3 WHERE id = $1`,
@@ -371,11 +483,11 @@ export class RequirementAnalysisPostgresStore {
       const result = await client.query(
         `INSERT INTO ${this.schema}.analysis_review_events
           (id, analysis_id, item_id, status, reviewer, reason, issue_type,
-           merge_into, decision, decision_by, prd_revision)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+           merge_into, decision, decision_by, prd_revision, verification_plan)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
          RETURNING *`,
         [randomUUID(), analysisId, itemId, values.status, values.reviewer, values.reason,
-          values.issueType, values.mergeInto, values.decision, values.decisionBy, values.prdRevision],
+          values.issueType, values.mergeInto, values.decision, values.decisionBy, values.prdRevision, values.verificationPlan],
       );
       await client.query(`UPDATE ${this.schema}.requirement_analyses SET status = 'reviewing' WHERE id = $1 AND status = 'candidate'`, [analysisId]);
       await client.query("COMMIT");
@@ -405,10 +517,20 @@ export class RequirementAnalysisPostgresStore {
     }));
   }
 
-  async listBaselines(): Promise<RequirementBaselineRecord[]> {
-    const result = await this.pool.query(
-      `SELECT * FROM ${this.schema}.requirement_baselines ORDER BY approved_at DESC`,
-    );
+  async listBaselines(allowedProjectIds?: string[]): Promise<RequirementBaselineRecord[]> {
+    if (allowedProjectIds && allowedProjectIds.length === 0) return [];
+    const result = allowedProjectIds
+      ? await this.pool.query(
+        `SELECT b.*
+         FROM ${this.schema}.requirement_baselines b
+         JOIN ${this.schema}.requirement_analyses a ON a.id = b.analysis_id
+         WHERE a.project_id = ANY($1::text[])
+         ORDER BY b.approved_at DESC`,
+        [allowedProjectIds],
+      )
+      : await this.pool.query(
+        `SELECT * FROM ${this.schema}.requirement_baselines ORDER BY approved_at DESC`,
+      );
     return result.rows.map((row) => this.parseBaselineRow(row));
   }
 
@@ -419,7 +541,7 @@ export class RequirementAnalysisPostgresStore {
     prdFilename: string;
     prdFile: Buffer;
   }): Promise<RequirementBaselineRecord> {
-    if (!input.prdRevision.trim() || !input.approvedBy.trim() || !input.prdFile.length) {
+    if (!input.prdRevision.trim() || input.prdRevision.trim() === PENDING_PRD_REVISION || !input.approvedBy.trim() || !input.prdFile.length) {
       throw new Error("建立基线需要 PRD 修订标识、批准人和评审后的 PRD 文件");
     }
     const client = await this.pool.connect();
@@ -437,60 +559,107 @@ export class RequirementAnalysisPostgresStore {
       let previousVersion = 0;
       if (input.previousBaselineId) {
         const previous = await client.query(
-          `SELECT version FROM ${this.schema}.requirement_baselines WHERE id = $1`,
+          `SELECT b.version, a.project_id
+           FROM ${this.schema}.requirement_baselines b
+           JOIN ${this.schema}.requirement_analyses a ON a.id = b.analysis_id
+           WHERE b.id = $1`,
           [input.previousBaselineId],
         );
         if (previous.rowCount !== 1) throw new Error("前一需求基线不存在");
+        const currentProjectId = String(analysisResult.rows[0].project_id ?? "");
+        const prevProjectId = String(previous.rows[0].project_id ?? "");
+        if (currentProjectId && prevProjectId && currentProjectId !== prevProjectId) {
+          throw new Error("前一需求基线不属于当前项目，禁止跨项目建立基线链");
+        }
         previousVersion = Number(previous.rows[0].version);
       }
       const reviews = await this.latestReviews(client, analysisId);
-      const items = this.reviewSections(document);
+      const items = decisionEntries(document.open_questions, reviews);
       const byId = new Map(reviews.map((review) => [review.itemId, review]));
       const unfinished = items.filter(({ item }) => !byId.has(item.id) || byId.get(item.id)?.status === "clarify");
       if (unfinished.length) {
-        throw new Error(`仍有 ${unfinished.length} 条未完成评审，不能建立基线：${unfinished.map(({ item }) => item.id).join("、")}`);
+        throw new Error(`仍有 ${unfinished.length} 个需求问题未完成澄清，不能建立基线：${unfinished.map(({ item }) => item.id).join("、")}`);
       }
-      const unresolved = items.filter(({ section, item }) => {
-        const review = byId.get(item.id)!;
-        return section === "open_questions" && review.status === "accepted"
-          && (!review.decision || !review.decisionBy || !review.prdRevision);
+      const unresolved = items.flatMap(({ item, review, policy }) => {
+        const errors = Object.values(decisionErrors(policy, review!));
+        return errors.length ? [`${item.id}（${errors.join("，")}）`] : [];
       });
       if (unresolved.length) {
-        throw new Error(`以下待确认问题尚未回写完整评审决策：${unresolved.map(({ item }) => item.id).join("、")}`);
+        throw new Error(`以下待确认问题尚未回写完整评审决策：${unresolved.join("、")}`);
       }
-      for (const { section, item } of items) {
+      const acceptedIds = new Set(items.filter(({ review }) => review?.status === "accepted").map(({ item }) => item.id));
+      for (const { item } of items) {
         const review = byId.get(item.id)!;
-        if (section === "open_questions" && review.status === "accepted"
+        if (review.status === "accepted"
+          && review.prdRevision
           && review.prdRevision !== PENDING_PRD_REVISION
           && review.prdRevision !== input.prdRevision.trim()) {
           throw new Error(`待确认问题 ${item.id} 的决策登记在 PRD ${review.prdRevision}，与上传的获批版本 ${input.prdRevision.trim()} 不一致`);
         }
-        if (review.status === "merged" && byId.get(review.mergeInto)?.status !== "accepted") {
+        if (review.status === "merged" && !acceptedIds.has(review.mergeInto)) {
           throw new Error(`合并目标 ${review.mergeInto} 尚未接受`);
         }
       }
-      const accepted = items
-        .filter(({ item }) => byId.get(item.id)?.status === "accepted")
-        .map(({ section, item }) => {
-          const merged = items.filter(({ section: otherSection, item: otherItem }) =>
-            otherSection === section
-            && byId.get(otherItem.id)?.status === "merged"
-            && byId.get(otherItem.id)?.mergeInto === item.id);
+      const reviewedQuestions = items
+        .filter(({ review }) => review?.status === "accepted")
+        .map(({ item, merged, policy }) => {
+          const review = byId.get(item.id)!;
           return {
-            section,
-            item: {
-              ...item,
-              source_refs: [...new Set([
-                ...item.source_refs,
-                ...merged.flatMap(({ item: mergedItem }) => mergedItem.source_refs),
-              ])],
-            },
+            section: "open_questions",
+            item: mergeEvidence(item, merged),
             mergedFrom: merged.map(({ item: mergedItem }) => mergedItem.id),
-            review: byId.get(item.id)?.prdRevision === PENDING_PRD_REVISION
-              ? { ...byId.get(item.id)!, prdRevision: input.prdRevision.trim() }
-              : byId.get(item.id),
+            review: {
+              ...review,
+              decisionRequired: policy.decisionRequired,
+              prdRevision: review.prdRevision === PENDING_PRD_REVISION ? input.prdRevision.trim() : review.prdRevision,
+            },
           };
         });
+      const facts = this.extractedFactSections(document);
+      const pendingFacts = facts.filter(({ item }) => byId.get(item.id)?.status === "clarify");
+      if (pendingFacts.length) throw new Error(`历史评审仍有待澄清事实，不能建立基线：${pendingFacts.map(({ item }) => item.id).join("、")}`);
+      const acceptedFacts = facts.filter(({ item }) => !byId.has(item.id) || byId.get(item.id)?.status === "accepted");
+      for (const { section, item } of facts) {
+        const review = byId.get(item.id);
+        if (review?.status === "merged" && !acceptedFacts.some((entry) => entry.section === section && entry.item.id === review.mergeInto)) {
+          throw new Error(`历史事实 ${item.id} 的合并目标 ${review.mergeInto} 不可冻结`);
+        }
+      }
+      const extractedFacts = acceptedFacts.map(({ section, item }) => {
+        const merged = facts.filter(({ section: sourceSection, item: source }) => sourceSection === section
+          && byId.get(source.id)?.status === "merged" && byId.get(source.id)?.mergeInto === item.id);
+        return {
+          section,
+          item: mergeEvidence(item, merged),
+          mergedFrom: merged.map(({ item: source }) => source.id),
+          review: byId.get(item.id) ?? {
+            status: "accepted" as const,
+            decision: "",
+            decisionBy: input.approvedBy.trim(),
+            prdRevision: input.prdRevision.trim(),
+            evidence: "获批 PRD 已整体批准；结构化事实无需逐条审批",
+          },
+        };
+      });
+      const accepted = [...extractedFacts, ...reviewedQuestions];
+      const problemList = document.open_questions.map((item) => {
+        const review = byId.get(item.id)!;
+        return {
+          id: item.id,
+          issueType: review.issueType || item.issue_type,
+          description: item.description,
+          disposition: review.status,
+          mergeInto: review.mergeInto,
+          decision: review.decision,
+          decisionBy: review.decisionBy,
+          verificationPlan: review.verificationPlan,
+          knowledgeRefs: item.knowledge_refs ?? [],
+          prdRevision: review.prdRevision === PENDING_PRD_REVISION
+            ? input.prdRevision.trim()
+            : review.prdRevision,
+          sourceRefs: item.source_refs,
+        };
+      });
       const record = {
         id: randomUUID(),
         analysisId,
@@ -512,10 +681,14 @@ export class RequirementAnalysisPostgresStore {
           record.prdRevision, record.prdFilename, record.prdSha256, input.prdFile,
           record.approvedBy, {
             accepted,
+            problemList,
             reviews: reviews.map((review) => review.prdRevision === PENDING_PRD_REVISION
               ? { ...review, prdRevision: input.prdRevision.trim() }
               : review),
             sourceRefs: document.sources,
+            ...(document.contracts ? { contracts: document.contracts } : {}),
+            ...(document.report_markdown ? { reportMarkdown: document.report_markdown } : {}),
+            ...(document.knowledge_evidence?.length ? { knowledgeEvidence: document.knowledge_evidence } : {}),
           },
         ],
       );
@@ -566,9 +739,16 @@ export class RequirementAnalysisPostgresStore {
     section: string;
     item: RequirementAnalysis["actors"][number];
   }> {
+    return document.open_questions.map((item) => ({ section: "open_questions", item }));
+  }
+
+  private extractedFactSections(document: RequirementAnalysis): Array<{
+    section: string;
+    item: RequirementAnalysis["actors"][number];
+  }> {
     const sections = [
-      "requirements", "actors", "business_rules", "flows", "states",
-      "constraints", "exceptions", "open_questions",
+      "features", "requirements", "actors", "business_rules", "flows", "states",
+      "constraints", "exceptions",
     ] as const;
     return [
       ...(document.summary ? [{ section: "summary", item: document.summary }] : []),
@@ -582,7 +762,7 @@ export class RequirementAnalysisPostgresStore {
     item: RequirementAnalysis["actors"][number],
   ): RequirementAnalysis {
     if (section === "summary") return RequirementAnalysisSchema.parse({ ...document, summary: item });
-    const keys = ["requirements", "actors", "business_rules", "flows", "states", "constraints", "exceptions", "open_questions"] as const;
+    const keys = ["features", "requirements", "actors", "business_rules", "flows", "states", "constraints", "exceptions", "open_questions"] as const;
     const key = keys.find((candidate) => candidate === section);
     if (!key) throw new Error(`不支持修正分析章节 ${section}`);
     return RequirementAnalysisSchema.parse({
@@ -603,6 +783,7 @@ export class RequirementAnalysisPostgresStore {
       traceProvider: String(row.trace_provider ?? ""),
       traceProjectName: String(row.trace_project_name ?? ""),
       traceId: String(row.trace_id ?? ""),
+      projectId: String(row.project_id ?? ""),
     };
   }
 
@@ -618,6 +799,7 @@ export class RequirementAnalysisPostgresStore {
       mergeInto: String(row.merge_into),
       decision: String(row.decision),
       decisionBy: String(row.decision_by),
+      verificationPlan: String(row.verification_plan),
       prdRevision: String(row.prd_revision),
       createdAt: this.iso(row.created_at),
     };

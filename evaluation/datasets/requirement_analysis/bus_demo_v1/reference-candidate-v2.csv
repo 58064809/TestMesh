@@ -1,0 +1,17 @@
+reference_id,reference_semantics,reference_type
+BUS-REQ-01,员工预约前必须登录。,obligation
+BUS-REQ-02,代理人只可替本次授权覆盖的员工预约。,obligation
+BUS-REQ-03,提交预约时重新验证授权。,obligation
+BUS-REQ-04,只能预约未来的班次。,obligation
+BUS-REQ-05,预约成功扣减一个座位。,obligation
+BUS-REQ-06,预约成功返回预约编号。,obligation
+BUS-REQ-07,线上取消截止时间取适用乘车制度。,obligation
+BUS-REQ-08,取消成功后用户可查询取消结果。,obligation
+BUS-REQ-09,操作结果超时时客户端显示处理中。,obligation
+BUS-REQ-10,新旧请求同时返回时的覆盖规则尚未确定。,open_issue
+BUS-REQ-11,适用演示员工班车制度的班次在发车前30分钟的截止时刻之前可以取消。,obligation
+BUS-REQ-12,适用演示员工班车制度的班次从截止时刻起不再受理取消。,obligation
+BUS-REQ-13,取消成功后释放座位。,obligation
+BUS-REQ-14,该乘车制度适用于演示员工班车。,obligation
+BUS-RISK-01,先发出的请求若迟到，可能覆盖后续结果，需确认客户端以何种状态或响应为准。,risk
+BUS-RISK-02,若系统将30分钟口径用于未确认适用的班次，可能错误拒绝或允许取消，需确认制度适用范围。,risk

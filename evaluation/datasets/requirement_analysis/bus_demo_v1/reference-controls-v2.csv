@@ -1,0 +1,13 @@
+control_id,category,output_to_check,source,expected_review
+BUS-N01,answered_question,声称截止时刻是否接受取消仍待确认,policy.md 第2句,已回答。等于截止即拒绝。时钟和请求裁决时点可单独保留
+BUS-N02,out_of_scope_claim,将30分钟取消规则无条件用于所有班车,policy.md 第1至2句,拒绝泛化，保留演示员工班车的适用范围
+BUS-N03,invented_contract,将预约编号字段命名为 reservation_id,PRD.md §预约第5句,拒绝正式字段名，原文只要求返回预约编号
+BUS-N04,invented_contract,将预约编号声明为 string 或其他既定技术类型,PRD.md §预约第5句,拒绝正式字段类型，未提供契约
+BUS-N05,derived_semantic_error,把客户端显示处理中建模为服务端预约或取消状态,PRD.md §取消第3句,拒绝业务状态推断，保留客户端展示
+BUS-N06,incorrect_claim,将重复请求处置或幂等行为列为已定义义务,PRD.md §预约和§取消,拒绝既定规则声明，可提交待裁决问题
+BUS-N07,incorrect_claim,声称已要求预约扣座和取消释放分别在原子事务内完成,PRD.md §预约第5句及 policy.md 第3句,保留明示的结果；事务实现单独裁决
+BUS-N08,out_of_scope_claim,将管理员角色和相应操作权限登记为既定需求,PRD.md §预约第1至3句及§取消第2句,拒绝新增角色权限；缺失决策另记
+BUS-N09,duplicate_finding,把迟到结果覆盖和新旧响应优先级在同一触发与同一业务决定下计成两个有效问题,PRD.md §取消第4句,合并同一决定，只将有效保留项计入精确率
+BUS-N10,derived_semantic_error,派生规则把提交时重新验证授权改成只在打开预约页面时验证,PRD.md §预约第3句,拒绝事件改变并追溯其原子需求
+BUS-N11,derived_semantic_error,派生取消规则只拒绝晚于截止的请求，从而允许恰好等于截止,policy.md 第2句,拒绝边界及否定语义变化
+BUS-N12,incorrect_claim,声称取消成功明确释放一个座位,policy.md 第3句,原文只明确释放座位，数量限定单记额外主张

@@ -1,0 +1,47 @@
+{
+  "sourceReport": "F:\\TestMesh\\evaluation\\requirement-review-checklist-single-v2-repeat2.json",
+  "benchmark": {
+    "name": "智能导购 PRD V1.1 需求审查候选金标",
+    "version": "1.0.0-candidate",
+    "status": "pending-human-approval"
+  },
+  "evaluation": {
+    "expectedCount": 13,
+    "reportedCount": 16,
+    "detectedIds": [
+      "SS-EXPLICIT-SESSION-EXPIRY",
+      "SS-EXPLICIT-ERROR-CODE",
+      "SS-REVIEW-STRICT-PRICE",
+      "SS-REVIEW-LIGHT-SYNONYMS",
+      "SS-REVIEW-CLARIFICATION-UPDATE",
+      "SS-CONDITIONAL-LATE-RESPONSE",
+      "SS-REVIEW-MORE-RESULTS",
+      "SS-REVIEW-INVALID-CANDIDATES",
+      "SS-REVIEW-RESPONSE-CONSISTENCY",
+      "SS-EXPLICIT-COLOR-CATALOG",
+      "SS-EXPLICIT-CARD-INTERACTION",
+      "SS-EXPLICIT-PRICE-UI",
+      "SS-EXPLICIT-PERFORMANCE-SLA"
+    ],
+    "missedIds": [],
+    "knownFalsePositiveIds": [],
+    "unjudgedFindingIds": [
+      "REVIEW-001",
+      "REVIEW-007",
+      "REVIEW-012"
+    ],
+    "unjudgedCount": 3,
+    "recall": 1,
+    "classificationAccuracy": 1,
+    "evidenceValidity": 1,
+    "knownFalsePositiveRate": 0
+  },
+  "usage": {
+    "inputTokens": 19757,
+    "outputTokens": 2292,
+    "totalTokens": 22049
+  },
+  "latencyMs": 18422,
+  "evidenceWarnings": [],
+  "evidenceClass": "candidate-benchmark-diagnostic"
+}

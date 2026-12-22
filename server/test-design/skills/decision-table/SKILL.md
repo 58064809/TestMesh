@@ -1,6 +1,9 @@
 ---
 name: decision-table
 description: 对明确条件与动作关系应用判定表思维。
+metadata:
+  version: "1.0.0"
+  author: TestMesh
 ---
 
 # 判定表

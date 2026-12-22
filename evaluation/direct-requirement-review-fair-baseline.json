@@ -1,0 +1,745 @@
+{
+  "model": "same-as-testmesh-review",
+  "maxOutputTokens": 4000,
+  "reasoningEffort": "low",
+  "repeatCount": 3,
+  "runs": [
+    {
+      "run": 1,
+      "review": {
+        "findings": [
+          {
+            "id": "F-001",
+            "classification": "explicit_open_issue",
+            "issue_type": "missing",
+            "description": "触发场景：实现或验收需要确定会话何时失效。原文仅要求同一有效会话保留上下文，但未定义按空闲时长、绝对时长、客户端关闭、登录状态变化还是服务重启处理。会影响用户后续消息是否继承数量、价格、重量、品牌和颜色条件，以及跨端或恢复会话的一致性。需确认会话过期条件、过期后的状态和用户提示。",
+            "origin": "explicit",
+            "source_refs": [],
+            "confidence": 0.99
+          },
+          {
+            "id": "F-002",
+            "classification": "explicit_open_issue",
+            "issue_type": "missing",
+            "description": "触发场景：用户输入颜色但商品目录颜色值发生新增、改名或导购服务副本延迟同步。原文未确定规范颜色目录的唯一来源、同步频率、版本生效方式及目录不可用时的处理。会影响颜色精确匹配和查询结果一致性。需确认主数据来源、同步失败策略及版本兼容规则。",
+            "origin": "explicit",
+            "source_refs": [],
+            "confidence": 0.99
+          },
+          {
+            "id": "F-003",
+            "classification": "explicit_open_issue",
+            "issue_type": "missing",
+            "description": "触发场景：商品服务返回非零 code 或网络异常。原文要求区分可重试、参数错误、鉴权失败和业务拒绝，但未定义错误码到错误类别的完整映射及未知错误的默认处理。会影响是否重试、最终状态 FAILED/NO_RESULT 以及用户文案。需由研发提供错误码契约和未知错误处理规则。",
+            "origin": "explicit",
+            "source_refs": [],
+            "confidence": 0.99
+          },
+          {
+            "id": "F-004",
+            "classification": "explicit_open_issue",
+            "issue_type": "missing",
+            "description": "触发场景：商品卡片被点击或需要展示库存。原文未确定点击目的地、打开方式、商品下架后的处理及库存具体件数是否展示。会影响页面验收、卡片接口字段和点击后的用户体验。需确认交互稿及相关接口契约。",
+            "origin": "explicit",
+            "source_refs": [],
+            "confidence": 0.99
+          },
+          {
+            "id": "F-005",
+            "classification": "explicit_open_issue",
+            "issue_type": "missing",
+            "description": "触发场景：用户输入带小数或超过两位小数的价格。原文规定后端十进制四舍五入到两位，但未定义前端是否允许输入、展示原值还是标准化值、四舍五入后再做范围校验还是先校验原值。会导致例如 10000.004、-0.004 等边界输入被不同模块判定为有效或无效。需确认录入、标准化、范围校验和文案顺序。",
+            "origin": "explicit",
+            "source_refs": [],
+            "confidence": 0.98
+          },
+          {
+            "id": "F-006",
+            "classification": "review_question",
+            "issue_type": "ambiguity",
+            "description": "触发场景：用户输入“推荐 5 款”，查询结果有 5 个，但其中部分字段缺失，复核后少于 5 个。原文既要求按 limit 返回前 N 个，又要求缺失关键字段的商品不推荐，但未明确 total 是过滤后数量还是字段复核后的可展示数量，也未明确是否需要补取后续商品。会影响数量、total、分页/截取语义及用户提示。需确认查询服务是否保证字段完整，以及缺失商品时是否补取。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.97
+          },
+          {
+            "id": "F-007",
+            "classification": "review_question",
+            "issue_type": "ambiguity",
+            "description": "触发场景：默认按 recommendation_score 排序，但成功响应中该字段缺失，或排序字段值为空、类型错误、相同或超出预期范围。原文仅规定缺失时不得凭空生成分值，未定义此时是否将商品剔除、改用稳定次序、改用 weight，还是整次失败。会影响排序正确性和是否进入 FAILED。需确认默认排序字段异常的处理。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.96
+          },
+          {
+            "id": "F-008",
+            "classification": "review_question",
+            "issue_type": "missing",
+            "description": "触发场景：商品服务返回 data.total 与 products 数组不一致、重复 product_id、数组顺序未按请求排序或返回超过 limit。原文规定字段和排序要求，但未定义会话服务的校验、截断、去重及失败条件。会影响卡片重复展示、数量和结果可信度。需确认响应一致性校验及处理优先级。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.96
+          },
+          {
+            "id": "F-009",
+            "classification": "review_question",
+            "issue_type": "missing",
+            "description": "触发场景：查询超时后重试，或用户在 SEARCHING 期间再次发送消息、重复点击重试入口。原文规定最多重试一次，但未定义请求幂等键、并发请求取消、旧响应覆盖新上下文及重复卡片防护。会导致过期查询结果写回新条件、重复调用或状态错乱。需确认并发控制、请求标识、响应关联和取消策略。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.95
+          },
+          {
+            "id": "F-010",
+            "classification": "review_question",
+            "issue_type": "ambiguity",
+            "description": "触发场景：用户在 NEED_CLARIFICATION 状态下未直接回答系统问题，而是输入新的推荐请求、重置、取消或修改另一字段。原文只规定收到补充后回到 VALIDATING，未定义如何判断回答对应哪项待确认内容，以及新请求是否替换待确认条件。会影响待确认条件与有效上下文的合并和状态流转。需确认澄清问题的关联标识及各类新消息处理规则。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.95
+          },
+          {
+            "id": "F-011",
+            "classification": "review_question",
+            "issue_type": "ambiguity",
+            "description": "触发场景：用户在已有重量上限后说“要轻一点”，或在已有价格区间后说“预算改成 500 元”。重量规则要求相对调整必须澄清，但价格规则明确将 500 解释为上限；原文未系统定义其他相对表达、同字段重复表达和“再加一个条件”中覆盖与叠加的判定。会影响多轮条件更新是否自动生效。需确认各字段的相对表达词典及覆盖/澄清优先级。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.93
+          },
+          {
+            "id": "F-012",
+            "classification": "review_question",
+            "issue_type": "ambiguity",
+            "description": "触发场景：用户明确要求更换品类，例如已在羽毛球拍会话中说“改推荐网球拍”，或用户重新提到另一个品类。原文规定首轮非支持品类不得查询，但未定义后续轮次品类变更是拒绝、清空会话、开启新会话还是保留原条件。会影响 category 状态、旧条件是否泄漏及是否误调用羽毛球拍查询。需确认后续轮次品类切换规则。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.94
+          },
+          {
+            "id": "F-013",
+            "classification": "review_question",
+            "issue_type": "missing",
+            "description": "触发场景：用户输入未列出的品牌、品牌拼写错误、两个以上品牌或品牌别名同时出现。原文允许确认或告知不支持，但未定义对话状态、是否保留其他本轮条件、用户选择后如何恢复本轮请求。会影响澄清后的上下文合并和是否错误丢失条件。需确认未知品牌及多品牌澄清的标准流程。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.92
+          },
+          {
+            "id": "F-014",
+            "classification": "review_question",
+            "issue_type": "missing",
+            "description": "触发场景：用户输入“全部”“尽可能多”后，系统询问数量，用户回答“就这些”“随便”“越多越好”或再次输入超出 5 的数量。原文只规定首次处理方式，未定义澄清轮次的有效回答和终止条件。会造成反复澄清或未授权使用数量 5。需确认数量澄清的回答解析及最大展示数量的确认语义。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.91
+          },
+          {
+            "id": "F-015",
+            "classification": "conditional_risk",
+            "issue_type": "ambiguity",
+            "description": "触发场景：重量输入经过单位换算和四舍五入后落在边界，例如 1oz、85.005g 或区间端点四舍五入改变相对关系。原文要求先标准化到两位并基于标准化值比较，但未明确区间校验、排序和展示使用原始值还是标准化值。可能导致用户看到的重量与筛选结果边界不一致。需确认标准化时机及展示精度。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.9
+          },
+          {
+            "id": "F-016",
+            "classification": "review_question",
+            "issue_type": "missing",
+            "description": "触发场景：用户清除重量限制但此前存在“越轻越好”，或先设置排序偏好再清除对应硬约束。原文仅说明部分情况下恢复默认、部分情况下保留 weight asc，未定义其他排序偏好的生命周期、跨轮继承和“重新开始/预算不限”等操作对 sort_by 的影响。会影响排序结果与会话状态一致性。需确认排序偏好是否作为独立上下文字段及清除规则。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.9
+          },
+          {
+            "id": "F-017",
+            "classification": "review_question",
+            "issue_type": "missing",
+            "description": "触发场景：会话服务保存上下文、待确认内容和查询日志时，多个设备或请求同时更新同一会话。原文未定义会话版本、并发写入顺序、消息轮次唯一性及重放消息处理。会导致旧条件覆盖新条件或查询结果与展示条件不一致。需确认会话更新的并发控制和幂等契约。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.94
+          },
+          {
+            "id": "F-018",
+            "classification": "conditional_risk",
+            "issue_type": "missing",
+            "description": "触发场景：商品服务数据在查询后发生价格、库存、状态或颜色变化。原文要求以本次工具结果为准，但未定义查询结果有效期、卡片展示期间是否再次校验，以及点击时商品已下架或无库存的处理。可能导致卡片展示的可购买性与实时目录不一致。需确认数据一致性窗口和前端/商品详情页兜底策略。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.88
+          },
+          {
+            "id": "F-019",
+            "classification": "review_question",
+            "issue_type": "missing",
+            "description": "触发场景：接口收到 currency 非 CNY、价格或重量为 null、NaN、负数、超大数，或字段类型与约定不符。原文描述了必填字段但未完整定义类型校验、错误响应格式和单商品剔除与整次失败的边界。会影响安全性、数值计算、复核和失败分类。需补充请求/响应 JSON Schema 及字段异常处理矩阵。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.96
+          },
+          {
+            "id": "F-020",
+            "classification": "conditional_risk",
+            "issue_type": "missing",
+            "description": "触发场景：会话日志包含用户输入、条件、商品编号和查询参数，或用户在多端查看历史对话。原文仅引用公司权限和保存周期，未定义敏感字段范围、脱敏、访问控制、删除/导出要求及跨租户隔离。可能产生隐私泄露和审计不可验收风险。需确认日志数据分类、保留期限及访问审计要求。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.87
+          },
+          {
+            "id": "F-021",
+            "classification": "explicit_open_issue",
+            "issue_type": "conflict",
+            "description": "触发场景：研发依据当前文档实现新增细节并进行上线验收。文档一方面定义了完整的参数更新、稳定排序、异常处理和取消后重新推荐规则，另一方面明确这些新增细节在评审完成前不得视为已批准上线规则。会导致实现基线和验收口径不一致。需确认评审结论、生效版本及未通过条款在验收中的处理。",
+            "origin": "explicit",
+            "source_refs": [],
+            "confidence": 0.99
+          },
+          {
+            "id": "F-022",
+            "classification": "review_question",
+            "issue_type": "missing",
+            "description": "触发场景：系统运行在高并发或长时间查询下。原文明确不制定响应时长、吞吐量和并发 SLA，但仍要求查询中加载、一次重试、日志可定位和会话状态可靠保存。缺少最低可用性、超时阈值、资源上限和降级要求，无法形成完整的非功能验收标准。需确认本期至少需要的技术基线或明确不纳入验收。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.89
+          }
+        ]
+      },
+      "evaluation": {
+        "expectedCount": 13,
+        "reportedCount": 22,
+        "detectedIds": [
+          "SS-EXPLICIT-SESSION-EXPIRY",
+          "SS-EXPLICIT-ERROR-CODE",
+          "SS-REVIEW-LIGHT-SYNONYMS",
+          "SS-REVIEW-CLARIFICATION-UPDATE",
+          "SS-CONDITIONAL-LATE-RESPONSE",
+          "SS-REVIEW-MORE-RESULTS",
+          "SS-EXPLICIT-COLOR-CATALOG",
+          "SS-EXPLICIT-CARD-INTERACTION",
+          "SS-EXPLICIT-PRICE-UI",
+          "SS-EXPLICIT-PERFORMANCE-SLA"
+        ],
+        "missedIds": [
+          "SS-REVIEW-STRICT-PRICE",
+          "SS-REVIEW-INVALID-CANDIDATES",
+          "SS-REVIEW-RESPONSE-CONSISTENCY"
+        ],
+        "knownFalsePositiveIds": [],
+        "unjudgedFindingIds": [
+          "F-006",
+          "F-007",
+          "F-012",
+          "F-013",
+          "F-014",
+          "F-015",
+          "F-016",
+          "F-017",
+          "F-018",
+          "F-019",
+          "F-020",
+          "F-021"
+        ],
+        "unjudgedCount": 12,
+        "recall": 0.7692307692307693,
+        "classificationAccuracy": 0.9,
+        "evidenceValidity": 0,
+        "knownFalsePositiveRate": 0
+      },
+      "usage": {
+        "inputTokens": 8868,
+        "outputTokens": 3086,
+        "totalTokens": 11954
+      },
+      "latencyMs": 33278
+    },
+    {
+      "run": 2,
+      "review": {
+        "findings": [
+          {
+            "id": "F-001",
+            "classification": "explicit_open_issue",
+            "issue_type": "missing",
+            "description": "触发场景：会话持续一段时间后用户继续修改或重新推荐。原文要求有效会话保留上下文，但未定义会话过期时间、过期后的状态及上下文清理行为。可能导致客户端、会话服务和验收对“是否继承旧条件”的判断不一致。需确认过期时长、过期后是否视为新会话、待澄清内容是否一并清除及用户提示方式。",
+            "origin": "explicit",
+            "source_refs": [],
+            "confidence": 0.99
+          },
+          {
+            "id": "F-002",
+            "classification": "explicit_open_issue",
+            "issue_type": "missing",
+            "description": "触发场景：用户输入颜色条件并执行商品查询。原文要求颜色匹配规范值，但未确定规范颜色目录由商品主数据提供还是由导购服务维护同步副本。可能造成颜色值版本不一致、精确匹配结果不稳定和错误的无结果判断。需确认权威数据源、同步机制、版本生效时间及同步失败处理。",
+            "origin": "explicit",
+            "source_refs": [],
+            "confidence": 0.99
+          },
+          {
+            "id": "F-003",
+            "classification": "explicit_open_issue",
+            "issue_type": "missing",
+            "description": "触发场景：商品服务返回非零错误码或技术异常。原文要求仅对可重试错误重试，但未定义错误码到可重试、不可重试、数据异常类别的完整映射。可能导致重复请求、漏重试或将服务错误误报给用户。需确认错误码清单、未知错误码默认策略及重试判定责任方。",
+            "origin": "explicit",
+            "source_refs": [],
+            "confidence": 0.99
+          },
+          {
+            "id": "F-004",
+            "classification": "explicit_open_issue",
+            "issue_type": "missing",
+            "description": "触发场景：用户点击商品卡片或查看库存信息。原文未确定卡片点击目的地及库存件数是否展示。可能导致前端验收范围、埋点和接口字段使用不一致。需确认点击跳转目标、打开方式、商品不可售时的处理及库存展示格式。",
+            "origin": "explicit",
+            "source_refs": [],
+            "confidence": 0.99
+          },
+          {
+            "id": "F-005",
+            "classification": "explicit_open_issue",
+            "issue_type": "missing",
+            "description": "触发场景：用户输入带小数的价格或前端展示预算。原文规定后端按分计算并进行第三位及以后四舍五入，但未定义前端允许的输入格式、非法小数处理、负号/货币符号处理及四舍五入后的用户确认文案。可能导致前后端解析金额不同或用户误以为筛选边界未被改变。需确认输入校验、展示精度和边界转换规则。",
+            "origin": "explicit",
+            "source_refs": [],
+            "confidence": 0.98
+          },
+          {
+            "id": "F-006",
+            "classification": "review_question",
+            "issue_type": "ambiguity",
+            "description": "触发场景：用户首次输入“推荐三款”或后续只修改价格、颜色等条件。参数模型规定首次有效推荐默认数量为3，BR-001规定未明确数量时为3且后续沿用上次数量，但未明确“首次已明确数量后，后续新会话/重新开始后的默认建立时机”以及数量是否属于可被“重新推荐”保留的条件。可能导致数量在不同状态恢复路径中不一致。需确认数量的生命周期和各类重置操作的精确定义。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.9
+          },
+          {
+            "id": "F-007",
+            "classification": "review_question",
+            "issue_type": "ambiguity",
+            "description": "触发场景：用户提出“越轻越好”后又提出“重量不限”或后续重新查询。原文区分重量边界与轻量排序偏好，但未明确该偏好是否属于有效上下文中的独立字段、在“重新开始”、取消后新推荐和仅修改其他条件时如何处理。可能出现排序偏好被错误保留或丢失。需确认偏好字段模型及其清除、继承和展示规则。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.92
+          },
+          {
+            "id": "F-008",
+            "classification": "review_question",
+            "issue_type": "ambiguity",
+            "description": "触发场景：用户在NEED_CLARIFICATION状态回答“保留第一个”“可以”“就这样”等简短内容，或同时补充多个条件。原文只要求再次校验，未定义澄清问题标识、答案与待确认条件的绑定及无法唯一对应时的处理。可能导致系统误将回答应用到错误字段或错误恢复上一份条件。需确认澄清交互协议、待确认项结构和歧义回答的处理方式。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.95
+          },
+          {
+            "id": "F-009",
+            "classification": "review_question",
+            "issue_type": "ambiguity",
+            "description": "触发场景：系统已处于SEARCHING时用户再次发送消息，或同一会话并发触发两次查询。状态流转仅定义READY进入SEARCHING，未定义并发消息、重复提交、旧查询晚于新查询返回时的处理。可能造成上下文覆盖、结果乱序、重复卡片或旧结果污染新条件。需确认请求串行化/取消策略、版本号或幂等机制及最终响应归属规则。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.95
+          },
+          {
+            "id": "F-010",
+            "classification": "review_question",
+            "issue_type": "missing",
+            "description": "触发场景：用户在已有推荐结果后说“还有吗”“再来几款”或“换几款”。原文要求依赖上下文时才执行，但未定义是否排除当前轮已展示的商品、数量含义及是否允许返回相同商品。可能导致“还有吗”重复展示同一商品或无法确定查询limit。需确认追加推荐的语义、去重范围和结果不足时的提示。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.94
+          },
+          {
+            "id": "F-011",
+            "classification": "review_question",
+            "issue_type": "ambiguity",
+            "description": "触发场景：用户要求“便宜一点”“更贵一些”“预算增加100元”等相对价格调整，或输入“300元左右”。原文仅规定无明确边界时需确认，未定义这类相对修改在已有预算下的澄清问题格式及确认后如何替换上下限。可能导致模型擅自推导价格区间或不同模块产生不同解释。需确认所有相对价格表达的统一澄清规则。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.93
+          },
+          {
+            "id": "F-012",
+            "classification": "review_question",
+            "issue_type": "ambiguity",
+            "description": "触发场景：用户输入“红/黑色”“红色或蓝色”“不要粉色”等颜色组合或否定条件。原文仅支持单一规范颜色精确匹配，未明确多颜色输入是要求选择、拒绝支持还是拆分查询。可能导致系统错误合并为单值、静默放宽条件或错误提示。需确认多选和否定颜色的处理规则。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.93
+          },
+          {
+            "id": "F-013",
+            "classification": "review_question",
+            "issue_type": "missing",
+            "description": "触发场景：商品服务返回data.total与products数组数量不一致、重复product_id、排序顺序不符合请求或total为零但数组非空。原文分别定义字段要求和结果复核，但未规定这些响应内部矛盾的处理。可能导致错误展示数量、违反稳定排序或将异常误判为正常结果。需确认响应一致性校验、失败分类和用户提示。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.95
+          },
+          {
+            "id": "F-014",
+            "classification": "review_question",
+            "issue_type": "ambiguity",
+            "description": "触发场景：商品返回current_price、weight_g、stock、status等字段类型错误、空值、负值或currency非CNY。原文要求字段必填并按当前结果复核，但未定义各字段的取值范围和逐字段处理策略。可能导致异常商品被展示、过滤条件失效或整次查询被不一致地判为失败。需确认字段级校验规则及单商品剔除与整批失败的边界。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.94
+          },
+          {
+            "id": "F-015",
+            "classification": "review_question",
+            "issue_type": "missing",
+            "description": "触发场景：模型识别到用户同时提出商品推荐和范围外操作，例如“推荐后帮我收藏”，或用户明确要求下单。原文说明范围外请求需告知能力边界，但未定义混合意图的处理顺序、是否仍执行其中的推荐部分及回复模板。可能导致范围外操作被误执行或合法推荐被不必要阻断。需确认多意图拆分和执行策略。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.9
+          },
+          {
+            "id": "F-016",
+            "classification": "review_question",
+            "issue_type": "missing",
+            "description": "触发场景：用户输入非中文品牌、颜色、价格或重量表达，包含同音词、拼写变体、全角半角字符或模糊商品名称。原文只规定有限品牌别名、英文大小写和首尾空白处理，未定义其他规范化范围。可能导致同一业务表达在不同入口识别结果不同。需确认输入标准化、语言范围、拼写容错及其是否允许影响硬约束。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.88
+          },
+          {
+            "id": "F-017",
+            "classification": "conditional_risk",
+            "issue_type": "missing",
+            "description": "触发场景：商品查询或重试期间用户刷新页面、断网重连或重复发送请求。原文要求服务端可依据会话ID、消息轮次和请求标识定位请求，但未定义请求标识生成、幂等键、断线恢复及重复响应抑制。可能产生重复商品卡片、重复工具调用或客户端无法恢复最终状态。需确认接口幂等和前端重连协议。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.9
+          },
+          {
+            "id": "F-018",
+            "classification": "conditional_risk",
+            "issue_type": "missing",
+            "description": "触发场景：查询结果在商品服务返回后、展示前发生库存或价格变化。原文要求以本次工具结果为准并要求当前可售有库存，但未定义结果快照时间、是否需要二次实时校验及价格/库存变化的用户提示。可能展示已失效商品或造成“当前价格”与页面实际价格不一致。需确认数据时效和展示一致性策略。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.87
+          },
+          {
+            "id": "F-019",
+            "classification": "review_question",
+            "issue_type": "conflict",
+            "description": "触发场景：排序默认使用recommendation_score，但工具响应要求默认排序字段缺失时不得凭空生成分值；同时接口仅规定服务应返回按请求排序的数组，未定义缺失分值商品的排序或剔除方式。可能导致服务端和会话服务对缺失分值商品处理不一致，破坏排序契约。需确认缺失recommendation_score时是剔除、降级排序还是整次失败。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.93
+          },
+          {
+            "id": "F-020",
+            "classification": "review_question",
+            "issue_type": "missing",
+            "description": "触发场景：用户明确输入“推荐1款/2款”等数量后，查询结果少于请求数量，或复核剔除部分商品。原文要求展示实际合格数量，但未定义数量不足时是否保留当前数量上下文、是否允许用户随后说“再补几款”以及该请求是否改变数量。可能导致后续“继续推荐”语义不一致。需确认数量不足后的上下文保留和补充推荐流程。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.89
+          },
+          {
+            "id": "F-021",
+            "classification": "review_question",
+            "issue_type": "missing",
+            "description": "触发场景：用户在澄清期间发送与原问题无关的新推荐请求，或直接说“重新开始”后仍存在未提交的待确认条件。原文分别规定待确认条件暂存和重新开始清空有效上下文，但未说明待确认条件是否清空、旧澄清问题是否失效及新请求的优先级。可能导致旧条件被错误合并到新会话。需确认待确认上下文的生命周期和打断规则。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.92
+          },
+          {
+            "id": "F-022",
+            "classification": "conditional_risk",
+            "issue_type": "missing",
+            "description": "触发场景：用户要求展示数量为5但服务返回超过5个，或返回重复商品ID。原文要求limit截取前N个且同轮不得重复，但未定义重复ID发生时是否补取后续商品、重新查询或直接减少展示数量。可能导致最终展示少于请求数量、total与卡片数量关系不明确。需确认去重发生位置及是否允许补位。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.9
+          },
+          {
+            "id": "F-023",
+            "classification": "review_question",
+            "issue_type": "missing",
+            "description": "触发场景：用户输入“轻一点”时系统自动设置85g上限，但当前商品目录中的重量可能是拍身重量、含线重量或重量区间标称值。原文规定统一转换为克，却未定义商品重量字段的业务口径和测量误差处理。可能导致用户理解与筛选结果不一致，尤其在85g边界附近产生争议。需确认weight_g的来源口径、误差及边界比较规则。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.86
+          },
+          {
+            "id": "F-024",
+            "classification": "conditional_risk",
+            "issue_type": "missing",
+            "description": "触发场景：系统日志记录用户条件、商品结果、会话ID和请求标识。原文要求遵循公司数据权限和保存周期，但未定义敏感信息分类、访问控制、脱敏范围、删除机制及跨服务日志关联方式。可能造成隐私合规风险或无法满足问题追踪验收。需确认日志字段白名单、权限、保留期限和删除审计要求。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.88
+          },
+          {
+            "id": "F-025",
+            "classification": "conditional_risk",
+            "issue_type": "missing",
+            "description": "触发场景：用户发起超时、可重试错误，系统执行一次重试。原文规定最多重试一次且参数一致，但未定义重试间隔、超时阈值、总耗时上限和查询中加载状态超时表现。即使暂无正式SLA，也可能影响用户体验及客户端超时判定。需确认技术超时、重试退避和前端状态展示规则。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.84
+          }
+        ]
+      },
+      "evaluation": {
+        "expectedCount": 13,
+        "reportedCount": 25,
+        "detectedIds": [
+          "SS-EXPLICIT-SESSION-EXPIRY",
+          "SS-EXPLICIT-ERROR-CODE",
+          "SS-REVIEW-CLARIFICATION-UPDATE",
+          "SS-CONDITIONAL-LATE-RESPONSE",
+          "SS-REVIEW-MORE-RESULTS",
+          "SS-REVIEW-RESPONSE-CONSISTENCY",
+          "SS-EXPLICIT-COLOR-CATALOG",
+          "SS-EXPLICIT-CARD-INTERACTION",
+          "SS-EXPLICIT-PRICE-UI"
+        ],
+        "missedIds": [
+          "SS-REVIEW-STRICT-PRICE",
+          "SS-REVIEW-LIGHT-SYNONYMS",
+          "SS-REVIEW-INVALID-CANDIDATES",
+          "SS-EXPLICIT-PERFORMANCE-SLA"
+        ],
+        "knownFalsePositiveIds": [],
+        "unjudgedFindingIds": [
+          "F-006",
+          "F-007",
+          "F-008",
+          "F-011",
+          "F-012",
+          "F-014",
+          "F-015",
+          "F-016",
+          "F-017",
+          "F-018",
+          "F-019",
+          "F-020",
+          "F-022",
+          "F-023",
+          "F-024",
+          "F-025"
+        ],
+        "unjudgedCount": 16,
+        "recall": 0.6923076923076923,
+        "classificationAccuracy": 0.7777777777777778,
+        "evidenceValidity": 0,
+        "knownFalsePositiveRate": 0
+      },
+      "usage": {
+        "inputTokens": 8868,
+        "outputTokens": 3359,
+        "totalTokens": 12227
+      },
+      "latencyMs": 32597
+    },
+    {
+      "run": 3,
+      "review": {
+        "findings": [
+          {
+            "id": "F-001",
+            "classification": "explicit_open_issue",
+            "issue_type": "missing",
+            "description": "当同一有效会话超过多久未收到消息、客户端重启或服务端恢复后仍应保留数量、价格、重量、品牌和颜色上下文尚未定义。触发场景：用户间隔较长时间继续说“改成500元”。若客户端、会话服务和验收环境采用不同过期策略，可能错误继承或丢失历史条件。需确认会话过期时长、过期后的状态及前端提示。",
+            "origin": "explicit",
+            "source_refs": [],
+            "confidence": 0.99
+          },
+          {
+            "id": "F-002",
+            "classification": "explicit_open_issue",
+            "issue_type": "missing",
+            "description": "规范颜色目录的唯一来源、同步机制、版本生效时间及目录不可用时的处理尚未定义。触发场景：用户输入某颜色，而商品服务和导购服务持有不同颜色集合。可能导致同一颜色在解析、查询和结果复核阶段不一致。需确认主数据来源、同步失败策略及颜色值版本兼容规则。",
+            "origin": "explicit",
+            "source_refs": [],
+            "confidence": 0.99
+          },
+          {
+            "id": "F-003",
+            "classification": "explicit_open_issue",
+            "issue_type": "missing",
+            "description": "商品服务错误码到可重试、不可重试、数据异常、无结果的映射尚未定义。触发场景：商品服务返回非零code但未说明错误类型，或返回业务拒绝与临时故障的相同错误码。可能造成错误重试、错误展示为无结果或违反最多重试一次的规则。需确认完整错误码表、HTTP/业务错误优先级及未知错误的默认处理。",
+            "origin": "explicit",
+            "source_refs": [],
+            "confidence": 0.99
+          },
+          {
+            "id": "F-004",
+            "classification": "explicit_open_issue",
+            "issue_type": "missing",
+            "description": "商品卡片点击目的地、库存件数是否展示及相应页面/接口契约尚未定义。触发场景：用户点击推荐卡片或需要判断库存充足程度。可能导致前端无法验收点击行为，或不同端展示不一致。需确认点击是否打开商品详情、使用何种商品标识，以及库存展示规则。",
+            "origin": "explicit",
+            "source_refs": [],
+            "confidence": 0.99
+          },
+          {
+            "id": "F-005",
+            "classification": "review_question",
+            "issue_type": "ambiguity",
+            "description": "“用户回答澄清问题后再次校验”的关联规则未定义。触发场景：系统同时提出品牌选择和数量确认，用户仅回复“第一个”或“3个”，或用户在等待澄清时发送新的完整推荐请求。可能把回答错误应用到字段、丢失待确认条件或误触发查询。需确认待澄清项是否单个串行处理、回答如何与问题绑定、未回答旧澄清时新请求如何处理。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.94
+          },
+          {
+            "id": "F-006",
+            "classification": "review_question",
+            "issue_type": "ambiguity",
+            "description": "多轮修改中“已确认有效上下文”的提交时点和查询失败后的上下文版本未完全定义。触发场景：用户把预算从300改为500，查询失败后继续说“改成红色”。若失败查询前的新预算是否已生效不明确，后续请求可能继续使用300或500。需确认条件是在进入READY、发起查询前还是查询成功后提交，以及失败时回滚范围。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.91
+          },
+          {
+            "id": "F-007",
+            "classification": "review_question",
+            "issue_type": "missing",
+            "description": "查询进行中收到新消息、取消或重新开始时的并发处理未定义。触发场景：SEARCHING期间用户发送“重新开始”或再次修改价格。可能出现旧查询结果覆盖新上下文、重复展示商品、错误状态回退或取消后仍展示结果。需确认是否取消在途请求、结果丢弃条件、消息串行化方式及请求版本/幂等规则。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.95
+          },
+          {
+            "id": "F-008",
+            "classification": "review_question",
+            "issue_type": "ambiguity",
+            "description": "同轮既包含有效修改又包含冲突条件时，哪些字段可以暂存、哪些字段必须全部丢弃未定义。触发场景：用户说“预算改500，但价格不超过300，再加红色”。可能只保留红色和原预算，也可能整轮不生效。需确认冲突字段、无冲突字段及本轮新增条件的提交粒度。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.92
+          },
+          {
+            "id": "F-009",
+            "classification": "review_question",
+            "issue_type": "missing",
+            "description": "“重新推荐”在上一次状态为NO_RESULT、FAILED、NEED_CLARIFICATION或CANCELLED时的行为未完整定义。触发场景：用户查询失败后说“重新推荐”，或取消后说同样的话。可能错误恢复已取消上下文、在条件未完整时调用查询或把重试与新查询混淆。需确认各状态下的可用动作、是否保留待澄清内容及是否生成新的请求标识。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.9
+          },
+          {
+            "id": "F-010",
+            "classification": "review_question",
+            "issue_type": "ambiguity",
+            "description": "未定义无法识别的数量自然语言及数量与“几款/若干/全部”混合表达的解析边界。触发场景：用户说“来个两三款”“给我几款，越多越好”或使用中文数字、阿拉伯数字与单位混合表达。可能错误采用默认3、错误澄清或超过单次最多5款。需确认支持的数字表达、范围数量和优先级。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.88
+          },
+          {
+            "id": "F-011",
+            "classification": "review_question",
+            "issue_type": "ambiguity",
+            "description": "价格和重量标准化后的四舍五入与边界比较顺序未定义。触发场景：用户输入80.005元、重量84.995g，或原始商品数据有更多小数位。若先四舍五入再比较与先比较再展示的实现不同，可能把边界外商品判为合格。需确认用户输入、商品数据分别在何时及按何种精度标准化。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.9
+          },
+          {
+            "id": "F-012",
+            "classification": "review_question",
+            "issue_type": "missing",
+            "description": "默认recommendation_score缺失商品的处理和稳定排序规则未覆盖。接口要求缺失分值不得凭空生成，但未说明该商品应剔除、置后还是导致整次查询失败。触发场景：默认排序返回部分商品没有recommendation_score。可能导致排序不确定、结果数量不足或错误进入FAILED。需确认缺失分值商品的处理及与weight排序时的字段完整性要求。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.93
+          },
+          {
+            "id": "F-013",
+            "classification": "review_question",
+            "issue_type": "ambiguity",
+            "description": "接口返回data.total与products数组不一致时的处理未定义。触发场景：total为10但只返回2条、返回重复product_id，或products数量超过limit。可能导致“当前找到数量”的文案错误、数量验收失败或重复卡片。需确认以total还是实际复核合格数组为展示依据、异常阈值及是否进入FAILED。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.94
+          },
+          {
+            "id": "F-014",
+            "classification": "review_question",
+            "issue_type": "missing",
+            "description": "商品字段合法性校验规则不完整。触发场景：价格为负数、currency不是CNY、stock为小数或负数、status大小写不一致、重量为零或非数值、product_id重复。当前仅规定字段必填和部分业务条件，未定义这些值的处理。可能把非法数据展示给用户或误判为无结果。需确认字段类型、取值范围、枚举大小写及单条剔除与整批失败规则。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.95
+          },
+          {
+            "id": "F-015",
+            "classification": "review_question",
+            "issue_type": "missing",
+            "description": "跨轮上下文的会话隔离和消息顺序保证未定义。触发场景：同一用户打开多个会话、同一会话消息乱序到达或重复提交。可能将一个会话的品牌条件带入另一个会话，或重复查询并覆盖最新条件。需确认上下文主键、消息序列号、重复消息幂等及乱序消息处理。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.93
+          },
+          {
+            "id": "F-016",
+            "classification": "conditional_risk",
+            "issue_type": "missing",
+            "description": "未制定响应时长、并发、吞吐及加载状态的可验收目标。触发场景：商品查询长时间无响应或高并发下请求排队。虽然文档明确暂不设正式SLA，但页面要求显示加载且业务关注推荐请求完成率，仍缺少超时阈值、前端等待上限和容量边界。可能无法判断何时进入超时重试、何时向用户展示失败，也无法进行性能验收。需确认本期至少需要的超时、容量和降级标准。",
+            "origin": "explicit",
+            "source_refs": [],
+            "confidence": 0.9
+          },
+          {
+            "id": "F-017",
+            "classification": "review_question",
+            "issue_type": "missing",
+            "description": "日志中“本次条件处理、查询请求和最终响应”的字段、脱敏范围、关联标识及待澄清内容记录规则未定义。触发场景：需要定位一次失败或核对查询是否携带全部条件。可能无法复现问题，或因记录用户输入、商品信息而违反数据权限和保存周期要求。需确认日志schema、request_id生成与传递、敏感信息脱敏及审计访问范围。",
+            "origin": "inferred",
+            "source_refs": [],
+            "confidence": 0.91
+          }
+        ]
+      },
+      "evaluation": {
+        "expectedCount": 13,
+        "reportedCount": 17,
+        "detectedIds": [
+          "SS-EXPLICIT-SESSION-EXPIRY",
+          "SS-EXPLICIT-ERROR-CODE",
+          "SS-REVIEW-STRICT-PRICE",
+          "SS-REVIEW-CLARIFICATION-UPDATE",
+          "SS-CONDITIONAL-LATE-RESPONSE",
+          "SS-REVIEW-RESPONSE-CONSISTENCY",
+          "SS-EXPLICIT-COLOR-CATALOG",
+          "SS-EXPLICIT-CARD-INTERACTION",
+          "SS-EXPLICIT-PRICE-UI",
+          "SS-EXPLICIT-PERFORMANCE-SLA"
+        ],
+        "missedIds": [
+          "SS-REVIEW-LIGHT-SYNONYMS",
+          "SS-REVIEW-MORE-RESULTS",
+          "SS-REVIEW-INVALID-CANDIDATES"
+        ],
+        "knownFalsePositiveIds": [],
+        "unjudgedFindingIds": [
+          "F-005",
+          "F-008",
+          "F-009",
+          "F-011",
+          "F-012",
+          "F-015",
+          "F-017"
+        ],
+        "unjudgedCount": 7,
+        "recall": 0.7692307692307693,
+        "classificationAccuracy": 0.8,
+        "evidenceValidity": 0,
+        "knownFalsePositiveRate": 0
+      },
+      "usage": {
+        "inputTokens": 8868,
+        "outputTokens": 2387,
+        "totalTokens": 11255
+      },
+      "latencyMs": 23829
+    }
+  ]
+}
