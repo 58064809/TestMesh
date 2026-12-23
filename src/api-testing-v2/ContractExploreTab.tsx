@@ -32,6 +32,7 @@ import {
   formatShortTime,
   type ApiV2ContractRunItem,
   type ApiV2ContractRunRecord,
+  type ApiV2EndpointRecord,
   type ApiV2JobRecord,
   type ApiV2SpecRecord,
   type ApprovedV2SuiteOption,
@@ -40,9 +41,23 @@ import {
 
 const { Text } = Typography;
 
+const NON_BUSINESS_PATH_RE = /(?:^|\/)(?:health|healthz|ready|readyz|livez|metrics|admin|auth|login|logout|token)(?:\/|$)/i;
+
+function escapeRegexLiteral(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function buildPathRegexFromPaths(paths: string[]): string {
+  const unique = Array.from(new Set(paths.map((p) => p.trim()).filter(Boolean)));
+  if (unique.length === 0) return "";
+  if (unique.length === 1) return `^${escapeRegexLiteral(unique[0])}$`;
+  return `^(${unique.map(escapeRegexLiteral).join("|")})$`;
+}
+
 interface ContractExploreTabProps {
   projectId: string;
   specs: ApiV2SpecRecord[];
+  endpoints: ApiV2EndpointRecord[];
   contractRuns: ApiV2ContractRunRecord[];
   environments: ProjectEnvironmentRecord[];
   defaultEnvironmentId: string;
@@ -63,6 +78,7 @@ function readStringSummary(summary: Record<string, unknown>, key: string): strin
 export default function ContractExploreTab({
   projectId,
   specs,
+  endpoints,
   contractRuns,
   environments,
   defaultEnvironmentId,
@@ -74,6 +90,8 @@ export default function ContractExploreTab({
   const [specId, setSpecId] = useState<string>("");
   const [environmentId, setEnvironmentId] = useState<string>("");
   const [maxExamples, setMaxExamples] = useState<number>(20);
+  const [pathFilterMode, setPathFilterMode] = useState<"picker" | "regex">("picker");
+  const [selectedPaths, setSelectedPaths] = useState<string[]>([]);
   const [includePathRegex, setIncludePathRegex] = useState<string>("");
   const [approvedSuiteId, setApprovedSuiteId] = useState<string>("");
   const [authDraft, setAuthDraft] = useState<RuntimeAuthDraft>(EMPTY_RUNTIME_AUTH);
@@ -84,6 +102,38 @@ export default function ContractExploreTab({
 
   const effectiveSpecId = specId || specs[0]?.id || "";
   const effectiveEnvId = environmentId || defaultEnvironmentId || environments[0]?.id || "";
+
+  const specEndpoints = useMemo(() => {
+    const list = effectiveSpecId
+      ? endpoints.filter((ep) => ep.specId === effectiveSpecId)
+      : endpoints;
+    const byPath = new Map<string, ApiV2EndpointRecord[]>();
+    for (const ep of list) {
+      const arr = byPath.get(ep.path) ?? [];
+      arr.push(ep);
+      byPath.set(ep.path, arr);
+    }
+    return Array.from(byPath.entries()).map(([path, items]) => {
+      const methods = Array.from(new Set(items.map((i) => i.method))).join("/");
+      const summary = items[0]?.name || "";
+      const isBusiness = !NON_BUSINESS_PATH_RE.test(path);
+      return {
+        path,
+        isBusiness,
+        label: `${methods} ${path}${summary ? ` — ${summary}` : ""}`,
+      };
+    });
+  }, [endpoints, effectiveSpecId]);
+
+  const effectiveIncludePathRegex = useMemo(() => {
+    if (pathFilterMode === "regex") {
+      return includePathRegex.trim();
+    }
+    if (selectedPaths.length === 0 || selectedPaths.length >= specEndpoints.length) {
+      return "";
+    }
+    return buildPathRegexFromPaths(selectedPaths);
+  }, [pathFilterMode, includePathRegex, selectedPaths, specEndpoints.length]);
 
   const activeRun = useMemo(() => {
     if (selectedRunId) {
@@ -104,7 +154,7 @@ export default function ContractExploreTab({
     }
     setLaunching(true);
     try {
-      const runtimeAuth = buildRuntimeAuthPayload(authDraft);
+      const runtimeAuth = buildRuntimeAuthPayload(authDraft, { ignoreVariables: true });
       const res = await apiV2Fetch<{ job: ApiV2JobRecord }>("/api/api-v2/jobs/schemathesis", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -113,7 +163,7 @@ export default function ContractExploreTab({
           specId: effectiveSpecId,
           environmentId: effectiveEnvId,
           maxExamples,
-          ...(includePathRegex.trim() ? { includePathRegex: includePathRegex.trim() } : {}),
+          ...(effectiveIncludePathRegex ? { includePathRegex: effectiveIncludePathRegex } : {}),
           ...(approvedSuiteId ? { approvedSuiteId } : {}),
           ...(runtimeAuth ? { runtimeAuth } : {}),
         }),
@@ -182,7 +232,11 @@ export default function ContractExploreTab({
                 placeholder="选择 OpenAPI Spec"
                 style={{ width: "100%" }}
                 value={effectiveSpecId || undefined}
-                onChange={setSpecId}
+                onChange={(nextSpecId) => {
+                  setSpecId(nextSpecId);
+                  setSelectedPaths([]);
+                  setIncludePathRegex("");
+                }}
                 options={specs.map((s) => ({
                   value: s.id,
                   label: `${s.name} (rev ${s.revision} · ${s.operationCount} 接口)`,
@@ -220,16 +274,109 @@ export default function ContractExploreTab({
 
           <div className="api-v2-two-col">
             <div>
-              <Text type="secondary" style={{ fontSize: 12, display: "block", marginBottom: 4 }}>
-                路径过滤正则（includePathRegex，选填）
-              </Text>
-              <Input
-                size="small"
-                className="mono-text"
-                placeholder="例如：^/api/v1/orders"
-                value={includePathRegex}
-                onChange={(e) => setIncludePathRegex(e.target.value)}
-              />
+              <Flex justify="space-between" align="center" gap={6} wrap style={{ marginBottom: 4 }}>
+                <Text type="secondary" style={{ fontSize: 12 }}>
+                  探索接口范围（默认全部接口，可多选）
+                </Text>
+                <Space size={4}>
+                  {pathFilterMode === "picker" && specEndpoints.length > 0 && (
+                    <>
+                      <Button
+                        size="small"
+                        type="link"
+                        style={{ padding: "0 4px", height: "auto", fontSize: 11.5 }}
+                        onClick={() => {
+                          const businessPaths = specEndpoints
+                            .filter((item) => item.isBusiness)
+                            .map((item) => item.path);
+                          if (businessPaths.length === 0) {
+                            message.warning("当前规范未匹配到业务接口（全部为健康检查/鉴权/管理端点），请手动勾选或切到高级正则");
+                            return;
+                          }
+                          setSelectedPaths(businessPaths);
+                          setIncludePathRegex("");
+                        }}
+                      >
+                        仅选业务接口
+                      </Button>
+                      {selectedPaths.length > 0 && (
+                        <Button
+                          size="small"
+                          type="link"
+                          style={{ padding: "0 4px", height: "auto", fontSize: 11.5 }}
+                          onClick={() => {
+                            setSelectedPaths([]);
+                            setIncludePathRegex("");
+                          }}
+                        >
+                          重置为全部
+                        </Button>
+                      )}
+                    </>
+                  )}
+                  <Button
+                    size="small"
+                    type="link"
+                    style={{ padding: "0 4px", height: "auto", fontSize: 11.5 }}
+                    onClick={() =>
+                      setPathFilterMode((prev) => {
+                        const next = prev === "picker" ? "regex" : "picker";
+                        if (next === "regex") {
+                          setIncludePathRegex(
+                            selectedPaths.length > 0 && selectedPaths.length < specEndpoints.length
+                              ? buildPathRegexFromPaths(selectedPaths)
+                              : "",
+                          );
+                        }
+                        return next;
+                      })
+                    }
+                  >
+                    {pathFilterMode === "picker" ? "高级：手写正则" : "切回接口勾选"}
+                  </Button>
+                </Space>
+              </Flex>
+              {pathFilterMode === "picker" ? (
+                <>
+                  <Select
+                    mode="multiple"
+                    size="small"
+                    allowClear
+                    showSearch
+                    optionFilterProp="label"
+                    maxTagCount="responsive"
+                    style={{ width: "100%" }}
+                    placeholder={`留空则探索当前规范全部 ${specEndpoints.length} 个接口`}
+                    value={selectedPaths}
+                    onChange={(next) => {
+                      setSelectedPaths(next);
+                      setIncludePathRegex("");
+                    }}
+                    options={specEndpoints.map((item) => ({
+                      value: item.path,
+                      label: item.label,
+                    }))}
+                  />
+                  <Text type="secondary" style={{ fontSize: 11.5, display: "block", marginTop: 4 }}>
+                    {selectedPaths.length === 0
+                      ? `当前范围：全部 ${specEndpoints.length} 个接口（点右上角「仅选业务接口」可一键排除 /health、/auth、/admin 等非业务端点）。`
+                      : `已选 ${selectedPaths.length} / ${specEndpoints.length} 个接口，底层自动生成路径匹配规则，无需手写正则。`}
+                  </Text>
+                </>
+              ) : (
+                <>
+                  <Input
+                    size="small"
+                    className="mono-text"
+                    placeholder="例如：^/v1/(orders|refunds)"
+                    value={includePathRegex}
+                    onChange={(e) => setIncludePathRegex(e.target.value)}
+                  />
+                  <Text type="secondary" style={{ fontSize: 11.5, display: "block", marginTop: 4 }}>
+                    高级模式：直接传递 Schemathesis <Text code>--include-path-regex</Text> 正则表达式。
+                  </Text>
+                </>
+              )}
             </div>
             <div>
               <Text type="secondary" style={{ fontSize: 12, display: "block", marginBottom: 4 }}>
@@ -253,7 +400,7 @@ export default function ContractExploreTab({
             </div>
           </div>
 
-          <RuntimeAuthPanel value={authDraft} onChange={setAuthDraft} compact />
+          <RuntimeAuthPanel value={authDraft} onChange={setAuthDraft} compact hideVariables />
         </Space>
       </div>
 
@@ -408,10 +555,27 @@ export default function ContractExploreTab({
                     render: (op: string) => <span className="mono-text" style={{ fontSize: 12 }}>{op}</span>,
                   },
                   {
-                    title: "失败类型",
+                    title: "失败原因 / 检查项",
                     dataIndex: "failureType",
-                    width: 160,
-                    render: (ft?: string) => (ft ? <Tag color="orange">{ft}</Tag> : <Text type="secondary">—</Text>),
+                    width: 260,
+                    render: (ft: string | undefined, item: ApiV2ContractRunItem) =>
+                      item.checks && item.checks.length > 0 ? (
+                        <Flex gap={4} wrap>
+                          {item.checks.map((c, idx) => (
+                            <Tag
+                              key={idx}
+                              color="orange"
+                              style={{ margin: 0, fontSize: 11.5, whiteSpace: "normal", wordBreak: "break-word" }}
+                            >
+                              {c}
+                            </Tag>
+                          ))}
+                        </Flex>
+                      ) : ft ? (
+                        <Tag color="orange" style={{ margin: 0 }}>{ft}</Tag>
+                      ) : (
+                        <Text type="secondary">—</Text>
+                      ),
                   },
                   {
                     title: "耗时",

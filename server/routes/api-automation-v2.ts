@@ -42,6 +42,9 @@ import {
   isSensitiveKey,
   parseScenarioYamlV2,
   redactHeaders,
+  redactSensitiveText,
+  redactSensitiveTextOrJson,
+  redactSensitiveValueDeep,
   serializeScenarioYamlV2,
   type ApiDatasetRowV2,
   type ApiRunMode,
@@ -272,84 +275,37 @@ function assertScenarioHasNoPersistedSecrets(doc: ApiScenarioDocumentV2): void {
   assertScenarioNoPersistedSecrets(doc, "场景");
 }
 
-function redactSensitiveValue(value: unknown, seen = new Set<object>()): unknown {
-  if (value === null || value === undefined || typeof value !== "object") {
-    return value;
-  }
-  if (seen.has(value)) return value;
-  seen.add(value);
-  try {
-    if (Array.isArray(value)) {
-      return value.map((item) => redactSensitiveValue(item, seen));
-    }
-    const out: Record<string, unknown> = {};
-    for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
-      if (isSensitiveKey(key)) {
-        out[key] = REDACTED_PLACEHOLDER;
-      } else {
-        out[key] = redactSensitiveValue(child, seen);
-      }
-    }
-    return out;
-  } finally {
-    seen.delete(value);
-  }
-}
-
 function redactSensitiveRecord(record: Record<string, unknown>): Record<string, unknown> {
-  return redactSensitiveValue(record) as Record<string, unknown>;
-}
-
-function redactSensitiveText(text: string): string {
-  return text
-    .replace(
-      /(^|[\r\n])(\s*[A-Za-z0-9_-]*(?:authorization|cookie|token|secret|password|passwd|api[-_]?key|access[-_]?key|private[-_]?key|credential)[A-Za-z0-9_-]*\s*:\s*)([^\r\n]+)/gi,
-      `$1$2${REDACTED_PLACEHOLDER}`,
-    )
-    .replace(/(\b(?:Bearer|Basic)\s+)([^\s"',;]+)/gi, `$1${REDACTED_PLACEHOLDER}`)
-    .replace(
-      /("(?:[^"\\]*(?:authorization|cookie|token|secret|password|passwd|api[-_]?key|access[-_]?key|private[-_]?key|credential|bearer)[^"\\]*)"\s*:\s*)(?:"(?:[^"\\]|\\.)*"|\d+(?:\.\d+)?|true|false)/gi,
-      `$1"${REDACTED_PLACEHOLDER}"`,
-    )
-    .replace(
-      /(\b[A-Za-z0-9_-]*(?:token|secret|password|passwd|api[-_]?key|access[-_]?key|private[-_]?key|credential)[A-Za-z0-9_-]*\s*=\s*)([^\s&;,"']+)/gi,
-      `$1${REDACTED_PLACEHOLDER}`,
-    );
-}
-
-function redactSensitiveTextOrJson(text: string): string {
-  if (!text) return text;
-  try {
-    const parsed: unknown = JSON.parse(text);
-    if (parsed !== null && typeof parsed === "object") {
-      return JSON.stringify(redactSensitiveValue(parsed));
-    }
-  } catch {
-    // Non-JSON or truncated JSON preview; fall through to regex redaction
-  }
-  return redactSensitiveText(text);
+  return redactSensitiveValueDeep(record) as Record<string, unknown>;
 }
 
 function redactRequestBody(body: unknown): unknown {
   if (typeof body === "string") {
     return redactSensitiveTextOrJson(body);
   }
-  return redactSensitiveValue(body);
+  return redactSensitiveValueDeep(body);
 }
 
 function sanitizeStepItemsForPersistence(items: ApiStepExecutionResultV2[]): ApiStepExecutionResultV2[] {
   return items.map((item) => ({
     ...item,
+    ...(item.resolvedUrl ? { resolvedUrl: redactSensitiveText(item.resolvedUrl) } : {}),
     ...(item.requestHeaders ? { requestHeaders: redactHeaders(item.requestHeaders) } : {}),
     ...(item.responseHeaders ? { responseHeaders: redactHeaders(item.responseHeaders) } : {}),
     ...(item.requestBody !== undefined ? { requestBody: redactRequestBody(item.requestBody) } : {}),
     ...(item.responseBodyPreview !== undefined
       ? { responseBodyPreview: redactSensitiveTextOrJson(item.responseBodyPreview) }
       : {}),
+    ...(item.error ? { error: redactSensitiveText(item.error) } : {}),
     captures: redactSensitiveRecord(item.captures),
     assertions: item.assertions.map((asrt) => {
+      const safeMessage = asrt.message ? redactSensitiveText(asrt.message) : asrt.message;
       if (asrt.type === "body" && typeof asrt.actual === "string") {
-        return { ...asrt, actual: redactSensitiveTextOrJson(asrt.actual) };
+        return {
+          ...asrt,
+          actual: redactSensitiveTextOrJson(asrt.actual),
+          ...(safeMessage !== undefined ? { message: safeMessage } : {}),
+        };
       }
       if (
         (asrt.type === "jsonpath" || asrt.type === "header") &&
@@ -360,12 +316,17 @@ function sanitizeStepItemsForPersistence(items: ApiStepExecutionResultV2[]): Api
           ...asrt,
           ...(asrt.actual !== undefined ? { actual: REDACTED_PLACEHOLDER } : {}),
           ...(asrt.expected !== undefined ? { expected: REDACTED_PLACEHOLDER } : {}),
+          ...(safeMessage !== undefined ? { message: safeMessage } : {}),
         };
       }
       if (asrt.actual !== null && typeof asrt.actual === "object") {
-        return { ...asrt, actual: redactSensitiveValue(asrt.actual) };
+        return {
+          ...asrt,
+          actual: redactSensitiveValueDeep(asrt.actual),
+          ...(safeMessage !== undefined ? { message: safeMessage } : {}),
+        };
       }
-      return asrt;
+      return safeMessage !== asrt.message ? { ...asrt, message: safeMessage } : asrt;
     }),
   }));
 }
@@ -375,9 +336,11 @@ function sanitizeRunResultForPersistence(
 ): ApiScenarioRunExecutionResult {
   return {
     ...result,
+    ...(result.error ? { error: redactSensitiveText(result.error) } : {}),
     items: sanitizeStepItemsForPersistence(result.items),
     dataCases: result.dataCases.map((dc) => ({
       ...dc,
+      ...(dc.error ? { error: redactSensitiveText(dc.error) } : {}),
       variablesSnapshot: redactSensitiveRecord(dc.variablesSnapshot),
     })),
     finalVariables: redactSensitiveRecord(result.finalVariables),

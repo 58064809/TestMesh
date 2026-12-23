@@ -37,7 +37,9 @@ import {
   apiV2Fetch,
   buildRuntimeAuthPayload,
   formatDurationMs,
+  formatRuntimeAuthButtonLabel,
   formatShortTime,
+  validateRuntimeAuthDraft,
   type ApiRunMode,
   type ApiV2JobRecord,
   type ApiV2RunRecord,
@@ -222,6 +224,12 @@ function SuiteDetailPane({
       message.warning("请先选择测试环境");
       return;
     }
+    const authErr = validateRuntimeAuthDraft(authDraft);
+    if (authErr) {
+      setAuthVisible(true);
+      message.warning(authErr);
+      return;
+    }
     setRunningMode(mode);
     try {
       const runtimeAuth = buildRuntimeAuthPayload(authDraft);
@@ -262,18 +270,14 @@ function SuiteDetailPane({
               size="small"
               icon={<LockOutlined />}
               type={
-                authDraft.type !== "none" || (authDraft.variables ?? []).some((v) => v.key.trim())
+                authDraft.type !== "none" ||
+                (authDraft.variables ?? []).some((v) => v.key.trim() && v.value.length > 0)
                   ? "primary"
                   : "default"
               }
               onClick={() => setAuthVisible((v) => !v)}
             >
-              临时鉴权
-              {authDraft.type !== "none"
-                ? ` (${authDraft.type})`
-                : (authDraft.variables ?? []).filter((v) => v.key.trim()).length > 0
-                  ? ` (${(authDraft.variables ?? []).filter((v) => v.key.trim()).length} 变量)`
-                  : ""}
+              {formatRuntimeAuthButtonLabel(authDraft)}
             </Button>
             <Button
               size="small"

@@ -4,6 +4,7 @@ import {
   REDACTED_PLACEHOLDER,
   isSensitiveKey,
   redactHeaders,
+  redactSensitiveTextOrJson,
 } from "../api-testing-v2/schema.js";
 import type {
   ApiV2ContractRunRecord,
@@ -99,21 +100,8 @@ export function buildFailureEvidence(store: DomainStore, input: FailureDiagnosis
   return evidence;
 }
 
-function redactUrlQueryParams(text: string): string {
-  return text
-    .replace(
-      /(https?:\/\/)([^:@/\s'"]+:[^@/\s'"]+)(@)/gi,
-      `$1${REDACTED_PLACEHOLDER}$3`,
-    )
-    .replace(
-      /([?&])([A-Za-z0-9_.-]+)=([^&#\s'"`]+)/g,
-      (match, sep: string, paramName: string) =>
-        isSensitiveKey(paramName) ? `${sep}${paramName}=${REDACTED_PLACEHOLDER}` : match,
-    );
-}
-
 function redactTextSecrets(text: string): string {
-  let out = redactUrlQueryParams(text);
+  let out = redactSensitiveTextOrJson(text);
   // 1. CLI header flags: -H / --header (quoted)
   out = out.replace(
     /((?:^|\s)(?:-H|--header)(?:\s+|=))(['"])([^:'"\r\n]+)(:\s*)([^'"\r\n]*)\2/gi,
@@ -163,14 +151,44 @@ function redactUnknownDeep(value: unknown, seen = new Set<object>()): unknown {
     return "[Circular]";
   }
   seen.add(value);
-  if (Array.isArray(value)) {
-    return value.map((item) => redactUnknownDeep(item, seen));
+  try {
+    if (Array.isArray(value)) {
+      return value.map((item) => redactUnknownDeep(item, seen));
+    }
+    const out: Record<string, unknown> = {};
+    for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+      out[key] = isSensitiveKey(key) ? REDACTED_PLACEHOLDER : redactUnknownDeep(child, seen);
+    }
+    return out;
+  } finally {
+    seen.delete(value);
   }
-  const out: Record<string, unknown> = {};
-  for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
-    out[key] = isSensitiveKey(key) ? REDACTED_PLACEHOLDER : redactUnknownDeep(child, seen);
-  }
-  return out;
+}
+
+function redactAssertionEntries(
+  assertions: ApiStepExecutionResultV2["assertions"] | undefined,
+): ApiStepExecutionResultV2["assertions"] | undefined {
+  if (!assertions) return assertions;
+  return assertions.map((asrt) => {
+    const sensitiveExpr =
+      (asrt.type === "jsonpath" || asrt.type === "header") &&
+      typeof asrt.expression === "string" &&
+      isSensitiveKey(asrt.expression);
+    return {
+      ...asrt,
+      expected: sensitiveExpr && asrt.expected !== undefined
+        ? REDACTED_PLACEHOLDER
+        : redactUnknownDeep(asrt.expected),
+      actual: sensitiveExpr && asrt.actual !== undefined
+        ? REDACTED_PLACEHOLDER
+        : redactUnknownDeep(asrt.actual),
+      message: sensitiveExpr && asrt.message
+        ? `${asrt.type} "${asrt.expression}" assertion failed (${REDACTED_PLACEHOLDER})`
+        : typeof asrt.message === "string"
+          ? redactTextSecrets(asrt.message)
+          : asrt.message,
+    };
+  });
 }
 
 function buildRedactedCurl(step: ApiStepExecutionResultV2, fallbackBaseUrl: string): string {
@@ -221,8 +239,70 @@ export function buildApiV2ScenarioFailureEvidence(run: ApiV2RunRecord): FailureE
       ),
     },
   ];
-  run.items
-    .filter((item) => item.status === "failed" || item.status === "error")
+  const failedItems: ApiStepExecutionResultV2[] = [];
+  const firstFailIndexByCase = new Map<string, number>();
+  let firstOverallFailIndex = Number.POSITIVE_INFINITY;
+  run.items.forEach((item, idx) => {
+    if (item.status === "failed" || item.status === "error") {
+      failedItems.push(item);
+      if (idx < firstOverallFailIndex) firstOverallFailIndex = idx;
+      const caseKey = item.dataCaseName ?? "";
+      if (!firstFailIndexByCase.has(caseKey)) {
+        firstFailIndexByCase.set(caseKey, idx);
+      }
+    }
+  });
+
+  // Include shared __before_all__ setup steps and strictly preceding passed steps per failing data case (capped at 8/case & 20 total)
+  const MAX_CTX_PER_CASE = 8;
+  const MAX_CTX_TOTAL = 20;
+  const ctxCountByCase = new Map<string, number>();
+  const contextItems: ApiStepExecutionResultV2[] = [];
+  for (let idx = 0; idx < run.items.length && contextItems.length < MAX_CTX_TOTAL; idx += 1) {
+    const item = run.items[idx];
+    if (item.status !== "passed") continue;
+    const caseKey = item.dataCaseName ?? "";
+    const isSharedSetup = caseKey === "__before_all__" || caseKey === "";
+    if (isSharedSetup) {
+      if (idx >= firstOverallFailIndex && caseKey !== "__before_all__") continue;
+    } else {
+      const failIdx = firstFailIndexByCase.get(caseKey);
+      if (failIdx === undefined || idx >= failIdx) continue;
+    }
+    const used = ctxCountByCase.get(caseKey) ?? 0;
+    if (used >= MAX_CTX_PER_CASE) continue;
+    ctxCountByCase.set(caseKey, used + 1);
+    contextItems.push(item);
+  }
+
+  contextItems.forEach((step, index) => {
+    evidence.push({
+      id: `EVD-API-V2-CTX-STEP-${index + 1}`,
+      category: "test_run",
+      title: `${step.stepName} 前置通过上下文`,
+      locator: `api_v2_scenario:${run.id}:ctx_step:${index + 1}`,
+      direct: true,
+      content: bounded(
+        redactUnknownDeep({
+          stepName: step.stepName,
+          kind: step.kind,
+          dataCaseName: step.dataCaseName,
+          method: step.method,
+          resolvedUrl: step.resolvedUrl,
+          requestHeaders: step.requestHeaders ? redactHeaders(step.requestHeaders) : undefined,
+          requestBody: step.requestBody,
+          statusCode: step.statusCode,
+          responseBodyPreview: step.responseBodyPreview,
+          durationMs: step.durationMs,
+          status: step.status,
+          assertions: redactAssertionEntries(step.assertions),
+          captures: step.captures,
+        }),
+      ),
+    });
+  });
+
+  failedItems
     .slice(0, 50)
     .forEach((step, index) => {
       evidence.push({
@@ -246,7 +326,7 @@ export function buildApiV2ScenarioFailureEvidence(run: ApiV2RunRecord): FailureE
             durationMs: step.durationMs,
             status: step.status,
             error: step.error,
-            assertions: step.assertions,
+            assertions: redactAssertionEntries(step.assertions),
             captures: step.captures,
             curl: step.kind === "request" ? buildRedactedCurl(step, run.targetBaseUrl) : undefined,
           }),

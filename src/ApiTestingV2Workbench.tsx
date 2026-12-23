@@ -137,9 +137,22 @@ export default function ApiTestingV2Workbench({
   const { message } = AntdApp.useApp();
 
   const [activeTab, setActiveTab] = useState<ApiV2TabKey>("library");
+  const [visitedTabs, setVisitedTabs] = useState<Record<ApiV2TabKey, boolean>>({
+    library: true,
+    datasets: false,
+    testcases: false,
+    suites: false,
+    contract: false,
+  });
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>("");
 
+  const selectTab = useCallback((tab: ApiV2TabKey) => {
+    setActiveTab(tab);
+    setVisitedTabs((prev) => (prev[tab] ? prev : { ...prev, [tab]: true }));
+  }, []);
+
   const [loading, setLoading] = useState(Boolean(projectId));
+  const [loadedProjectId, setLoadedProjectId] = useState<string>("");
   const [loadError, setLoadError] = useState("");
 
   const [environments, setEnvironments] = useState<ProjectEnvironmentRecord[]>([]);
@@ -203,7 +216,10 @@ export default function ApiTestingV2Workbench({
         if (active) setLoadError(err instanceof Error ? err.message : "加载 API 测试工作台失败");
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) {
+          setLoadedProjectId(projectId);
+          setLoading(false);
+        }
       });
     return () => {
       active = false;
@@ -306,10 +322,13 @@ export default function ApiTestingV2Workbench({
     }
   }, [applySnapshot, projectId]);
 
-  const handleOpenScenario = useCallback((scenarioId: string) => {
-    setSelectedScenarioId(scenarioId);
-    setActiveTab("testcases");
-  }, []);
+  const handleOpenScenario = useCallback(
+    (scenarioId: string) => {
+      setSelectedScenarioId(scenarioId);
+      selectTab("testcases");
+    },
+    [selectTab],
+  );
 
   const visibleJobs = useMemo(() => {
     const newestByKind = new Map<string, number>();
@@ -410,7 +429,7 @@ export default function ApiTestingV2Workbench({
                   role="tab"
                   aria-selected={isActive}
                   className={`api-v2-tab-pill${isActive ? " is-active" : ""}`}
-                  onClick={() => setActiveTab(tab.key)}
+                  onClick={() => selectTab(tab.key)}
                 >
                   <span>{tab.label}</span>
                   {tab.count !== undefined && (
@@ -482,69 +501,88 @@ export default function ApiTestingV2Workbench({
           />
         )}
 
-        {loading && endpoints.length === 0 && scenarios.length === 0 && datasets.length === 0 ? (
+        {loading && loadedProjectId !== projectId ? (
           <Flex justify="center" style={{ padding: 64 }}>
             <Spin size="large" />
           </Flex>
-        ) : activeTab === "library" ? (
-          <ApiLibraryTab
-            projectId={projectId}
-            specs={specs}
-            endpoints={endpoints}
-            environments={environments}
-            defaultEnvironmentId={defaultEnvironmentId}
-            onRefresh={handleRefresh}
-            onJobStarted={handleJobStarted}
-            onOpenScenario={handleOpenScenario}
-          />
-        ) : activeTab === "datasets" ? (
-          <DatasetsTab
-            projectId={projectId}
-            datasets={datasets}
-            endpoints={endpoints}
-            environments={environments}
-            defaultEnvironmentId={defaultEnvironmentId}
-            approvedV2Suites={approvedV2Suites}
-            onRefresh={handleRefresh}
-            onJobStarted={handleJobStarted}
-            onOpenScenario={handleOpenScenario}
-          />
-        ) : activeTab === "testcases" ? (
-          <TestCaseTab
-            projectId={projectId}
-            scenarios={scenarios}
-            endpoints={endpoints}
-            datasets={datasets}
-            environments={environments}
-            defaultEnvironmentId={defaultEnvironmentId}
-            approvedV2Suites={approvedV2Suites}
-            selectedScenarioId={selectedScenarioId}
-            onSelectScenarioId={setSelectedScenarioId}
-            onRefresh={handleRefresh}
-            onJobStarted={handleJobStarted}
-          />
-        ) : activeTab === "suites" ? (
-          <TestSuiteTab
-            projectId={projectId}
-            suites={suites}
-            suiteRuns={suiteRuns}
-            scenarios={scenarios}
-            environments={environments}
-            defaultEnvironmentId={defaultEnvironmentId}
-            approvedV2Suites={approvedV2Suites}
-            onRefresh={handleRefresh}
-            onJobStarted={handleJobStarted}
-          />
         ) : (
-          <ContractExploreTab
-            projectId={projectId}
-            specs={specs}
-            contractRuns={contractRuns}
-            environments={environments}
-            defaultEnvironmentId={defaultEnvironmentId}
-            approvedV2Suites={approvedV2Suites}
-            onJobStarted={handleJobStarted}
-          />
+          <div key={projectId}>
+            {visitedTabs.library && (
+              <div style={{ display: activeTab === "library" ? undefined : "none" }}>
+                <ApiLibraryTab
+                  projectId={projectId}
+                  specs={specs}
+                  endpoints={endpoints}
+                  environments={environments}
+                  defaultEnvironmentId={defaultEnvironmentId}
+                  onRefresh={handleRefresh}
+                  onJobStarted={handleJobStarted}
+                  onOpenScenario={handleOpenScenario}
+                />
+              </div>
+            )}
+            {visitedTabs.datasets && (
+              <div style={{ display: activeTab === "datasets" ? undefined : "none" }}>
+                <DatasetsTab
+                  projectId={projectId}
+                  datasets={datasets}
+                  endpoints={endpoints}
+                  environments={environments}
+                  defaultEnvironmentId={defaultEnvironmentId}
+                  approvedV2Suites={approvedV2Suites}
+                  onRefresh={handleRefresh}
+                  onJobStarted={handleJobStarted}
+                  onOpenScenario={handleOpenScenario}
+                />
+              </div>
+            )}
+            {visitedTabs.testcases && (
+              <div style={{ display: activeTab === "testcases" ? undefined : "none" }}>
+                <TestCaseTab
+                  projectId={projectId}
+                  scenarios={scenarios}
+                  endpoints={endpoints}
+                  datasets={datasets}
+                  environments={environments}
+                  defaultEnvironmentId={defaultEnvironmentId}
+                  approvedV2Suites={approvedV2Suites}
+                  selectedScenarioId={selectedScenarioId}
+                  onSelectScenarioId={setSelectedScenarioId}
+                  onRefresh={handleRefresh}
+                  onJobStarted={handleJobStarted}
+                />
+              </div>
+            )}
+            {visitedTabs.suites && (
+              <div style={{ display: activeTab === "suites" ? undefined : "none" }}>
+                <TestSuiteTab
+                  projectId={projectId}
+                  suites={suites}
+                  suiteRuns={suiteRuns}
+                  scenarios={scenarios}
+                  environments={environments}
+                  defaultEnvironmentId={defaultEnvironmentId}
+                  approvedV2Suites={approvedV2Suites}
+                  onRefresh={handleRefresh}
+                  onJobStarted={handleJobStarted}
+                />
+              </div>
+            )}
+            {visitedTabs.contract && (
+              <div style={{ display: activeTab === "contract" ? undefined : "none" }}>
+                <ContractExploreTab
+                  projectId={projectId}
+                  specs={specs}
+                  endpoints={endpoints}
+                  contractRuns={contractRuns}
+                  environments={environments}
+                  defaultEnvironmentId={defaultEnvironmentId}
+                  approvedV2Suites={approvedV2Suites}
+                  onJobStarted={handleJobStarted}
+                />
+              </div>
+            )}
+          </div>
         )}
       </div>
     </div>

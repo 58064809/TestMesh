@@ -22,6 +22,8 @@ import {
   extractScenarioReferences,
   isSensitiveKey,
   redactHeaders,
+  redactSensitiveText,
+  redactSensitiveTextOrJson,
   serializeScenarioYamlV2,
   type ApiDatasetInput,
   type ApiEndpointInput,
@@ -1221,13 +1223,17 @@ function sanitizeFailedRunForPrompt(
     if (depth > 8) return "[TRUNCATED]";
 
     if (typeof value === "string") {
+      const safeText =
+        keyHint === "responseBodyPreview" || keyHint === "requestBody"
+          ? redactSensitiveTextOrJson(value)
+          : redactSensitiveText(value);
       if (
         keyHint === "responseBodyPreview" &&
-        value.length > MAX_RESPONSE_PREVIEW_IN_PROMPT
+        safeText.length > MAX_RESPONSE_PREVIEW_IN_PROMPT
       ) {
-        return `${value.slice(0, MAX_RESPONSE_PREVIEW_IN_PROMPT)}...(truncated)`;
+        return `${safeText.slice(0, MAX_RESPONSE_PREVIEW_IN_PROMPT)}...(truncated)`;
       }
-      return value;
+      return safeText;
     }
 
     if (typeof value !== "object") {
@@ -1260,8 +1266,8 @@ function sanitizeFailedRunForPrompt(
 
   return {
     status: failedRun.status,
-    targetBaseUrl: failedRun.targetBaseUrl,
-    ...(failedRun.error ? { error: failedRun.error } : {}),
+    targetBaseUrl: redactSensitiveText(failedRun.targetBaseUrl),
+    ...(failedRun.error ? { error: redactSensitiveText(failedRun.error) } : {}),
     items: sanitizeValue(failedRun.items, "items", 0),
   };
 }
@@ -2040,13 +2046,21 @@ async function generateDatasetsWithAiImpl(
           );
         }
 
+        const seenRowIds = new Set<string>();
         for (const row of ds.rows) {
+          if (seenRowIds.has(row.id)) {
+            throw new Error(`数据集 "${ds.name}" 中存在重复的行 ID "${row.id}"，请保证每行 id 唯一`);
+          }
+          seenRowIds.add(row.id);
+          if (Object.keys(row.variables).length === 0) {
+            throw new Error(`数据集 "${ds.name}" 行 "${row.name}" 的 variables 不能为空对象`);
+          }
           assertNoSensitiveKeys(
             row.variables,
             `数据集 "${ds.name}" 行 "${row.name}"`,
           );
           const forbiddenTag = (row.tags ?? []).find((t) =>
-            NON_EXECUTABLE_DATASET_TAGS.has(t.trim().toLowerCase()),
+            NON_EXECUTABLE_DATASET_TAGS.has(t.trim().toLowerCase().replace(/-/g, "_")),
           );
           if (forbiddenTag) {
             throw new Error(

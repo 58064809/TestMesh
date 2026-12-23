@@ -14,13 +14,40 @@ export const API_V2_MAX_TIMEOUT_MS = 120_000;
 export const REDACTED_PLACEHOLDER = "***REDACTED***";
 
 export const VALID_VAR_NAME_REGEX = /^[A-Za-z_][A-Za-z0-9_]*$/;
+const FORBIDDEN_VAR_NAMES = new Set(["__proto__", "constructor", "prototype"]);
 
 export const ValidVarNameSchema = z
   .string()
   .regex(
     VALID_VAR_NAME_REGEX,
     "变量名必须匹配标识符规范 ^[A-Za-z_][A-Za-z0-9_]*$",
+  )
+  .refine(
+    (value) => !FORBIDDEN_VAR_NAMES.has(value),
+    "变量名不能使用保留标识符（__proto__ / constructor / prototype）",
   );
+
+function hasNoForbiddenOwnKeys(val: unknown): boolean {
+  if (!val || typeof val !== "object" || Array.isArray(val)) return false;
+  for (const key of Object.keys(val as Record<string, unknown>)) {
+    if (FORBIDDEN_VAR_NAMES.has(key)) return false;
+  }
+  return true;
+}
+
+const SafeUnknownVarRecordSchema = z
+  .custom<Record<string, unknown>>(
+    hasNoForbiddenOwnKeys,
+    "变量对象不合法或包含保留标识符（__proto__ / constructor / prototype）",
+  )
+  .pipe(z.record(ValidVarNameSchema, z.unknown()));
+
+const SafeNonEmptyStringVarRecordSchema = z
+  .custom<Record<string, string>>(
+    hasNoForbiddenOwnKeys,
+    "变量对象不合法或包含保留标识符（__proto__ / constructor / prototype）",
+  )
+  .pipe(z.record(ValidVarNameSchema, z.string().min(1, "临时变量值不能为空")));
 
 export const RelativePathSchema = z
   .string()
@@ -249,7 +276,7 @@ export const ApiDataCaseInlineSchema = z.object({
   name: z.string().trim().min(1, "数据用例名称不能为空"),
   enabled: z.boolean().optional(),
   tags: z.array(z.string()).optional(),
-  variables: z.record(ValidVarNameSchema, z.unknown()),
+  variables: SafeUnknownVarRecordSchema,
 });
 export type ApiDataCaseInline = z.infer<typeof ApiDataCaseInlineSchema>;
 
@@ -302,7 +329,7 @@ export const ApiScenarioDocumentV2Schema = z
     dataset_row_names: z.array(z.string().trim().min(1)).optional(),
     setup_refs: z.array(z.string().trim().min(1)).optional(),
     teardown_refs: z.array(z.string().trim().min(1)).optional(),
-    variables: z.record(ValidVarNameSchema, z.unknown()).optional(),
+    variables: SafeUnknownVarRecordSchema.optional(),
     data_driven: z
       .object({
         cases: z.array(ApiDataCaseInlineSchema),
@@ -323,7 +350,7 @@ export const ApiDatasetRowV2Schema = z.object({
   name: z.string().trim().min(1),
   enabled: z.boolean().default(true),
   tags: z.array(z.string()).default([]),
-  variables: z.record(ValidVarNameSchema, z.unknown()),
+  variables: SafeUnknownVarRecordSchema,
 });
 export type ApiDatasetRowV2 = z.infer<typeof ApiDatasetRowV2Schema>;
 
@@ -383,7 +410,7 @@ export const RuntimeAuthInputSchema = z
     headerName: z.string().optional(),
     headerValue: z.string().optional(),
     headers: z.record(z.string(), z.string()).optional(),
-    variables: z.record(ValidVarNameSchema, z.string()).optional(),
+    variables: SafeNonEmptyStringVarRecordSchema.optional(),
   })
   .superRefine((auth, ctx) => {
     if (auth.type === "bearer" && !auth.token?.trim()) {
@@ -496,6 +523,91 @@ export function redactHeaders(headers: Record<string, string>): Record<string, s
   return out;
 }
 
+function redactLiteralValues(text: string, extraLiterals?: readonly string[]): string {
+  if (!text || !extraLiterals || extraLiterals.length === 0) return text;
+  let out = text;
+  for (const literal of extraLiterals) {
+    if (literal.length >= 4 && out.includes(literal)) {
+      out = out.split(literal).join(REDACTED_PLACEHOLDER);
+    }
+  }
+  return out;
+}
+
+export function redactSensitiveText(text: string, extraLiterals?: readonly string[]): string {
+  if (!text) return text;
+  let out = text
+    // URL userinfo (scheme://user:pass@host)
+    .replace(/([a-zA-Z][a-zA-Z0-9+.-]*:\/\/)([^/\s@]+@)/g, `$1${REDACTED_PLACEHOLDER}@`)
+    // URL query parameters with sensitive names
+    .replace(
+      /([?&])([A-Za-z0-9_%.-]+)=([^&#\s'"`]*)/g,
+      (match, sep: string, paramName: string) =>
+        isSensitiveKey(paramName) ? `${sep}${paramName}=${REDACTED_PLACEHOLDER}` : match,
+    )
+    // Header-like lines
+    .replace(
+      /(^|[\r\n])(\s*[A-Za-z0-9_-]*(?:authorization|cookie|token|secret|password|passwd|api[-_]?key|access[-_]?key|private[-_]?key|credential)[A-Za-z0-9_-]*\s*:\s*)([^\r\n]+)/gi,
+      `$1$2${REDACTED_PLACEHOLDER}`,
+    )
+    // Bearer / Basic tokens
+    .replace(/(\b(?:Bearer|Basic)\s+)(?!\*\*\*REDACTED\*\*\*)([^\s"',;]+)/gi, `$1${REDACTED_PLACEHOLDER}`)
+    // JSON string/number/boolean sensitive fields
+    .replace(
+      /("(?:[^"\\]*(?:authorization|cookie|token|secret|password|passwd|api[-_]?key|access[-_]?key|private[-_]?key|credential|bearer)[^"\\]*)"\s*:\s*)(?:"(?:[^"\\]|\\.)*"|\d+(?:\.\d+)?|true|false)/gi,
+      `$1"${REDACTED_PLACEHOLDER}"`,
+    )
+    // Form-encoded or key=value pairs (including start of string)
+    .replace(
+      /(^|[?&\s;,])([A-Za-z0-9_-]*(?:authorization|cookie|token|secret|password|passwd|api[-_]?key|access[-_]?key|private[-_]?key|credential)[A-Za-z0-9_-]*\s*=\s*)([^\s&;,"']+)/gi,
+      `$1$2${REDACTED_PLACEHOLDER}`,
+    );
+  out = redactLiteralValues(out, extraLiterals);
+  return out;
+}
+
+export function redactSensitiveValueDeep(
+  value: unknown,
+  extraLiterals?: readonly string[],
+  seen = new Set<object>(),
+): unknown {
+  if (typeof value === "string") {
+    return redactSensitiveText(value, extraLiterals);
+  }
+  if (value === null || value === undefined || typeof value !== "object") {
+    return value;
+  }
+  if (seen.has(value)) return "[Circular]";
+  seen.add(value);
+  try {
+    if (Array.isArray(value)) {
+      return value.map((item) => redactSensitiveValueDeep(item, extraLiterals, seen));
+    }
+    const out: Record<string, unknown> = {};
+    for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+      out[key] = isSensitiveKey(key)
+        ? REDACTED_PLACEHOLDER
+        : redactSensitiveValueDeep(child, extraLiterals, seen);
+    }
+    return out;
+  } finally {
+    seen.delete(value);
+  }
+}
+
+export function redactSensitiveTextOrJson(text: string, extraLiterals?: readonly string[]): string {
+  if (!text) return text;
+  try {
+    const parsed: unknown = JSON.parse(text);
+    if (parsed !== null && typeof parsed === "object") {
+      return JSON.stringify(redactSensitiveValueDeep(parsed, extraLiterals));
+    }
+  } catch {
+    // Non-JSON or truncated JSON preview; fall through to text redaction
+  }
+  return redactSensitiveText(text, extraLiterals);
+}
+
 function collectSensitivePaths(
   value: unknown,
   prefix: string,
@@ -505,20 +617,23 @@ function collectSensitivePaths(
   if (!value || typeof value !== "object") return;
   if (seen.has(value)) return;
   seen.add(value);
-
-  if (Array.isArray(value)) {
-    value.forEach((item, index) => {
-      collectSensitivePaths(item, `${prefix}[${index}]`, seen, hits);
-    });
-    return;
-  }
-
-  for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
-    const path = prefix ? `${prefix}.${key}` : key;
-    if (isSensitiveKey(key)) {
-      hits.push(path);
+  try {
+    if (Array.isArray(value)) {
+      value.forEach((item, index) => {
+        collectSensitivePaths(item, `${prefix}[${index}]`, seen, hits);
+      });
+      return;
     }
-    collectSensitivePaths(child, path, seen, hits);
+
+    for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+      const path = prefix ? `${prefix}.${key}` : key;
+      if (isSensitiveKey(key)) {
+        hits.push(path);
+      }
+      collectSensitivePaths(child, path, seen, hits);
+    }
+  } finally {
+    seen.delete(value);
   }
 }
 
@@ -535,12 +650,40 @@ export function assertNoSensitiveKeys(
   }
 }
 
-const TEMPLATE_EXPR_REGEX = /\$\{[^}]+\}/;
+const FULL_TEMPLATE_PLACEHOLDER_REGEX =
+  /^(?:(?:Bearer|Basic)\s+)?(?:\$\{[^{}]+\})(?:\s*[:/_.-]?\s*\$\{[^{}]+\})*$/i;
 
 export function isAllowedSensitivePlaceholder(value: unknown): boolean {
   if (typeof value !== "string") return false;
   const trimmed = value.trim();
-  return trimmed === REDACTED_PLACEHOLDER || TEMPLATE_EXPR_REGEX.test(trimmed);
+  return trimmed === REDACTED_PLACEHOLDER || FULL_TEMPLATE_PLACEHOLDER_REGEX.test(trimmed);
+}
+
+const RAW_TEXT_CREDENTIAL_KV_RE =
+  /(?:^|[?&\r\n\s;,])([A-Za-z0-9_-]*(?:authorization|cookie|token|secret|password|passwd|api[-_]?key|access[-_]?key|private[-_]?key|credential)[A-Za-z0-9_-]*)\s*[:=]\s*([^\s&;\r\n,"']+)/gi;
+const RAW_TEXT_BEARER_BASIC_RE = /\b(?:Bearer|Basic)\s+([^\s"',;\r\n]+)/gi;
+
+function assertRawTextNoHardcodedSecrets(rawText: string, contextLabel: string): void {
+  RAW_TEXT_CREDENTIAL_KV_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = RAW_TEXT_CREDENTIAL_KV_RE.exec(rawText)) !== null) {
+    const fieldName = match[1];
+    const fieldValue = match[2];
+    if (!isAllowedSensitivePlaceholder(fieldValue)) {
+      throw new Error(
+        `${contextLabel} 禁止硬编码敏感凭据字段：${fieldName}（请改用运行时 runtimeAuth、变量模板 \${...} 或 ${REDACTED_PLACEHOLDER}）`,
+      );
+    }
+  }
+  RAW_TEXT_BEARER_BASIC_RE.lastIndex = 0;
+  while ((match = RAW_TEXT_BEARER_BASIC_RE.exec(rawText)) !== null) {
+    const tokenVal = match[1];
+    if (!isAllowedSensitivePlaceholder(tokenVal)) {
+      throw new Error(
+        `${contextLabel} 禁止硬编码 Bearer/Basic 凭据（请改用运行时 runtimeAuth 或变量模板 \${...}）`,
+      );
+    }
+  }
 }
 
 function collectHardcodedSensitivePaths(
@@ -627,15 +770,18 @@ export function assertScenarioNoPersistedSecrets(
             }
           }
         }
-        if (
-          step.request?.json !== undefined &&
-          step.request?.json !== null &&
-          typeof step.request.json === "object"
-        ) {
-          assertNoHardcodedSensitiveLiterals(
-            step.request.json,
-            `${contextLabel} 步骤 "${step.name}" 请求体 json`,
-          );
+        if (step.request?.json !== undefined && step.request?.json !== null) {
+          if (typeof step.request.json === "object") {
+            assertNoHardcodedSensitiveLiterals(
+              step.request.json,
+              `${contextLabel} 步骤 "${step.name}" 请求体 json`,
+            );
+          } else if (typeof step.request.json === "string" && step.request.json.trim()) {
+            assertRawTextNoHardcodedSecrets(
+              step.request.json,
+              `${contextLabel} 步骤 "${step.name}" 请求体 json`,
+            );
+          }
         }
         if (typeof step.request?.body === "string" && step.request.body.trim()) {
           let parsedBody: unknown;
@@ -647,6 +793,11 @@ export function assertScenarioNoPersistedSecrets(
           if (parsedBody && typeof parsedBody === "object") {
             assertNoHardcodedSensitiveLiterals(
               parsedBody,
+              `${contextLabel} 步骤 "${step.name}" 请求体 body`,
+            );
+          } else {
+            assertRawTextNoHardcodedSecrets(
+              step.request.body,
               `${contextLabel} 步骤 "${step.name}" 请求体 body`,
             );
           }

@@ -350,11 +350,19 @@ function requireExactArity(fnName: string, args: unknown[], expected: number): v
   }
 }
 
+const MAX_RANDOM_INT_SPAN = 0xffff_ffff_ffff; // Node crypto.randomInt requires max - min < 2^48
+const MAX_SAFE_DATE_MS = 8.64e15;
+
 function requireSafeIntArg(fnName: string, value: unknown, argIndex: number): number {
-  const num = typeof value === "number" ? value : typeof value === "string" && /^-?\d+$/.test(value.trim()) ? Number.parseInt(value.trim(), 10) : Number.NaN;
+  const num =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && /^-?\d+$/.test(value.trim())
+        ? Number.parseInt(value.trim(), 10)
+        : Number.NaN;
   if (!Number.isSafeInteger(num)) {
     throw new Error(
-      `Function ${fnName}() argument #${argIndex + 1} must be a safe integer, got ${JSON.stringify(value)}`,
+      `Function ${fnName}() argument #${argIndex + 1} must be a safe integer (received ${typeof value})`,
     );
   }
   return num;
@@ -372,7 +380,7 @@ function evaluateBuiltinFunction(
   }
   const argTokens = splitFunctionArgs(rawArgList);
   const evalArg = (token: string): unknown =>
-    evaluateTemplateToken(token, vars, generatorCtx, depth + 1);
+    evaluateTemplateToken(token, vars, generatorCtx, depth);
   const evalAllArgs = (): unknown[] => argTokens.map(evalArg);
 
   switch (fnName) {
@@ -414,7 +422,11 @@ function evaluateBuiltinFunction(
       requireExactArity(fnName, args, 1);
       const deltaSeconds = requireSafeIntArg(fnName, args[0], 0);
       const now = generatorCtx?.now ?? new Date();
-      return new Date(now.getTime() + deltaSeconds * 1000).toISOString();
+      const targetMs = now.getTime() + deltaSeconds * 1000;
+      if (!Number.isFinite(targetMs) || Math.abs(targetMs) > MAX_SAFE_DATE_MS) {
+        throw new Error(`Invalid timestamp offset in now_iso_offset(): out of valid Date range`);
+      }
+      return new Date(targetMs).toISOString();
     }
     case "random_int": {
       const args = evalAllArgs();
@@ -423,6 +435,9 @@ function evaluateBuiltinFunction(
       const max = requireSafeIntArg(fnName, args[1], 1);
       if (min > max) {
         throw new Error(`Invalid random_int bounds in template expression: random_int(${min}, ${max})`);
+      }
+      if (max >= Number.MAX_SAFE_INTEGER || max - min >= MAX_RANDOM_INT_SPAN) {
+        throw new Error(`Invalid random_int range: span must be smaller than 2^48`);
       }
       if (generatorCtx?.randomInt) {
         return generatorCtx.randomInt(min, max);

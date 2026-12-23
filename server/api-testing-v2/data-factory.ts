@@ -420,12 +420,26 @@ export function generateDatasetFromEndpointSchema(input: {
             };
 
             if (minVal !== undefined) {
-              addNum(`最小值(${minVal})`, minVal);
-              addNum(`低于最小值(${minVal - 1})`, minVal - 1);
+              const isExclusiveMin =
+                typeof schema.minimum !== "number" && typeof schema.exclusiveMinimum === "number";
+              if (isExclusiveMin) {
+                addNum(`排除下界(${minVal})`, minVal);
+                addNum(`最小合法边界(${minVal + 1})`, minVal + 1);
+              } else {
+                addNum(`最小值(${minVal})`, minVal);
+                addNum(`低于最小值(${minVal - 1})`, minVal - 1);
+              }
             }
             if (maxVal !== undefined) {
-              addNum(`最大值(${maxVal})`, maxVal);
-              addNum(`超过最大值(${maxVal + 1})`, maxVal + 1);
+              const isExclusiveMax =
+                typeof schema.maximum !== "number" && typeof schema.exclusiveMaximum === "number";
+              if (isExclusiveMax) {
+                addNum(`排除上界(${maxVal})`, maxVal);
+                addNum(`最大合法边界(${maxVal - 1})`, maxVal - 1);
+              } else {
+                addNum(`最大值(${maxVal})`, maxVal);
+                addNum(`超过最大值(${maxVal + 1})`, maxVal + 1);
+              }
             }
             addNum("零值(0)", 0);
             addNum("负值(-1)", -1);
@@ -469,8 +483,14 @@ export function generateDatasetFromEndpointSchema(input: {
               }
             }
             if (maxLen !== undefined) {
-              addLen(`最大长度(${maxLen})`, maxLen, MAX_STRING_LENGTH);
-              addLen(`超出最大长度(${maxLen + 1})`, maxLen + 1, MAX_BOUNDARY_OVERFLOW_LENGTH);
+              if (maxLen <= MAX_STRING_LENGTH) {
+                addLen(`最大长度(${maxLen})`, maxLen, MAX_STRING_LENGTH);
+              } else {
+                addLen(`最大长度截断(${MAX_STRING_LENGTH})`, MAX_STRING_LENGTH, MAX_STRING_LENGTH);
+              }
+              if (maxLen + 1 <= MAX_BOUNDARY_OVERFLOW_LENGTH) {
+                addLen(`超出最大长度(${maxLen + 1})`, maxLen + 1, MAX_BOUNDARY_OVERFLOW_LENGTH);
+              }
             }
 
             for (const c of candidates) {
@@ -613,7 +633,8 @@ function generateRuleValue(
       return structuredClone(values[rowIndex % values.length]);
     }
     case "order_id": {
-      const prefix = rule.prefix?.trim() || "ORD";
+      const rawPrefix = rule.prefix?.trim() || "ORD";
+      const prefix = rawPrefix.replace(/[-_]+$/, "") || "ORD";
       const yyyymmdd = formatUtcYyyymmdd(baseDate);
       const paddedIndex = String(rowIndex + 1).padStart(4, "0");
       return `${prefix}-${yyyymmdd}-${paddedIndex}`;
@@ -624,11 +645,15 @@ function generateRuleValue(
       return new Date(baseDate.getTime() + rowIndex * 1000).toISOString();
     case "sequence": {
       const start = Math.trunc(rule.min ?? 1);
-      return start + rowIndex;
+      const num = start + rowIndex;
+      const prefix = rule.prefix?.trim();
+      return prefix ? `${prefix}${num}` : num;
     }
     case "string_length": {
       const len = Math.min(Math.floor(rule.length ?? 16), MAX_STRING_LENGTH);
-      return "a".repeat(len);
+      const prefix = rule.prefix?.trim() || "";
+      if (!prefix) return "a".repeat(len);
+      return prefix.length >= len ? prefix.slice(0, len) : prefix + "a".repeat(len - prefix.length);
     }
   }
 }

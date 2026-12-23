@@ -8,6 +8,9 @@ import {
   RuntimeAuthInputSchema,
   isSensitiveKey,
   redactHeaders,
+  redactSensitiveText,
+  redactSensitiveTextOrJson,
+  redactSensitiveValueDeep,
   validateTargetBaseUrl,
   type ApiAssertionV2,
   type ApiCaptureV2,
@@ -221,14 +224,93 @@ function buildRuntimeAuthVariables(runtimeAuth?: RuntimeAuthInput): Record<strin
   return out;
 }
 
+function collectRuntimeSecretLiterals(runtimeAuth?: RuntimeAuthInput): string[] {
+  if (!runtimeAuth) return [];
+  const raw: string[] = [];
+  const push = (val?: string): void => {
+    if (typeof val === "string") {
+      const trimmed = val.trim();
+      if (trimmed.length >= 4) raw.push(trimmed);
+    }
+  };
+  push(runtimeAuth.token);
+  push(runtimeAuth.password);
+  push(runtimeAuth.headerValue);
+  for (const v of Object.values(runtimeAuth.headers ?? {})) {
+    push(v);
+  }
+  for (const v of Object.values(runtimeAuth.variables ?? {})) {
+    push(v);
+  }
+  return Array.from(new Set(raw)).sort((a, b) => b.length - a.length);
+}
+
+function redactStepItemsWithSecrets(
+  items: ApiStepExecutionResultV2[],
+  secretLiterals: readonly string[],
+): ApiStepExecutionResultV2[] {
+  if (secretLiterals.length === 0) return items;
+  return items.map((item) => ({
+    ...item,
+    ...(item.resolvedUrl ? { resolvedUrl: redactSensitiveText(item.resolvedUrl, secretLiterals) } : {}),
+    ...(item.requestHeaders
+      ? {
+          requestHeaders: Object.fromEntries(
+            Object.entries(item.requestHeaders).map(([k, v]) => [
+              k,
+              redactSensitiveText(v, secretLiterals),
+            ]),
+          ),
+        }
+      : {}),
+    ...(item.responseHeaders
+      ? {
+          responseHeaders: Object.fromEntries(
+            Object.entries(item.responseHeaders).map(([k, v]) => [
+              k,
+              redactSensitiveText(v, secretLiterals),
+            ]),
+          ),
+        }
+      : {}),
+    ...(item.requestBody !== undefined
+      ? {
+          requestBody:
+            typeof item.requestBody === "string"
+              ? redactSensitiveTextOrJson(item.requestBody, secretLiterals)
+              : redactSensitiveValueDeep(item.requestBody, secretLiterals),
+        }
+      : {}),
+    ...(item.responseBodyPreview !== undefined
+      ? { responseBodyPreview: redactSensitiveTextOrJson(item.responseBodyPreview, secretLiterals) }
+      : {}),
+    captures: redactSensitiveValueDeep(item.captures, secretLiterals) as Record<string, unknown>,
+    assertions: item.assertions.map((a) => ({
+      ...a,
+      ...(a.expected !== undefined
+        ? { expected: redactSensitiveValueDeep(a.expected, secretLiterals) }
+        : {}),
+      ...(a.actual !== undefined ? { actual: redactSensitiveValueDeep(a.actual, secretLiterals) } : {}),
+      ...(a.message ? { message: redactSensitiveText(a.message, secretLiterals) } : {}),
+    })),
+    ...(item.error ? { error: redactSensitiveText(item.error, secretLiterals) } : {}),
+  }));
+}
+
 function redactRuntimeAuthVariableSnapshot(
   vars: Record<string, unknown>,
   runtimeAuthVarKeys: ReadonlySet<string>,
+  secretLiterals: readonly string[] = [],
 ): Record<string, unknown> {
-  if (runtimeAuthVarKeys.size === 0) return { ...vars };
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(vars)) {
-    out[k] = runtimeAuthVarKeys.has(k) ? REDACTED_PLACEHOLDER : v;
+    if (runtimeAuthVarKeys.has(k)) {
+      out[k] = REDACTED_PLACEHOLDER;
+    } else if (secretLiterals.length > 0) {
+      out[k] = redactSensitiveValueDeep(v, secretLiterals);
+    } else {
+      out[k] = v;
+    }
   }
   return out;
 }
@@ -864,17 +946,25 @@ function evaluateStepAssertions(params: {
             : matches[0];
         const op = assertion.operator ?? (expected === undefined ? "exists" : "==");
         const passed = compareAssertionOperator(op, actual, expected, found);
+        const sensitiveExpr = isSensitiveKey(expr);
+        const safeExpected =
+          sensitiveExpr && expected !== undefined ? REDACTED_PLACEHOLDER : expected;
+        const safeActual = sensitiveExpr && actual !== undefined ? REDACTED_PLACEHOLDER : actual;
         results.push({
           type: "jsonpath",
           expression: expr,
           operator: op,
-          expected,
-          actual,
+          expected: safeExpected,
+          actual: safeActual,
           passed,
           message: passed
             ? undefined
             : assertion.message ??
-              `JSONPath "${expr}" assertion failed: actual=${JSON.stringify(actual)} ${op} expected=${JSON.stringify(expected)}`,
+              (op === "not_exists"
+                ? `JSONPath "${expr}" 预期不存在，但实际返回 ${JSON.stringify(safeActual)}`
+                : op === "exists"
+                  ? `JSONPath "${expr}" 预期存在，但响应中未找到该字段`
+                  : `JSONPath "${expr}" assertion failed: actual=${JSON.stringify(safeActual)} ${op} expected=${JSON.stringify(safeExpected)}`),
         });
       }
     } catch (err) {
@@ -1032,7 +1122,7 @@ async function executeRequestStep(
     const pathValidation = RelativePathSchema.safeParse(resolvedPath);
     if (!pathValidation.success) {
       throw new Error(
-        `Resolved request path "${resolvedPath}" failed relative-path validation: ${pathValidation.error.issues.map((i) => i.message).join("; ")}`,
+        `Resolved request path "${redactSensitiveText(resolvedPath)}" failed relative-path validation: ${pathValidation.error.issues.map((i) => i.message).join("; ")}`,
       );
     }
 
@@ -1398,24 +1488,36 @@ async function executeComponentExecution(params: {
     }
   }
 
-  const compVars: Record<string, unknown> = { ...vars };
-  try {
-    evaluateVariablesInOrder(compVars, component.document.variables, state.generatorCtx);
-  } catch (err) {
-    const errMsg = `Component "${component.name}" variable evaluation error: ${err instanceof Error ? err.message : String(err)}`;
-    state.items.push({
-      stepName,
-      kind: recordKind,
-      dataCaseName,
-      durationMs: Date.now() - startTime,
-      status: "error",
-      error: errMsg,
-      captures: {},
-      assertions: [],
-    });
-    return { ok: false, status: "error", error: errMsg, capturedVars: {} };
+  // Apply explicit include inputs first so component variables can reference passed inputs,
+  // while never letting component default variables overwrite explicitly passed inputs.
+  const compVars: Record<string, unknown> = {
+    ...vars,
+    ...interpolatedInputs,
+  };
+  if (component.document.variables) {
+    const remainingCompVars: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(component.document.variables)) {
+      if (!Object.prototype.hasOwnProperty.call(interpolatedInputs, k)) {
+        remainingCompVars[k] = v;
+      }
+    }
+    try {
+      evaluateVariablesInOrder(compVars, remainingCompVars, state.generatorCtx);
+    } catch (err) {
+      const errMsg = `Component "${component.name}" variable evaluation error: ${err instanceof Error ? err.message : String(err)}`;
+      state.items.push({
+        stepName,
+        kind: recordKind,
+        dataCaseName,
+        durationMs: Date.now() - startTime,
+        status: "error",
+        error: errMsg,
+        captures: {},
+        assertions: [],
+      });
+      return { ok: false, status: "error", error: errMsg, capturedVars: {} };
+    }
   }
-  Object.assign(compVars, interpolatedInputs);
   const capturedFromComponent: Record<string, unknown> = {};
   const nextStack = [...activeStack, { key: compKey, label: component.name }];
 
@@ -1869,6 +1971,7 @@ export async function runComponentRefsV2(
   const runtimeAuthHeaders = buildRuntimeAuthHeaders(input.runtimeAuth);
   const runtimeAuthVariables = buildRuntimeAuthVariables(input.runtimeAuth);
   const runtimeAuthVarKeys = new Set(Object.keys(runtimeAuthVariables));
+  const runtimeSecretLiterals = collectRuntimeSecretLiterals(input.runtimeAuth);
 
   const componentsByLineageId = input.componentsByLineageId ?? {};
   const componentsByName = input.componentsByName ?? {};
@@ -1951,11 +2054,15 @@ export async function runComponentRefsV2(
 
   return {
     status: overallStatus,
-    items: state.items,
-    variables: redactRuntimeAuthVariableSnapshot(workingVars, runtimeAuthVarKeys),
+    items: redactStepItemsWithSecrets(state.items, runtimeSecretLiterals),
+    variables: redactRuntimeAuthVariableSnapshot(
+      workingVars,
+      runtimeAuthVarKeys,
+      runtimeSecretLiterals,
+    ),
     totalHttpRequests: state.totalHttpRequests,
     durationMs: Date.now() - startedAt,
-    error: overallError,
+    error: overallError ? redactSensitiveText(overallError, runtimeSecretLiterals) : undefined,
   };
 }
 
@@ -2074,6 +2181,7 @@ export async function runApiScenarioV2(
   const runtimeAuthHeaders = buildRuntimeAuthHeaders(input.runtimeAuth);
   const runtimeAuthVariables = buildRuntimeAuthVariables(input.runtimeAuth);
   const runtimeAuthVarKeys = new Set(Object.keys(runtimeAuthVariables));
+  const runtimeSecretLiterals = collectRuntimeSecretLiterals(input.runtimeAuth);
 
   const componentsByLineageId = input.componentsByLineageId ?? {};
   const componentsByName = input.componentsByName ?? {};
@@ -2295,8 +2403,12 @@ export async function runApiScenarioV2(
           durationMs: Date.now() - caseStart,
           passedSteps: casePassedSteps,
           failedSteps: caseFailedSteps,
-          variablesSnapshot: redactRuntimeAuthVariableSnapshot(caseVars, runtimeAuthVarKeys),
-          error: caseError,
+          variablesSnapshot: redactRuntimeAuthVariableSnapshot(
+            caseVars,
+            runtimeAuthVarKeys,
+            runtimeSecretLiterals,
+          ),
+          error: caseError ? redactSensitiveText(caseError, runtimeSecretLiterals) : undefined,
         });
 
         if (hardCapAborted) {
@@ -2380,9 +2492,18 @@ export async function runApiScenarioV2(
     failedSteps,
     totalHttpRequests: state.totalHttpRequests,
     durationMs: Date.now() - startedAt,
-    items: state.items,
+    items: redactStepItemsWithSecrets(state.items, runtimeSecretLiterals),
     dataCases: dataCasesResults,
-    finalVariables: redactRuntimeAuthVariableSnapshot(finalVariables, runtimeAuthVarKeys),
-    error: overallStatus === "passed" ? undefined : derivedError,
+    finalVariables: redactRuntimeAuthVariableSnapshot(
+      finalVariables,
+      runtimeAuthVarKeys,
+      runtimeSecretLiterals,
+    ),
+    error:
+      overallStatus === "passed"
+        ? undefined
+        : derivedError
+          ? redactSensitiveText(derivedError, runtimeSecretLiterals)
+          : undefined,
   };
 }

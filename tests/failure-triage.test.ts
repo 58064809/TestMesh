@@ -216,7 +216,11 @@ describe("FT01 failure evidence and completion gate", () => {
     };
 
     const scenarioEvidence = buildApiV2ScenarioFailureEvidence(v2Run);
-    expect(scenarioEvidence.map((item) => item.id)).toEqual(["EVD-RUN-SUMMARY", "EVD-API-V2-STEP-1"]);
+    expect(scenarioEvidence.map((item) => item.id)).toEqual([
+      "EVD-RUN-SUMMARY",
+      "EVD-API-V2-CTX-STEP-1",
+      "EVD-API-V2-STEP-1",
+    ]);
     const scenarioJoined = scenarioEvidence.map((item) => item.content).join("\n");
     expect(scenarioJoined).toContain("***REDACTED***");
     expect(scenarioJoined).toContain("curl");
@@ -303,5 +307,66 @@ describe("FT01 failure evidence and completion gate", () => {
     expect(extendedContractJoined).not.toContain("secret-hdr-val");
     expect(extendedContractJoined).not.toContain("user:pass");
     expect(extendedContractJoined).not.toContain("secret-123");
+
+    // Context step scoping (__before_all__ included, post-failure passed steps & passing-case steps excluded)
+    // and JSON/form/assertion secret redaction
+    const multiCaseRun = {
+      ...v2Run,
+      items: [
+        {
+          ...v2Run.items[0],
+          stepName: "套件初始化登录",
+          dataCaseName: "__before_all__",
+          status: "passed" as const,
+          responseBodyPreview: JSON.stringify({ access_token: "before-all-secret-tok", ok: true }),
+        },
+        {
+          ...v2Run.items[0],
+          stepName: "正常用例通过步骤",
+          dataCaseName: "case-passed-only",
+          status: "passed" as const,
+        },
+        {
+          ...v2Run.items[0],
+          stepName: "失败用例前置查单",
+          dataCaseName: "case-failing",
+          status: "passed" as const,
+        },
+        {
+          ...v2Run.items[1],
+          stepName: "失败用例核心断言",
+          dataCaseName: "case-failing",
+          status: "failed" as const,
+          requestBody: "client_id=demo&client_secret=form-secret-888",
+          responseBodyPreview: JSON.stringify({ refresh_token: "json-secret-999", status: "ERR" }),
+          assertions: [
+            {
+              type: "jsonpath" as const,
+              expression: "$.refresh_token",
+              operator: "not_exists" as const,
+              passed: false,
+              actual: "json-secret-999",
+              message: 'JSONPath "$.refresh_token" 预期不存在，实际值为 "json-secret-999"',
+            },
+          ],
+        },
+        {
+          ...v2Run.items[0],
+          stepName: "失败后的清理通过步骤",
+          dataCaseName: "case-failing",
+          status: "passed" as const,
+        },
+      ],
+    };
+    const multiCaseEvidence = buildApiV2ScenarioFailureEvidence(multiCaseRun);
+    const ctxEvidences = multiCaseEvidence.filter((e) => e.id.startsWith("EVD-API-V2-CTX-STEP-"));
+    expect(ctxEvidences.map((e) => e.title)).toEqual([
+      "套件初始化登录 前置通过上下文",
+      "失败用例前置查单 前置通过上下文",
+    ]);
+    const multiJoined = multiCaseEvidence.map((e) => e.content).join("\n");
+    expect(multiJoined).not.toContain("before-all-secret-tok");
+    expect(multiJoined).not.toContain("form-secret-888");
+    expect(multiJoined).not.toContain("json-secret-999");
   });
 });

@@ -549,12 +549,62 @@ export const EMPTY_RUNTIME_AUTH: RuntimeAuthDraft = {
   variables: [],
 };
 
-export function buildRuntimeAuthPayload(draft: RuntimeAuthDraft): RuntimeAuthPayload | undefined {
-  const vars: Record<string, string> = {};
+export const VALID_RUNTIME_VAR_NAME_RE = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
+export const FORBIDDEN_RUNTIME_VAR_NAMES = new Set(["__proto__", "constructor", "prototype"]);
+
+export function validateRuntimeAuthDraft(
+  draft: RuntimeAuthDraft,
+  options?: { ignoreVariables?: boolean },
+): string | null {
+  if (options?.ignoreVariables) return null;
+  const seen = new Set<string>();
   for (const item of draft.variables ?? []) {
     const k = item.key.trim();
-    if (k) {
-      vars[k] = item.value;
+    const hasVal = item.value.length > 0;
+    if (!k && !hasVal) continue;
+    if (!k) {
+      return "存在已填写值但未命名变量名的临时变量，请补全或删除该行";
+    }
+    if (!VALID_RUNTIME_VAR_NAME_RE.test(k) || FORBIDDEN_RUNTIME_VAR_NAMES.has(k)) {
+      return `临时变量名「${k}」不合法（仅允许字母/数字/下划线且不能以数字或保留原型名开头）`;
+    }
+    if (seen.has(k)) {
+      return `临时变量名「${k}」重复，请删除重复项`;
+    }
+    seen.add(k);
+    if (!hasVal) {
+      return `临时变量「${k}」的值不能为空，请填写或删除该行`;
+    }
+  }
+  return null;
+}
+
+export function formatRuntimeAuthButtonLabel(draft: RuntimeAuthDraft): string {
+  const varCount = (draft.variables ?? []).filter(
+    (v) => v.key.trim().length > 0 && v.value.length > 0,
+  ).length;
+  const parts: string[] = [];
+  if (draft.type !== "none") parts.push(draft.type);
+  if (varCount > 0) parts.push(`${varCount} 变量`);
+  return parts.length > 0 ? `临时鉴权 (${parts.join(" + ")})` : "临时鉴权";
+}
+
+export function buildRuntimeAuthPayload(
+  draft: RuntimeAuthDraft,
+  options?: { ignoreVariables?: boolean },
+): RuntimeAuthPayload | undefined {
+  const vars: Record<string, string> = {};
+  if (!options?.ignoreVariables) {
+    for (const item of draft.variables ?? []) {
+      const k = item.key.trim();
+      if (
+        k &&
+        item.value.length > 0 &&
+        VALID_RUNTIME_VAR_NAME_RE.test(k) &&
+        !FORBIDDEN_RUNTIME_VAR_NAMES.has(k)
+      ) {
+        vars[k] = item.value;
+      }
     }
   }
   const hasVars = Object.keys(vars).length > 0;

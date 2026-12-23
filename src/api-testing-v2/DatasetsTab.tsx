@@ -35,7 +35,7 @@ import {
   Tag,
   Typography,
 } from "antd";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ProjectEnvironmentRecord } from "../types";
 import {
   apiV2Fetch,
@@ -59,15 +59,33 @@ const { Text } = Typography;
 const { TextArea } = Input;
 
 const VALID_VAR_NAME_RE = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
+const FORBIDDEN_FIELD_NAMES = new Set(["__proto__", "constructor", "prototype"]);
 const SENSITIVE_FIELD_RE =
-  /(^|[_-])(authorization|cookie|set[-_]?cookie|password|passwd|pwd|secret|token|api[-_]?key|apikey|access[-_]?key|private[-_]?key|client[-_]?secret|credential|session[-_]?id|bearer)($|[_-])/i;
+  /(?:authorization|cookie|token|secret|password|passwd|api[-_]?key|access[-_]?key|private[-_]?key|credential|bearer)/i;
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function isGeneratableFieldName(name: string): boolean {
-  return VALID_VAR_NAME_RE.test(name) && !SENSITIVE_FIELD_RE.test(name);
+  return (
+    VALID_VAR_NAME_RE.test(name) &&
+    !FORBIDDEN_FIELD_NAMES.has(name) &&
+    !SENSITIVE_FIELD_RE.test(name)
+  );
+}
+
+function hasRawSchemaProperties(schema: Record<string, unknown> | null | undefined): boolean {
+  if (!isPlainRecord(schema)) return false;
+  if (isPlainRecord(schema.properties) && Object.keys(schema.properties).length > 0) {
+    return true;
+  }
+  if (Array.isArray(schema.allOf)) {
+    for (const sub of schema.allOf) {
+      if (isPlainRecord(sub) && hasRawSchemaProperties(sub)) return true;
+    }
+  }
+  return false;
 }
 
 function hasSchemaProperties(schema: Record<string, unknown> | null | undefined): boolean {
@@ -86,7 +104,9 @@ function hasSchemaProperties(schema: Record<string, unknown> | null | undefined)
 }
 
 function endpointHasGeneratableFields(ep: ApiV2EndpointRecord): boolean {
-  if (hasSchemaProperties(ep.requestSchema)) return true;
+  if (hasRawSchemaProperties(ep.requestSchema)) {
+    return hasSchemaProperties(ep.requestSchema);
+  }
   if (isPlainRecord(ep.defaultBody)) {
     for (const key of Object.keys(ep.defaultBody)) {
       if (isGeneratableFieldName(key)) return true;
@@ -218,7 +238,7 @@ function createDefaultFieldRule(overrides?: Partial<EditableFieldRule>): Editabl
     max: 100,
     decimals: 2,
     valuesText: "",
-    prefix: "ORD-",
+    prefix: "ORD",
     length: 12,
     ...overrides,
   };
@@ -310,6 +330,7 @@ interface DatasetRowCardProps {
   onUpdate: (patch: Partial<EditableRow>) => void;
   onDuplicate: () => void;
   onRemove: () => void;
+  onDraftErrorChange: (rowId: string, error: string | null) => void;
 }
 
 function DatasetRowCard({
@@ -321,10 +342,13 @@ function DatasetRowCard({
   onUpdate,
   onDuplicate,
   onRemove,
+  onDraftErrorChange,
 }: DatasetRowCardProps) {
   const [varEditorMode, setVarEditorMode] = useState<"kv" | "json">("kv");
   const [jsonFieldDrafts, setJsonFieldDrafts] = useState<Record<string, string>>({});
   const [numberFieldDrafts, setNumberFieldDrafts] = useState<Record<string, string>>({});
+  const [keyDrafts, setKeyDrafts] = useState<Record<string, string>>({});
+  const [keyError, setKeyError] = useState<string>("");
 
   const parsedVars = useMemo(() => parseVariablesObject(row.variablesText), [row.variablesText]);
   const entries = useMemo(
@@ -333,6 +357,35 @@ function DatasetRowCard({
   );
   const effectiveMode = parsedVars.ok ? varEditorMode : "json";
 
+  const kvDraftError = useMemo(() => {
+    if (!parsedVars.ok) return null;
+    for (const [k, raw] of Object.entries(numberFieldDrafts)) {
+      if (!Object.prototype.hasOwnProperty.call(parsedVars.obj, k)) continue;
+      if (raw.trim() === "" || !Number.isFinite(Number(raw))) {
+        return `字段「${k}」的数字格式不合法，请修正后再保存`;
+      }
+    }
+    for (const [k, raw] of Object.entries(jsonFieldDrafts)) {
+      if (!Object.prototype.hasOwnProperty.call(parsedVars.obj, k)) continue;
+      try {
+        JSON.parse(raw);
+      } catch {
+        return `字段「${k}」的 JSON 语法有误，请修正后再保存`;
+      }
+    }
+    return null;
+  }, [jsonFieldDrafts, numberFieldDrafts, parsedVars]);
+
+  useEffect(() => {
+    onDraftErrorChange(row.id, kvDraftError);
+  }, [kvDraftError, onDraftErrorChange, row.id]);
+
+  useEffect(() => {
+    return () => {
+      onDraftErrorChange(row.id, null);
+    };
+  }, [onDraftErrorChange, row.id]);
+
   function commitObject(nextObj: Record<string, unknown>) {
     onUpdate({ variablesText: JSON.stringify(nextObj, null, 2) });
   }
@@ -340,9 +393,52 @@ function DatasetRowCard({
   function handleRenameKey(oldKey: string, nextKeyRaw: string) {
     if (!parsedVars.ok) return;
     const nextKey = nextKeyRaw.trim();
-    if (!nextKey || nextKey === oldKey || Object.prototype.hasOwnProperty.call(parsedVars.obj, nextKey)) {
+    const clearKeyDraft = () =>
+      setKeyDrafts((prev) => {
+        if (!(oldKey in prev)) return prev;
+        const copy = { ...prev };
+        delete copy[oldKey];
+        return copy;
+      });
+
+    if (nextKey === oldKey) {
+      clearKeyDraft();
+      setKeyError("");
       return;
     }
+    if (!nextKey) {
+      clearKeyDraft();
+      setKeyError(`字段「${oldKey}」的变量名不能为空，已还原`);
+      return;
+    }
+    if (FORBIDDEN_FIELD_NAMES.has(nextKey)) {
+      clearKeyDraft();
+      setKeyError(`不允许使用保留属性名「${nextKey}」，已还原`);
+      return;
+    }
+    if (Object.prototype.hasOwnProperty.call(parsedVars.obj, nextKey)) {
+      clearKeyDraft();
+      setKeyError(`变量名「${nextKey}」已存在，已还原为「${oldKey}」`);
+      return;
+    }
+
+    setKeyError("");
+    clearKeyDraft();
+    setJsonFieldDrafts((prev) => {
+      if (!(oldKey in prev)) return prev;
+      const copy = { ...prev };
+      copy[nextKey] = copy[oldKey];
+      delete copy[oldKey];
+      return copy;
+    });
+    setNumberFieldDrafts((prev) => {
+      if (!(oldKey in prev)) return prev;
+      const copy = { ...prev };
+      copy[nextKey] = copy[oldKey];
+      delete copy[oldKey];
+      return copy;
+    });
+
     const nextObj: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(parsedVars.obj)) {
       nextObj[k === oldKey ? nextKey : k] = v;
@@ -374,6 +470,25 @@ function DatasetRowCard({
 
   function handleRemoveField(key: string) {
     if (!parsedVars.ok) return;
+    setJsonFieldDrafts((prev) => {
+      if (!(key in prev)) return prev;
+      const copy = { ...prev };
+      delete copy[key];
+      return copy;
+    });
+    setNumberFieldDrafts((prev) => {
+      if (!(key in prev)) return prev;
+      const copy = { ...prev };
+      delete copy[key];
+      return copy;
+    });
+    setKeyDrafts((prev) => {
+      if (!(key in prev)) return prev;
+      const copy = { ...prev };
+      delete copy[key];
+      return copy;
+    });
+    setKeyError("");
     const nextObj = { ...parsedVars.obj };
     delete nextObj[key];
     commitObject(nextObj);
@@ -500,15 +615,31 @@ function DatasetRowCard({
                   value={effectiveMode}
                   onChange={(val) => {
                     if (val === "kv" && !parsedVars.ok) return;
+                    if (val === "json" && kvDraftError) return;
+                    if (val === "kv") {
+                      setJsonFieldDrafts({});
+                      setNumberFieldDrafts({});
+                      setKeyDrafts({});
+                      setKeyError("");
+                    }
                     setVarEditorMode(val);
                   }}
                   options={[
                     { value: "kv", label: "键值编辑", icon: <TableOutlined />, disabled: !parsedVars.ok },
-                    { value: "json", label: "JSON 源码", icon: <CodeOutlined /> },
+                    { value: "json", label: "JSON 源码", icon: <CodeOutlined />, disabled: Boolean(kvDraftError) },
                   ]}
                 />
               </Space>
             </Flex>
+
+            {effectiveMode === "kv" && (kvDraftError || keyError) && (
+              <Alert
+                type={kvDraftError ? "error" : "warning"}
+                showIcon
+                style={{ marginBottom: 8 }}
+                message={kvDraftError || keyError}
+              />
+            )}
 
             {effectiveMode === "kv" ? (
               entries.length === 0 ? (
@@ -540,8 +671,11 @@ function DatasetRowCard({
                         <Input
                           size="small"
                           className="mono-text api-v2-dataset-kv-key"
-                          defaultValue={key}
-                          key={`${row.id}-${key}`}
+                          value={keyDrafts[key] !== undefined ? keyDrafts[key] : key}
+                          onChange={(e) => {
+                            setKeyError("");
+                            setKeyDrafts((prev) => ({ ...prev, [key]: e.target.value }));
+                          }}
                           onBlur={(e) => handleRenameKey(key, e.target.value)}
                           onPressEnter={(e) => handleRenameKey(key, e.currentTarget.value)}
                           placeholder="变量名"
@@ -591,6 +725,10 @@ function DatasetRowCard({
                               onBlur={() => {
                                 setNumberFieldDrafts((prev) => {
                                   if (!(key in prev)) return prev;
+                                  const raw = prev[key];
+                                  if (raw.trim() === "" || !Number.isFinite(Number(raw))) {
+                                    return prev;
+                                  }
                                   const copy = { ...prev };
                                   delete copy[key];
                                   return copy;
@@ -711,6 +849,20 @@ function DatasetDetailPane({
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [saveError, setSaveError] = useState("");
+  const [rowDraftErrors, setRowDraftErrors] = useState<Record<string, string>>({});
+
+  const handleRowDraftError = useCallback((rowId: string, error: string | null) => {
+    setRowDraftErrors((prev) => {
+      if (!error) {
+        if (!(rowId in prev)) return prev;
+        const copy = { ...prev };
+        delete copy[rowId];
+        return copy;
+      }
+      if (prev[rowId] === error) return prev;
+      return { ...prev, [rowId]: error };
+    });
+  }, []);
 
   const [impactScenarios, setImpactScenarios] = useState<ApiV2ReferencingScenarioSummary[]>([]);
   const [impactLoading, setImpactLoading] = useState(true);
@@ -819,6 +971,12 @@ function DatasetDetailPane({
       delete copy[rowId];
       return copy;
     });
+    setRowDraftErrors((prev) => {
+      if (!(rowId in prev)) return prev;
+      const copy = { ...prev };
+      delete copy[rowId];
+      return copy;
+    });
   }
 
   function toggleAllCollapsed() {
@@ -837,6 +995,16 @@ function DatasetDetailPane({
     if (!name.trim()) {
       setSaveError("数据集名称不能为空");
       return;
+    }
+    for (let idx = 0; idx < rows.length; idx += 1) {
+      const r = rows[idx];
+      const draftErr = rowDraftErrors[r.id];
+      if (draftErr) {
+        const msg = `第 ${idx + 1} 行「${r.name || r.id}」存在未修正的输入错误：${draftErr}`;
+        setSaveError(msg);
+        message.error(msg);
+        return;
+      }
     }
     setSaving(true);
     setSaveError("");
@@ -1232,8 +1400,18 @@ function DatasetDetailPane({
                         className="api-v2-tag-filter-chip mono-text"
                         title={`${item.label}：${item.desc}（点击复制）`}
                         onClick={() => {
-                          void navigator.clipboard?.writeText(item.expr);
-                          message.success(`已复制 ${item.expr}`);
+                          void (async () => {
+                            try {
+                              if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+                                await navigator.clipboard.writeText(item.expr);
+                                message.success(`已复制 ${item.expr}`);
+                              } else {
+                                message.warning(`浏览器未开放剪贴板权限，请手动复制：${item.expr}`);
+                              }
+                            } catch {
+                              message.warning(`复制失败，请手动复制：${item.expr}`);
+                            }
+                          })();
                         }}
                       >
                         <span>{item.label}:</span>
@@ -1250,7 +1428,7 @@ function DatasetDetailPane({
           ]}
         />
 
-        {rows.length > 1 && (
+        {(rows.length > 1 || Boolean(rowSearch.trim()) || Boolean(rowTagFilter)) && (
           <Space direction="vertical" size={8} style={{ width: "100%", marginBottom: 12 }}>
             <Input
               allowClear
@@ -1311,6 +1489,7 @@ function DatasetDetailPane({
                 onUpdate={(patch) => updateRow(row.id, patch)}
                 onDuplicate={() => duplicateRow(row)}
                 onRemove={() => removeRow(row.id)}
+                onDraftErrorChange={handleRowDraftError}
               />
             ))}
           </div>
@@ -1356,7 +1535,7 @@ export default function DatasetsTab({
   const [rulesDescription, setRulesDescription] = useState<string>("");
   const [rulesCount, setRulesCount] = useState<number>(10);
   const [fieldRules, setFieldRules] = useState<EditableFieldRule[]>(() => [
-    createDefaultFieldRule({ name: "order_id", kind: "order_id", prefix: "ORD-" }),
+    createDefaultFieldRule({ name: "order_id", kind: "order_id", prefix: "ORD" }),
     createDefaultFieldRule({ name: "amount", kind: "float_range", min: 1, max: 999, decimals: 2 }),
   ]);
   const [previewing, setPreviewing] = useState(false);
@@ -1364,6 +1543,7 @@ export default function DatasetsTab({
   const [factoryError, setFactoryError] = useState<string>("");
   const [saveAction, setSaveAction] = useState<"create" | "append">("create");
   const [saveDatasetName, setSaveDatasetName] = useState<string>("");
+  const [saveDatasetNameTouched, setSaveDatasetNameTouched] = useState<boolean>(false);
   const [appendTargetDatasetId, setAppendTargetDatasetId] = useState<string>("");
   const [committingFactory, setCommittingFactory] = useState(false);
 
@@ -1472,6 +1652,7 @@ export default function DatasetsTab({
     setAppendTargetDatasetId(activeDataset?.id ?? datasets[0]?.id ?? "");
     setSaveAction("create");
     setSaveDatasetName("");
+    setSaveDatasetNameTouched(false);
     setFactoryOpen(true);
   }
 
@@ -1514,7 +1695,7 @@ export default function DatasetsTab({
     }
 
     const effectiveName =
-      (saveMode === "create" ? saveDatasetName.trim() : "") ||
+      (saveMode === "create" && saveDatasetNameTouched ? saveDatasetName.trim() : "") ||
       rulesDatasetName.trim() ||
       previewDraft?.name ||
       "自定义规则测试数据集";
@@ -1549,7 +1730,9 @@ export default function DatasetsTab({
         },
       );
       setPreviewDraft(res.draft);
-      setSaveDatasetName((prev) => prev.trim() || res.draft.name);
+      if (!saveDatasetNameTouched) {
+        setSaveDatasetName(res.draft.name);
+      }
       message.success(`已生成预览：共 ${res.draft.rows.length} 行测试数据`);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "生成数据预览失败";
@@ -1819,6 +2002,7 @@ export default function DatasetsTab({
               setFactorySource(val);
               setPreviewDraft(null);
               setSaveDatasetName("");
+              setSaveDatasetNameTouched(false);
               setFactoryError("");
             }}
             options={[
@@ -1853,6 +2037,7 @@ export default function DatasetsTab({
                     setFactoryEndpointId(val);
                     setPreviewDraft(null);
                     setSaveDatasetName("");
+                    setSaveDatasetNameTouched(false);
                     setFactoryError("");
                   }}
                   options={factoryEndpointOptions.options}
@@ -1892,7 +2077,13 @@ export default function DatasetsTab({
                   <Input
                     size="small"
                     value={rulesDatasetName}
-                    onChange={(e) => setRulesDatasetName(e.target.value)}
+                    onChange={(e) => {
+                      const nextVal = e.target.value;
+                      setRulesDatasetName(nextVal);
+                      if (!saveDatasetNameTouched) {
+                        setSaveDatasetName(nextVal);
+                      }
+                    }}
                     placeholder="例如：批量订单规则数据集"
                   />
                 </div>
@@ -2028,7 +2219,7 @@ export default function DatasetsTab({
                           className="mono-text"
                           addonBefore="前缀"
                           style={{ width: 180 }}
-                          placeholder="ORD-"
+                          placeholder="ORD"
                           value={rule.prefix}
                           onChange={(e) => updateFieldRule(rule.id, { prefix: e.target.value })}
                         />
@@ -2123,7 +2314,10 @@ export default function DatasetsTab({
                 addonBefore="新数据集名称"
                 placeholder="留空则使用默认生成名称"
                 value={saveDatasetName}
-                onChange={(e) => setSaveDatasetName(e.target.value)}
+                onChange={(e) => {
+                  setSaveDatasetName(e.target.value);
+                  setSaveDatasetNameTouched(true);
+                }}
               />
             ) : (
               <Select

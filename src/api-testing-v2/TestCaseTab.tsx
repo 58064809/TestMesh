@@ -52,9 +52,11 @@ import {
   buildRuntimeAuthPayload,
   formatDurationMs,
   formatJsonSafe,
+  formatRuntimeAuthButtonLabel,
   formatShortTime,
   parseScenarioYamlToDoc,
   serializeScenarioDocToYaml,
+  validateRuntimeAuthDraft,
   type ApiAssertionOperator,
   type ApiAssertionType,
   type ApiAssertionV2,
@@ -159,7 +161,8 @@ function parseExpectedInput(raw: string): unknown {
 }
 
 function formatExpectedValue(val: unknown): string {
-  if (val === undefined || val === null) return "";
+  if (val === undefined) return "";
+  if (val === null) return "null";
   if (typeof val === "string") return val;
   return JSON.stringify(val);
 }
@@ -251,7 +254,7 @@ function ScenarioDetailPane({
         }
       })
       .catch(() => {
-        if (active) setVersions([scenario]);
+        // Keep initial versions list on transient fetch error
       })
       .finally(() => {
         if (active) setDetailLoading(false);
@@ -259,7 +262,7 @@ function ScenarioDetailPane({
     return () => {
       active = false;
     };
-  }, [projectId, scenario]);
+  }, [projectId, scenario.id, scenario.updatedAt]);
 
   const endpointsById = useMemo(() => new Map(endpoints.map((ep) => [ep.id, ep])), [endpoints]);
   const endpointsByKey = useMemo(() => {
@@ -566,6 +569,12 @@ function ScenarioDetailPane({
       message.warning("请先选择测试环境");
       return;
     }
+    const authErr = validateRuntimeAuthDraft(authDraft);
+    if (authErr) {
+      setAuthVisible(true);
+      message.warning(authErr);
+      return;
+    }
     if (mode === "debug" && isDraft && isDirty) {
       const savedOk = await handleSaveDraft(true);
       if (!savedOk) return;
@@ -865,18 +874,14 @@ function ScenarioDetailPane({
               size="small"
               icon={<LockOutlined />}
               type={
-                authDraft.type !== "none" || (authDraft.variables ?? []).some((v) => v.key.trim())
+                authDraft.type !== "none" ||
+                (authDraft.variables ?? []).some((v) => v.key.trim() && v.value.length > 0)
                   ? "primary"
                   : "default"
               }
               onClick={() => setAuthVisible((v) => !v)}
             >
-              临时鉴权
-              {authDraft.type !== "none"
-                ? ` (${authDraft.type})`
-                : (authDraft.variables ?? []).filter((v) => v.key.trim()).length > 0
-                  ? ` (${(authDraft.variables ?? []).filter((v) => v.key.trim()).length} 变量)`
-                  : ""}
+              {formatRuntimeAuthButtonLabel(authDraft)}
             </Button>
             <Button
               size="small"
@@ -1590,7 +1595,9 @@ function ScenarioDetailPane({
                                 />
                                 {asrt.type === "json_schema" ? (
                                   <Text type="secondary" style={{ flex: 1, minWidth: 200, fontSize: 12 }}>
-                                    自动校验响应是否符合所选接口在 OpenAPI 中对应状态码的 Response Schema
+                                    {asrt.schema && Object.keys(asrt.schema).length > 0
+                                      ? `自定义内联 JSON Schema 校验（含 ${Object.keys(asrt.schema).join(", ")}，可切「YAML 源码」查看或修改）`
+                                      : "自动校验响应是否符合所选接口在 OpenAPI 中对应状态码的 Response Schema"}
                                   </Text>
                                 ) : (
                                   <>
@@ -1883,7 +1890,25 @@ function ScenarioDetailPane({
                 </Flex>
 
                 {activeRun.error && (
-                  <Alert type="error" showIcon message={activeRun.error} style={{ marginBottom: 8 }} />
+                  <Alert
+                    type={activeRun.status === "failed" ? "warning" : "error"}
+                    showIcon
+                    style={{ marginBottom: 8 }}
+                    message={
+                      activeRun.status === "failed"
+                        ? "业务断言未通过（用例捕获到接口实际行为与预期不符，非 TestMesh 系统异常）"
+                        : "场景执行异常"
+                    }
+                    description={
+                      <Space direction="vertical" size={2} style={{ width: "100%" }}>
+                        {activeRun.error.split(/;\s+/).filter(Boolean).map((line, lineIdx) => (
+                          <Text key={lineIdx} className="mono-text" style={{ fontSize: 12 }}>
+                            • {line}
+                          </Text>
+                        ))}
+                      </Space>
+                    }
+                  />
                 )}
 
                 <Collapse
@@ -1929,10 +1954,14 @@ function ScenarioDetailPane({
                                 <span className="mono-text">{a.type}</span>
                                 {a.expression && <span className="mono-text">{a.expression}</span>}
                                 {a.operator && <span className="mono-text">{a.operator}</span>}
-                                <span className="mono-text">期望: {formatExpectedValue(a.expected)}</span>
-                                <span className="mono-text" style={{ color: "var(--tm-text-secondary)" }}>
-                                  实际: {formatExpectedValue(a.actual)}
-                                </span>
+                                {a.operator !== "exists" && a.operator !== "not_exists" && a.expected !== undefined && (
+                                  <span className="mono-text">期望: {formatExpectedValue(a.expected)}</span>
+                                )}
+                                {!(a.type === "json_schema" && a.passed && a.actual === undefined) && (
+                                  <span className="mono-text" style={{ color: "var(--tm-text-secondary)" }}>
+                                    实际: {a.actual === undefined ? "(不存在)" : formatExpectedValue(a.actual)}
+                                  </span>
+                                )}
                                 {a.message && <Text type="secondary">({a.message})</Text>}
                               </div>
                             ))}

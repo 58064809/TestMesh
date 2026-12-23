@@ -31,6 +31,7 @@ import {
   ApiScenarioDocumentV2Schema,
   RuntimeAuthInputSchema,
   assertNoSensitiveKeys,
+  assertScenarioNoPersistedSecrets,
   computeContentSha256,
   extractScenarioReferences,
   isSensitiveKey,
@@ -3747,5 +3748,207 @@ describe("API Testing V2 Built-In Crypto/Time Functions & Ordered Variable Pre-E
     expect(result.dataCases[0].status).toBe("error");
     expect(result.dataCases[0].error).toMatch(/Unsupported function/i);
     expect(teardownCalled).toBe(true);
+  });
+
+  it("enforces pro-review security hardening: secret redaction across outputs, strict placeholder & body checks, expression bounds, component input order, and data-factory prefix fixes", async () => {
+    // 1. Schema hardening: prototype var names, empty runtimeAuth.variables, partial template bypass, raw request.body secrets
+    expect(
+      RuntimeAuthInputSchema.safeParse({
+        type: "none",
+        variables: JSON.parse('{"__proto__":"x"}') as Record<string, string>,
+      }).success,
+    ).toBe(false);
+    expect(
+      RuntimeAuthInputSchema.safeParse({
+        type: "none",
+        variables: { constructor: "x" },
+      }).success,
+    ).toBe(false);
+    expect(
+      RuntimeAuthInputSchema.safeParse({
+        type: "none",
+        variables: { app_secret: "" },
+      }).success,
+    ).toBe(false);
+
+    expect(() =>
+      assertScenarioNoPersistedSecrets(
+        ApiScenarioDocumentV2Schema.parse({
+          format: API_V2_YAML_FORMAT,
+          name: "partial-secret-bypass",
+          steps: [
+            {
+              kind: "request",
+              name: "bypass",
+              request: {
+                method: "POST",
+                path: "/v1/auth",
+                headers: { Authorization: "Bearer sk-live-secret-${nonce}" },
+              },
+            },
+          ],
+        }),
+      ),
+    ).toThrow(/硬编码敏感凭据|占位符/);
+
+    expect(() =>
+      assertScenarioNoPersistedSecrets(
+        ApiScenarioDocumentV2Schema.parse({
+          format: API_V2_YAML_FORMAT,
+          name: "raw-body-secret",
+          steps: [
+            {
+              kind: "request",
+              name: "raw-form",
+              request: {
+                method: "POST",
+                path: "/v1/login",
+                body: "client_id=qa&client_secret=super-raw-secret-123",
+              },
+            },
+          ],
+        }),
+      ),
+    ).toThrow(/硬编码敏感凭据|敏感字段/);
+
+    // 2. Expression hardening: 6-level nesting succeeds (7 fails), safe int errors do not leak secret value, bounds checks
+    expect(
+      interpolateValue("${lower(upper(lower(upper(lower(upper('AbC'))))))}", {}),
+    ).toBe("abc");
+    expect(() =>
+      interpolateValue("${lower(upper(lower(upper(lower(upper(lower('AbC')))))))}", {}),
+    ).toThrow(/nesting depth/i);
+    expect(() =>
+      interpolateValue("${timestamp_offset(secret_key)}", { secret_key: "ultra-secret-val-999" }),
+    ).toThrow(/received string/);
+    try {
+      interpolateValue("${timestamp_offset(secret_key)}", { secret_key: "ultra-secret-val-999" });
+    } catch (err) {
+      expect(err instanceof Error ? err.message : String(err)).not.toContain("ultra-secret-val-999");
+    }
+    expect(() => interpolateValue("${random_int(0, 9007199254740991)}", {})).toThrow(/range/i);
+    expect(() => interpolateValue("${now_iso_offset(999999999999999)}", {})).toThrow(/out of valid/i);
+
+    // 3. Runner: runtimeAuth.variables scrubbed everywhere + sensitive jsonpath assertion redacted + component inputs before variables
+    const rawSecret = "mega-secret-signing-token-778899";
+    const fetchImpl: typeof fetch = async (url, init) => {
+      const urlStr = String(url);
+      if (urlStr.includes("/v1/comp-check")) {
+        const body = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+        return new Response(JSON.stringify({ derived_ok: body.derived === "prefix:from-caller" }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      return new Response(
+        JSON.stringify({
+          echo: `received ${rawSecret}`,
+          access_token: "leaked-access-token-abc",
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    };
+
+    const runRes = await runApiScenarioV2({
+      document: {
+        format: API_V2_YAML_FORMAT,
+        name: "脱敏与组件变量顺序回归",
+        steps: [
+          {
+            kind: "include",
+            name: "调用组件验证 inputs 优先",
+            component_ref: "comp_with_derived_var",
+            inputs: { caller_val: "from-caller" },
+          },
+          {
+            kind: "request",
+            name: "携带临时变量并触发敏感字段断言失败",
+            request: {
+              method: "POST",
+              path: "/v1/echo/${sign_salt}",
+              json: { payload: "${sign_salt}" },
+            },
+            expected_status: 200,
+            captures: [{ name: "echo_val", type: "jsonpath", expression: "$.echo" }],
+            assertions: [
+              { type: "jsonpath", expression: "$.access_token", operator: "not_exists" },
+            ],
+          },
+        ],
+      },
+      baseUrl: "http://127.0.0.1:3901",
+      runtimeAuth: {
+        type: "none",
+        variables: { sign_salt: rawSecret },
+      },
+      componentsByName: {
+        comp_with_derived_var: {
+          lineageId: "lin-derived",
+          name: "comp_with_derived_var",
+          document: {
+            format: API_V2_YAML_FORMAT,
+            name: "comp_with_derived_var",
+            asset_kind: "component",
+            variables: { derived: "${concat('prefix:', caller_val)}" },
+            steps: [
+              {
+                kind: "request",
+                name: "验证派生变量",
+                request: { method: "POST", path: "/v1/comp-check", json: { derived: "${derived}" } },
+                expected_status: 200,
+                assertions: [{ type: "jsonpath", expression: "$.derived_ok", operator: "==", expected: true }],
+              },
+            ],
+          },
+        },
+      },
+      fetchImpl,
+    });
+
+    const derivedStep = runRes.items.find((item) => item.stepName === "验证派生变量");
+    const echoStep = runRes.items.find((item) => item.stepName === "携带临时变量并触发敏感字段断言失败");
+    expect(derivedStep?.status).toBe("passed");
+    expect(echoStep?.status).toBe("failed");
+    const serialized = JSON.stringify(runRes);
+    expect(serialized).not.toContain(rawSecret);
+    expect(serialized).not.toContain("leaked-access-token-abc");
+    expect(echoStep?.resolvedUrl).toContain(REDACTED_PLACEHOLDER);
+    const tokenAssertion = echoStep?.assertions.find((a) => a.expression === "$.access_token");
+    expect(tokenAssertion?.passed).toBe(false);
+    expect(tokenAssertion?.actual).toBe(REDACTED_PLACEHOLDER);
+
+    // 4. Data factory prefix & order_id double-hyphen fix
+    const factoryDraft = generateDatasetFromFieldRules({
+      datasetName: "规则测试",
+      count: 2,
+      rules: [
+        { name: "order_id", kind: "order_id", prefix: "ORD-" },
+        { name: "seq_id", kind: "sequence", prefix: "SEQ-", min: 10 },
+        { name: "code", kind: "string_length", prefix: "PRE_", length: 8 },
+      ],
+    });
+    expect(String(factoryDraft.rows[0].variables.order_id)).toMatch(/^ORD-\d{8}-0001$/);
+    expect(String(factoryDraft.rows[0].variables.order_id)).not.toContain("ORD--");
+    expect(factoryDraft.rows[0].variables.seq_id).toBe("SEQ-10");
+    expect(factoryDraft.rows[1].variables.seq_id).toBe("SEQ-11");
+    expect(String(factoryDraft.rows[0].variables.code)).toMatch(/^PRE_.{4}$/);
+    expect(String(factoryDraft.rows[0].variables.code)).toHaveLength(8);
+
+    const clampedDraft = generateDatasetFromEndpointSchema({
+      endpointName: "长文本接口",
+      module: "test",
+      method: "POST",
+      path: "/v1/long",
+      requestSchema: {
+        type: "object",
+        properties: {
+          bio: { type: "string", maxLength: 5000 },
+        },
+      },
+      modes: ["boundary"],
+    });
+    const maxLenRow = clampedDraft.rows.find((r) => r.name.includes("bio"));
+    expect(maxLenRow?.name).toContain("2000");
+    expect(String(maxLenRow?.variables.bio)).toHaveLength(2000);
   });
 });
