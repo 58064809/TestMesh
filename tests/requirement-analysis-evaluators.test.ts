@@ -13,14 +13,14 @@ const readJsonl = async (relative: string) => (await readFile(path.join(root, re
   .trim().split(/\r?\n/).map((line) => JSON.parse(line));
 
 describe("requirement analysis evaluator datasets", () => {
-  it("contains exactly 60 controlled calibration samples with the declared balance", async () => {
+  it("contains exactly 120 controlled calibration samples with the declared balance", async () => {
     const rows = (await readJsonl("evaluation/datasets/evaluator_benchmark/smart_shopping_v1.1/calibration_samples.jsonl"))
       .map((row) => EvaluatorCalibrationSampleSchema.parse(row));
-    expect(rows).toHaveLength(60);
-    expect(rows.filter((row) => row.evaluator_kind === "code")).toHaveLength(30);
-    expect(rows.filter((row) => row.evaluator_kind === "llm_judge")).toHaveLength(30);
-    expect(rows.filter((row) => row.expected.verdict === "PASS")).toHaveLength(20);
-    expect(rows.filter((row) => row.expected.verdict === "FAIL")).toHaveLength(40);
+    expect(rows).toHaveLength(120);
+    expect(rows.filter((row) => row.evaluator_kind === "code")).toHaveLength(60);
+    expect(rows.filter((row) => row.evaluator_kind === "llm_judge")).toHaveLength(60);
+    expect(rows.filter((row) => row.expected.verdict === "PASS")).toHaveLength(50);
+    expect(rows.filter((row) => row.expected.verdict === "FAIL")).toHaveLength(70);
   });
 
   it("classifies every controlled Code Evaluator sample exactly", async () => {

@@ -27,13 +27,13 @@ const client = createClient({ options: { baseUrl: endpoint } });
 
 const fullDataset = await createDataset({
   client,
-  name: "testmesh-requirement-analysis-evaluator-calibration-smart-shopping-v1",
-  description: "60 条需求分析 Evaluator 校准样本：30 条确定性断言、30 条独立 LLM Judge；Gold 为候选标注，尚待人工双标。",
+  name: "testmesh-requirement-analysis-evaluator-calibration-smart-shopping-v1-1",
+  description: "120 条需求分析 Evaluator 校准样本：60 条确定性断言、60 条独立 LLM Judge；Gold 为候选标注，尚待人工双标。",
   examples: samples.map((sample) => ({
     id: sample.sample_id,
     input: { sampleId: sample.sample_id, evaluatorKind: sample.evaluator_kind, evaluator: sample.evaluator, slice: sample.slice, payload: sample.input },
     output: sample.expected,
-    metadata: { annotationStatus: sample.annotation_status, datasetVersion: "1.0.0-candidate", expectedWithheldFromRuntime: true },
+    metadata: { annotationStatus: sample.annotation_status, datasetVersion: "1.1.0-candidate", expectedWithheldFromRuntime: true },
     splits: ["calibration", sample.evaluator_kind, sample.slice],
   })),
 });
@@ -41,8 +41,8 @@ const fullDatasetRecord = await getDataset({ client, dataset: { datasetId: fullD
 
 const codeDataset = await createDataset({
   client,
-  name: "testmesh-requirement-analysis-code-evaluator-calibration-v1",
-  description: "30 条由受控变异构造的 Code Evaluator 校准样本。",
+  name: "testmesh-requirement-analysis-code-evaluator-calibration-v1-1",
+  description: "60 条由受控变异构造的 Code Evaluator 校准样本。",
   examples: codeSamples.map((sample) => ({
     id: sample.sample_id, input: { sampleId: sample.sample_id }, output: sample.expected,
     metadata: { evaluator: sample.evaluator, slice: sample.slice, evidenceClass: "controlled-by-construction" },
@@ -70,8 +70,8 @@ const codeExperiment = await runExperiment({
 
 const judgeBatchDataset = await createDataset({
   client,
-  name: "testmesh-requirement-analysis-llm-judge-batch-calibration-v1",
-  description: "三次独立批量执行同一 Judge Prompt；每次覆盖30条语义样本，expected 不传给模型。",
+  name: "testmesh-requirement-analysis-llm-judge-batch-calibration-v1-1",
+  description: "三次独立批量执行同一 Judge Prompt；每次覆盖60条语义样本，expected 不传给模型。",
   examples: [1, 2, 3].map((repeat) => ({
     id: `JUDGE-REPEAT-${repeat}`, input: { repeat, sampleIds: judgeSamples.map((sample) => sample.sample_id) },
     output: { labels: Object.fromEntries(judgeSamples.map((sample) => [sample.sample_id, sample.expected])) },

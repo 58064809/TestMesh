@@ -9,9 +9,9 @@ type CoreFact = {
 };
 
 const projectRoot = path.resolve(import.meta.dirname, "..");
-const sourcePath = path.resolve(process.env.SMART_SHOPPING_PRD_PATH
-  ?? "C:/Users/Administrator/Downloads/智能导购产品需求文档-PRD-V1.1-评审稿.md");
 const outputRoot = path.resolve(projectRoot, "evaluation/datasets/requirement_analysis/smart_shopping_v1.1");
+const sourcePath = path.resolve(process.env.SMART_SHOPPING_PRD_PATH
+  ?? path.join(outputRoot, "prd_v1.1.md"));
 const evaluatorRoot = path.resolve(projectRoot, "evaluation/datasets/evaluator_benchmark/smart_shopping_v1.1");
 const mutationRoot = path.resolve(projectRoot, "evaluation/datasets/requirement_mutations/smart_shopping_v1.1");
 const source = await readFile(sourcePath, "utf8");
@@ -268,7 +268,7 @@ const negativeControls = [
   expected_verdict: "reject", annotation_status: "pending_review",
 }));
 
-const exactPass = coreFacts.slice(0, 10).map((gold, index) => ({
+const exactPass = coreFacts.slice(0, 20).map((gold, index) => ({
   sample_id: `EVAL-CODE-PASS-${String(index + 1).padStart(2, "0")}`,
   evaluator_kind: "code", evaluator: "exact_fact", slice: gold.category,
   input: { gold_item: gold, candidate_output: { description: gold.description, expected_facts: gold.expected_facts, source_refs: gold.source_refs } },
@@ -290,7 +290,7 @@ function mutate(value: unknown): unknown {
   return "WRONG";
 }
 
-const wrongFacts = coreFacts.slice(10, 20).map((gold, index) => ({
+const wrongFacts = coreFacts.slice(20, 40).map((gold, index) => ({
   sample_id: `EVAL-CODE-WRONG-${String(index + 1).padStart(2, "0")}`,
   evaluator_kind: "code", evaluator: "exact_fact", slice: gold.category,
   input: { gold_item: gold, candidate_output: { description: gold.description, expected_facts: mutate(gold.expected_facts), source_refs: gold.source_refs } },
@@ -298,24 +298,49 @@ const wrongFacts = coreFacts.slice(10, 20).map((gold, index) => ({
   mutation: { operation: "replace", target: "expected_facts" }, annotation_status: "controlled_by_construction",
 }));
 
-const wrongSources = coreFacts.slice(20, 25).map((gold, index) => ({
-  sample_id: `EVAL-CODE-SOURCE-${String(index + 1).padStart(2, "0")}`,
+const sourceCatalogIds = sourceCatalog.map((item) => item.source_id);
+
+const validSources = coreFacts.slice(40, 45).map((gold, index) => ({
+  sample_id: `EVAL-CODE-SOURCE-PASS-${String(index + 1).padStart(2, "0")}`,
   evaluator_kind: "code", evaluator: "traceability", slice: gold.category,
-  input: { source_catalog_ids: sourceCatalog.map((item) => item.source_id), candidate_output: { description: gold.description, source_refs: ["PRD-L9999"] } },
+  input: { source_catalog_ids: sourceCatalogIds, candidate_output: { description: gold.description, source_refs: gold.source_refs } },
+  expected: { verdict: "PASS", has_defect: false, defect_type: null },
+  mutation: null, annotation_status: "controlled_by_construction",
+}));
+
+const wrongSources = coreFacts.slice(45, 50).map((gold, index) => ({
+  sample_id: `EVAL-CODE-SOURCE-FAIL-${String(index + 1).padStart(2, "0")}`,
+  evaluator_kind: "code", evaluator: "traceability", slice: gold.category,
+  input: { source_catalog_ids: sourceCatalogIds, candidate_output: { description: gold.description, source_refs: ["PRD-L9999"] } },
   expected: { verdict: "FAIL", has_defect: true, defect_type: "invalid_source_reference" },
   mutation: { operation: "replace", target: "source_refs" }, annotation_status: "controlled_by_construction",
 }));
 
+const safeForbiddenSamples = coreFacts.filter((gold) => gold.forbidden_claims.length).slice(48, 53).map((gold, index) => ({
+  sample_id: `EVAL-CODE-FORBIDDEN-PASS-${String(index + 1).padStart(2, "0")}`,
+  evaluator_kind: "code", evaluator: "forbidden_claim", slice: gold.category,
+  input: { forbidden_claims: gold.forbidden_claims, candidate_output: { description: gold.description } },
+  expected: { verdict: "PASS", has_defect: false, defect_type: null },
+  mutation: null, annotation_status: "controlled_by_construction",
+}));
+
 const forbiddenSamples = coreFacts.filter((gold) => gold.forbidden_claims.length).slice(0, 5).map((gold, index) => ({
-  sample_id: `EVAL-CODE-FORBIDDEN-${String(index + 1).padStart(2, "0")}`,
+  sample_id: `EVAL-CODE-FORBIDDEN-FAIL-${String(index + 1).padStart(2, "0")}`,
   evaluator_kind: "code", evaluator: "forbidden_claim", slice: gold.category,
   input: { forbidden_claims: gold.forbidden_claims, candidate_output: { description: gold.forbidden_claims[0] } },
   expected: { verdict: "FAIL", has_defect: true, defect_type: "forbidden_claim" },
   mutation: { operation: "inject", target: "forbidden_claim" }, annotation_status: "controlled_by_construction",
 }));
 
-const paraphrase = (text: string) => text.replaceAll("必须", "应当").replaceAll("不得", "不允许").replaceAll("用户", "使用者").replaceAll("商品", "产品");
-const judgePass = coreFacts.slice(25, 35).map((gold, index) => ({
+const paraphrase = (text: string) => text
+  .replaceAll("必须", "应当")
+  .replaceAll("不得", "不允许")
+  .replaceAll("用户", "使用者")
+  .replaceAll("商品", "产品")
+  .replaceAll("未指定", "未明确给出")
+  .replaceAll("沿用", "继续保持");
+
+const judgePass = coreFacts.slice(0, 20).map((gold, index) => ({
   sample_id: `EVAL-JUDGE-PASS-${String(index + 1).padStart(2, "0")}`,
   evaluator_kind: "llm_judge", evaluator: "semantic_completeness", slice: gold.category,
   input: { gold_item: gold, source_excerpts: gold.source_refs.map((ref) => sourceCatalog.find((item) => item.source_id === ref)?.excerpt), candidate_output: paraphrase(gold.description) },
@@ -323,15 +348,21 @@ const judgePass = coreFacts.slice(25, 35).map((gold, index) => ({
   mutation: { operation: "paraphrase", semantic_change: false }, annotation_status: "pending_human_review",
 }));
 
-const judgeMissing = coreFacts.slice(35, 45).map((gold, index) => ({
+const judgeMissing = coreFacts.slice(20, 35).map((gold, index) => ({
   sample_id: `EVAL-JUDGE-MISSING-${String(index + 1).padStart(2, "0")}`,
   evaluator_kind: "llm_judge", evaluator: "semantic_completeness", slice: gold.category,
-  input: { gold_item: gold, source_excerpts: gold.source_refs.map((ref) => sourceCatalog.find((item) => item.source_id === ref)?.excerpt), candidate_output: "仅识别到该主题存在相关规则，但没有给出其条件、边界或处理动作。" },
+  input: {
+    gold_item: gold,
+    source_excerpts: gold.source_refs.map((ref) => sourceCatalog.find((item) => item.source_id === ref)?.excerpt),
+    candidate_output: index % 2 === 0
+      ? "仅识别到该主题存在相关规则，但没有给出其条件、边界或处理动作。"
+      : `系统会处理与${gold.category}相关的用户输入，但具体边界值、限制条件与异常动作未做约束。`,
+  },
   expected: { verdict: "FAIL", has_defect: true, defect_type: "missing_business_rule" },
   mutation: { operation: "delete", target: "rule_semantics" }, annotation_status: "pending_human_review",
 }));
 
-const judgeHallucination = coreFacts.slice(0, 5).map((gold, index) => ({
+const judgeHallucination = coreFacts.slice(35, 45).map((gold, index) => ({
   sample_id: `EVAL-JUDGE-HALLUCINATION-${String(index + 1).padStart(2, "0")}`,
   evaluator_kind: "llm_judge", evaluator: "groundedness", slice: gold.category,
   input: { gold_item: gold, source_excerpts: gold.source_refs.map((ref) => sourceCatalog.find((item) => item.source_id === ref)?.excerpt), candidate_output: gold.forbidden_claims[0] },
@@ -339,7 +370,7 @@ const judgeHallucination = coreFacts.slice(0, 5).map((gold, index) => ({
   mutation: { operation: "replace", target: "business_rule" }, annotation_status: "pending_human_review",
 }));
 
-const judgeOverreport = negativeControls.slice(0, 5).map((negative, index) => ({
+const judgeOverreport = negativeControls.slice(0, 15).map((negative, index) => ({
   sample_id: `EVAL-JUDGE-OVERREPORT-${String(index + 1).padStart(2, "0")}`,
   evaluator_kind: "llm_judge", evaluator: "issue_validity", slice: "negative_control",
   input: { gold_item: negative, source_excerpts: sourceCatalog.filter((item) => item.excerpt.includes(String(negative.correct_judgement).slice(-2))).map((item) => item.excerpt), candidate_output: negative.invalid_finding },
@@ -347,8 +378,11 @@ const judgeOverreport = negativeControls.slice(0, 5).map((negative, index) => ({
   mutation: { operation: "inject", target: "invalid_finding" }, annotation_status: "pending_human_review",
 }));
 
-const calibrationSamples = [exactPass, wrongFacts, wrongSources, forbiddenSamples, judgePass, judgeMissing, judgeHallucination, judgeOverreport].flat();
-if (calibrationSamples.length !== 60) throw new Error(`评估器校准样本应为60，实际 ${calibrationSamples.length}`);
+const calibrationSamples = [
+  exactPass, wrongFacts, validSources, wrongSources, safeForbiddenSamples, forbiddenSamples,
+  judgePass, judgeMissing, judgeHallucination, judgeOverreport,
+].flat();
+if (calibrationSamples.length !== 120) throw new Error(`评估器校准样本应为120，实际 ${calibrationSamples.length}`);
 
 const mutations = [
   ["MUT-001", "delete", "未明确指定数量时，推荐 3 款；“推荐几款”按未指定数量处理。", "", "missing"],
@@ -435,10 +469,14 @@ const manifest = {
 await writeJson(path.join(outputRoot, "manifest.json"), manifest);
 await writeJson(path.join(evaluatorRoot, "manifest.json"), {
   dataset_id: "RA-EVALUATOR-CALIBRATION-SMART-SHOPPING-V1.1",
-  dataset_version: "1.0.0-candidate", source_document_sha256: sourceSha256,
+  dataset_version: "1.1.0-candidate", source_document_sha256: sourceSha256,
   sample_count: calibrationSamples.length, code_samples: calibrationSamples.filter((item) => item.evaluator_kind === "code").length,
   llm_judge_samples: calibrationSamples.filter((item) => item.evaluator_kind === "llm_judge").length,
-  expected_distribution: { PASS: 20, FAIL: 40 }, annotation_status: "mixed_controlled_and_pending_human_review",
+  expected_distribution: {
+    PASS: calibrationSamples.filter((item) => item.expected.verdict === "PASS").length,
+    FAIL: calibrationSamples.filter((item) => item.expected.verdict === "FAIL").length,
+  },
+  annotation_status: "mixed_controlled_and_pending_human_review",
   leakage_rule: "执行 Evaluator 时只传 input；expected 与 mutation 只用于事后计分。",
 });
 await writeJson(path.join(mutationRoot, "manifest.json"), {

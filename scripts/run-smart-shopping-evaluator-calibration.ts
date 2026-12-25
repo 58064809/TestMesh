@@ -40,7 +40,7 @@ const codeAssessment = assessEvaluatorCalibration({
   calibratedBy: "controlled-by-construction",
   calibrationNote: "受控变异自动生成，标签由变异操作确定；不是业务 Gold 人工签署。",
   thresholds: {
-    minimumSamples: 30, minimumAccuracyPct: 100, minimumMacroF1Pct: 100,
+    minimumSamples: 60, minimumAccuracyPct: 100, minimumMacroF1Pct: 100,
     minimumPerLabelRecallPct: 100, minimumRepeatAgreementPct: 100,
     minimumWorstSliceAccuracyPct: 100, minimumDoubleAnnotatedPct: 0,
   },
@@ -83,7 +83,7 @@ const judgeAssessment = judgeRuns.length === 3 ? assessEvaluatorCalibration({
   calibratedBy: "pending-human-adjudication",
   calibrationNote: "三次独立 Judge 重复；预期标签来自候选标注，尚未完成双人复核，因此不得作为正式校准通过证据。",
   thresholds: {
-    minimumSamples: 30, minimumAccuracyPct: 95, minimumMacroF1Pct: 95,
+    minimumSamples: 60, minimumAccuracyPct: 95, minimumMacroF1Pct: 95,
     minimumPerLabelRecallPct: 95, minimumRepeatAgreementPct: 95,
     minimumWorstSliceAccuracyPct: 90, minimumDoubleAnnotatedPct: 20,
   },

@@ -20,7 +20,7 @@
     "explicit_open_issues": 5,
     "inferred_issues": 9,
     "negative_controls": 15,
-    "evaluator_calibration_samples": 60,
+    "evaluator_calibration_samples": 120,
     "mutations": 20
   },
   "limitations": [

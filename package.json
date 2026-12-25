@@ -56,7 +56,6 @@
     "quality:run-requirement-analysis-agent": "tsx scripts/run-smart-shopping-requirement-analysis-quality.ts",
     "test:requirement-analysis-evaluators": "vitest run tests/requirement-analysis-evaluators.test.ts --maxWorkers=1",
     "quality:run-full-pipeline": "tsx scripts/run-full-quality-pipeline.ts",
-    "quality:calibrate-evaluator": "tsx scripts/run-controlled-evaluator-calibration.ts",
     "quality:calibrate-requirement-review": "tsx scripts/calibrate-requirement-review-evaluator.ts",
     "auth:create-user": "tsx scripts/create-user.ts",
     "migrate:deepagents": "tsx scripts/migrate-deepagents.ts",

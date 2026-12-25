@@ -103,25 +103,32 @@ const CalibrationJudgeResultSchema = z.object({ results: z.array(CalibrationJudg
 export async function runCalibrationJudge(input: {
   model: BaseChatModel;
   samples: EvaluatorCalibrationSample[];
+  batchSize?: number;
 }) {
   if (input.samples.some((sample) => sample.evaluator_kind !== "llm_judge")) throw new Error("Judge 批次混入了 Code 样本");
-  const safeInputs = input.samples.map((sample) => ({
-    sampleId: sample.sample_id, evaluator: sample.evaluator, slice: sample.slice, input: sample.input,
-  }));
+  const batchSize = input.batchSize ?? 20;
   const structured = input.model.withStructuredOutput(CalibrationJudgeResultSchema, {
     name: "requirement_evaluator_calibration",
   });
-  const result = await structured.invoke([
-    new SystemMessage(`${REQUIREMENT_ANALYSIS_JUDGE_SYSTEM_PROMPT}\n\n${REQUIREMENT_EVALUATOR_CALIBRATION_JUDGE_PROMPT}`),
-    new HumanMessage(JSON.stringify({ samples: safeInputs })),
-  ]);
-  const parsed = CalibrationJudgeResultSchema.parse(result);
-  const expectedIds = input.samples.map((sample) => sample.sample_id).sort();
-  const actualIds = parsed.results.map((item) => item.sampleId).sort();
-  if (new Set(actualIds).size !== actualIds.length || canonical(expectedIds) !== canonical(actualIds)) {
-    throw new Error(`Judge 返回样本集合不完整：expected=${expectedIds.join(",")}; actual=${actualIds.join(",")}`);
+  const allResults: z.infer<typeof CalibrationJudgeItemSchema>[] = [];
+  for (let start = 0; start < input.samples.length; start += batchSize) {
+    const batch = input.samples.slice(start, start + batchSize);
+    const safeInputs = batch.map((sample) => ({
+      sampleId: sample.sample_id, evaluator: sample.evaluator, slice: sample.slice, input: sample.input,
+    }));
+    const result = await structured.invoke([
+      new SystemMessage(`${REQUIREMENT_ANALYSIS_JUDGE_SYSTEM_PROMPT}\n\n${REQUIREMENT_EVALUATOR_CALIBRATION_JUDGE_PROMPT}`),
+      new HumanMessage(JSON.stringify({ samples: safeInputs })),
+    ]);
+    const parsed = CalibrationJudgeResultSchema.parse(result);
+    const expectedIds = batch.map((sample) => sample.sample_id).sort();
+    const actualIds = parsed.results.map((item) => item.sampleId).sort();
+    if (new Set(actualIds).size !== actualIds.length || canonical(expectedIds) !== canonical(actualIds)) {
+      throw new Error(`Judge 批次返回样本集合不完整：expected=${expectedIds.join(",")}; actual=${actualIds.join(",")}`);
+    }
+    allResults.push(...parsed.results);
   }
-  return parsed.results;
+  return allResults;
 }
 
 const RequirementJudgeResultSchema = z.object({
